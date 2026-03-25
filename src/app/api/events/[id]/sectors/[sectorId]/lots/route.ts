@@ -3,11 +3,12 @@ import { prisma } from '@/lib/prisma'
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: { id: string; sectorId: string } }
+  { params }: { params: Promise<{ id: string; sectorId: string }> }
 ) {
   try {
+    const { sectorId } = await params
     const lots = await prisma.lot.findMany({
-      where: { sectorId: params.sectorId },
+      where: { sectorId },
       orderBy: { order: 'asc' },
     })
     return NextResponse.json(lots.map(l => ({ ...l, price: l.price.toNumber() })))
@@ -18,14 +19,15 @@ export async function GET(
 
 export async function POST(
   request: NextRequest,
-  { params }: { params: { id: string; sectorId: string } }
+  { params }: { params: Promise<{ id: string; sectorId: string }> }
 ) {
   try {
+    const { sectorId } = await params
     const body = await request.json()
-    const count = await prisma.lot.count({ where: { sectorId: params.sectorId } })
+    const count = await prisma.lot.count({ where: { sectorId } })
     const lot = await prisma.lot.create({
       data: {
-        sectorId: params.sectorId,
+        sectorId,
         name: body.name,
         price: body.price,
         quantity: body.quantity,

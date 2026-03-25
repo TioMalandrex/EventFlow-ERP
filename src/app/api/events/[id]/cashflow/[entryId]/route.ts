@@ -3,12 +3,13 @@ import { prisma } from '@/lib/prisma'
 
 export async function PATCH(
   request: NextRequest,
-  { params }: { params: { id: string; entryId: string } }
+  { params }: { params: Promise<{ id: string; entryId: string }> }
 ) {
   try {
+    const { entryId } = await params
     const body = await request.json()
     const entry = await prisma.cashFlowEntry.update({
-      where: { id: params.entryId },
+      where: { id: entryId },
       data: {
         ...(body.isPaid !== undefined && { isPaid: body.isPaid }),
         ...(body.description !== undefined && { description: body.description }),
@@ -23,10 +24,11 @@ export async function PATCH(
 
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: { id: string; entryId: string } }
+  { params }: { params: Promise<{ id: string; entryId: string }> }
 ) {
   try {
-    await prisma.cashFlowEntry.delete({ where: { id: params.entryId } })
+    const { entryId } = await params
+    await prisma.cashFlowEntry.delete({ where: { id: entryId } })
     return NextResponse.json({ success: true })
   } catch (error) {
     return NextResponse.json({ error: 'Failed to delete cash flow entry' }, { status: 500 })

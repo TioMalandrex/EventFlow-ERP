@@ -3,11 +3,12 @@ import { prisma } from '@/lib/prisma'
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: { token: string } }
+  { params }: { params: Promise<{ token: string }> }
 ) {
   try {
+    const { token: tokenValue } = await params
     const token = await prisma.supplierToken.findUnique({
-      where: { token: params.token },
+      where: { token: tokenValue },
       include: { event: true },
     })
     if (!token) return NextResponse.json({ error: 'Invalid token' }, { status: 404 })
@@ -25,12 +26,13 @@ export async function GET(
 
 export async function POST(
   request: NextRequest,
-  { params }: { params: { token: string } }
+  { params }: { params: Promise<{ token: string }> }
 ) {
   try {
+    const { token: tokenValue } = await params
     const body = await request.json()
     const token = await prisma.supplierToken.update({
-      where: { token: params.token },
+      where: { token: tokenValue },
       data: {
         status: 'SUBMITTED',
         proposalUrl: body.proposalUrl,

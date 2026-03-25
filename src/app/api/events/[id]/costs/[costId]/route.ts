@@ -12,12 +12,13 @@ function serializeCost(cost: any) {
 
 export async function PUT(
   request: NextRequest,
-  { params }: { params: { id: string; costId: string } }
+  { params }: { params: Promise<{ id: string; costId: string }> }
 ) {
   try {
+    const { costId } = await params
     const body = await request.json()
     const cost = await prisma.cost.update({
-      where: { id: params.costId },
+      where: { id: costId },
       data: {
         ...(body.description !== undefined && { description: body.description }),
         ...(body.vendor !== undefined && { vendor: body.vendor }),
@@ -38,10 +39,11 @@ export async function PUT(
 
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: { id: string; costId: string } }
+  { params }: { params: Promise<{ id: string; costId: string }> }
 ) {
   try {
-    await prisma.cost.delete({ where: { id: params.costId } })
+    const { costId } = await params
+    await prisma.cost.delete({ where: { id: costId } })
     return NextResponse.json({ success: true })
   } catch (error) {
     return NextResponse.json({ error: 'Failed to delete cost' }, { status: 500 })

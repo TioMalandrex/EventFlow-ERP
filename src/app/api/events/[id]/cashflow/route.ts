@@ -3,11 +3,12 @@ import { prisma } from '@/lib/prisma'
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const { id } = await params
     const entries = await prisma.cashFlowEntry.findMany({
-      where: { eventId: params.id },
+      where: { eventId: id },
       orderBy: { dueDate: 'asc' },
     })
     return NextResponse.json(entries.map(e => ({
@@ -21,13 +22,14 @@ export async function GET(
 
 export async function POST(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const { id } = await params
     const body = await request.json()
     const entry = await prisma.cashFlowEntry.create({
       data: {
-        eventId: params.id,
+        eventId: id,
         type: body.type,
         description: body.description,
         amount: body.amount,

@@ -11,11 +11,12 @@ function serializeStaff(member: any) {
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const { id } = await params
     const staff = await prisma.staffMember.findMany({
-      where: { eventId: params.id },
+      where: { eventId: id },
     })
     return NextResponse.json(staff.map(serializeStaff))
   } catch (error) {
@@ -25,9 +26,10 @@ export async function GET(
 
 export async function POST(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const { id } = await params
     const body = await request.json()
 
     if (body.action === 'checkin') {
@@ -62,7 +64,7 @@ export async function POST(
 
     const member = await prisma.staffMember.create({
       data: {
-        eventId: params.id,
+        eventId: id,
         name: body.name,
         role: body.role,
         hourlyRate: body.hourlyRate,

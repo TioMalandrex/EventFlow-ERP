@@ -11,11 +11,12 @@ function serializeBarItem(item: any) {
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const { id } = await params
     const items = await prisma.barItem.findMany({
-      where: { eventId: params.id },
+      where: { eventId: id },
     })
     return NextResponse.json(items.map(serializeBarItem))
   } catch (error) {
@@ -25,9 +26,10 @@ export async function GET(
 
 export async function POST(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const { id } = await params
     const body = await request.json()
 
     if (body.action === 'update_sold') {
@@ -43,7 +45,7 @@ export async function POST(
 
     const item = await prisma.barItem.create({
       data: {
-        eventId: params.id,
+        eventId: id,
         name: body.name,
         purchasedQty: body.purchasedQty,
         purchasedCost: body.purchasedCost,

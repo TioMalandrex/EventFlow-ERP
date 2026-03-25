@@ -3,14 +3,15 @@ import { prisma } from '@/lib/prisma'
 
 export async function POST(
   request: NextRequest,
-  { params }: { params: { id: string; costId: string } }
+  { params }: { params: Promise<{ id: string; costId: string }> }
 ) {
   try {
+    const { id, costId } = await params
     const body = await request.json()
     const token = await prisma.supplierToken.create({
       data: {
-        eventId: params.id,
-        costId: params.costId,
+        eventId: id,
+        costId: costId,
         vendorName: body.vendorName,
         vendorEmail: body.vendorEmail,
       },

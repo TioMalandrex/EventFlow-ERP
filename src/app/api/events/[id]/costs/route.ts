@@ -12,11 +12,12 @@ function serializeCost(cost: any) {
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const { id } = await params
     const costs = await prisma.cost.findMany({
-      where: { eventId: params.id },
+      where: { eventId: id },
       orderBy: { createdAt: 'desc' },
     })
     return NextResponse.json(costs.map(serializeCost))
@@ -27,13 +28,14 @@ export async function GET(
 
 export async function POST(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const { id } = await params
     const body = await request.json()
     const cost = await prisma.cost.create({
       data: {
-        eventId: params.id,
+        eventId: id,
         description: body.description,
         vendor: body.vendor,
         forecast: body.forecast,

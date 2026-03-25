@@ -3,11 +3,12 @@ import { prisma } from '@/lib/prisma'
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const { id } = await params
     const quotas = await prisma.courtesyQuota.findMany({
-      where: { eventId: params.id },
+      where: { eventId: id },
       include: { courtesies: true },
     })
     return NextResponse.json(quotas.map(q => ({
@@ -25,15 +26,16 @@ export async function GET(
 
 export async function POST(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const { id } = await params
     const body = await request.json()
 
     if (body.type === 'quota') {
       const quota = await prisma.courtesyQuota.create({
         data: {
-          eventId: params.id,
+          eventId: id,
           name: body.name,
           totalSlots: body.totalSlots,
           overheadPerHead: body.overheadPerHead,

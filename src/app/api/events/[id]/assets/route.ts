@@ -3,11 +3,12 @@ import { prisma } from '@/lib/prisma'
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const { id } = await params
     const assets = await prisma.asset.findMany({
-      where: { eventId: params.id },
+      where: { eventId: id },
     })
     return NextResponse.json(assets)
   } catch (error) {
@@ -17,9 +18,10 @@ export async function GET(
 
 export async function POST(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const { id } = await params
     const body = await request.json()
 
     if (body.action === 'checkout') {
@@ -47,7 +49,7 @@ export async function POST(
 
     const asset = await prisma.asset.create({
       data: {
-        eventId: params.id,
+        eventId: id,
         name: body.name,
         category: body.category,
       },

@@ -3,11 +3,12 @@ import { prisma } from '@/lib/prisma'
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const { id } = await params
     const sectors = await prisma.sector.findMany({
-      where: { eventId: params.id },
+      where: { eventId: id },
       include: {
         lots: {
           orderBy: { order: 'asc' },
@@ -28,13 +29,14 @@ export async function GET(
 
 export async function POST(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const { id } = await params
     const body = await request.json()
     const sector = await prisma.sector.create({
       data: {
-        eventId: params.id,
+        eventId: id,
         name: body.name,
       },
       include: { lots: true },
