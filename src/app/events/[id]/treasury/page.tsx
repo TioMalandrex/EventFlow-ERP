@@ -87,8 +87,6 @@ export default function TreasuryPage() {
     setEntries(prev => prev.map(e => e.id === entry.id ? { ...e, isPaid: !e.isPaid } : e))
   }
 
-  if (loading) return <div className="flex items-center justify-center h-64 text-slate-400">Carregando...</div>
-
   // Group by month and compute running balances
   const { grouped, runningBalances } = useMemo(() => {
     const grp = entries.reduce((acc, entry) => {
@@ -108,6 +106,8 @@ export default function TreasuryPage() {
     }
     return { grouped: grp, runningBalances: balances }
   }, [entries])
+
+  if (loading) return <div className="flex items-center justify-center h-64 text-slate-400">Carregando...</div>
 
   return (
     <div className="space-y-6">
