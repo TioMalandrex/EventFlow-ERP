@@ -22,7 +22,7 @@ export async function GET(
     })
     return NextResponse.json(costs.map(serializeCost))
   } catch (error) {
-    return NextResponse.json({ error: 'Failed to fetch costs' }, { status: 500 })
+    return NextResponse.json({ error: 'Falha ao buscar custos' }, { status: 500 })
   }
 }
 
@@ -48,6 +48,6 @@ export async function POST(
     })
     return NextResponse.json(serializeCost(cost))
   } catch (error) {
-    return NextResponse.json({ error: 'Failed to create cost' }, { status: 500 })
+    return NextResponse.json({ error: 'Falha ao criar custo' }, { status: 500 })
   }
 }

@@ -10,13 +10,13 @@ export async function GET(
     const event = await prisma.event.findUnique({
       where: { id },
     })
-    if (!event) return NextResponse.json({ error: 'Event not found' }, { status: 404 })
+    if (!event) return NextResponse.json({ error: 'Evento não encontrado' }, { status: 404 })
     return NextResponse.json({
       ...event,
       budgetCeiling: event.budgetCeiling.toNumber(),
     })
   } catch (error) {
-    return NextResponse.json({ error: 'Failed to fetch event' }, { status: 500 })
+    return NextResponse.json({ error: 'Falha ao buscar evento' }, { status: 500 })
   }
 }
 
@@ -43,7 +43,7 @@ export async function PUT(
       budgetCeiling: event.budgetCeiling.toNumber(),
     })
   } catch (error) {
-    return NextResponse.json({ error: 'Failed to update event' }, { status: 500 })
+    return NextResponse.json({ error: 'Falha ao atualizar evento' }, { status: 500 })
   }
 }
 
@@ -56,6 +56,6 @@ export async function DELETE(
     await prisma.event.delete({ where: { id } })
     return NextResponse.json({ success: true })
   } catch (error) {
-    return NextResponse.json({ error: 'Failed to delete event' }, { status: 500 })
+    return NextResponse.json({ error: 'Falha ao excluir evento' }, { status: 500 })
   }
 }

@@ -11,7 +11,7 @@ export async function GET(
       where: { token: tokenValue },
       include: { event: true },
     })
-    if (!token) return NextResponse.json({ error: 'Invalid token' }, { status: 404 })
+    if (!token) return NextResponse.json({ error: 'Token inválido' }, { status: 404 })
     return NextResponse.json({
       ...token,
       event: {
@@ -20,7 +20,7 @@ export async function GET(
       },
     })
   } catch (error) {
-    return NextResponse.json({ error: 'Failed to validate token' }, { status: 500 })
+    return NextResponse.json({ error: 'Falha ao validar token' }, { status: 500 })
   }
 }
 
@@ -43,6 +43,6 @@ export async function POST(
     })
     return NextResponse.json(token)
   } catch (error) {
-    return NextResponse.json({ error: 'Failed to submit supplier data' }, { status: 500 })
+    return NextResponse.json({ error: 'Falha ao enviar dados do fornecedor' }, { status: 500 })
   }
 }

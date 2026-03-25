@@ -69,12 +69,12 @@ export default function TreasuryPage() {
           dueDate: form.dueDate,
         }),
       })
-      toast({ title: "Entry created" })
+      toast({ title: "Lançamento criado" })
       setForm({ type: "INFLOW", description: "", amount: "", dueDate: "" })
       setDialog(false)
       fetchData()
     } catch {
-      toast({ title: "Error", variant: "destructive" })
+      toast({ title: "Erro", variant: "destructive" })
     }
   }
 
@@ -87,7 +87,7 @@ export default function TreasuryPage() {
     setEntries(prev => prev.map(e => e.id === entry.id ? { ...e, isPaid: !e.isPaid } : e))
   }
 
-  if (loading) return <div className="flex items-center justify-center h-64 text-slate-400">Loading...</div>
+  if (loading) return <div className="flex items-center justify-center h-64 text-slate-400">Carregando...</div>
 
   // Group by month and compute running balances
   const { grouped, runningBalances } = useMemo(() => {
@@ -113,42 +113,42 @@ export default function TreasuryPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-white">Treasury</h1>
-          <p className="text-slate-400">Cash flow timeline and projections</p>
+          <h1 className="text-3xl font-bold text-white">Tesouraria</h1>
+          <p className="text-slate-400">Linha do tempo de fluxo de caixa e projeções</p>
         </div>
         <Dialog open={dialog} onOpenChange={setDialog}>
           <DialogTrigger asChild>
             <Button className="gap-2">
               <Plus className="w-4 h-4" />
-              Add Entry
+              Adicionar Lançamento
             </Button>
           </DialogTrigger>
           <DialogContent className="bg-slate-900 border-slate-800">
             <DialogHeader>
-              <DialogTitle className="text-white">New Cash Flow Entry</DialogTitle>
+              <DialogTitle className="text-white">Novo Lançamento de Fluxo de Caixa</DialogTitle>
             </DialogHeader>
             <div className="space-y-4 py-4">
               <div className="space-y-2">
-                <Label>Type</Label>
+                <Label>Tipo</Label>
                 <Select value={form.type} onValueChange={v => setForm({ ...form, type: v })}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="INFLOW">Inflow (Income)</SelectItem>
-                    <SelectItem value="OUTFLOW">Outflow (Expense)</SelectItem>
+                    <SelectItem value="INFLOW">Entrada (Receita)</SelectItem>
+                    <SelectItem value="OUTFLOW">Saída (Despesa)</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label>Description</Label>
+                <Label>Descrição</Label>
                 <Input
                   value={form.description}
                   onChange={e => setForm({ ...form, description: e.target.value })}
-                  placeholder="Ticket revenue, supplier payment..."
+                  placeholder="Receita de ingressos, pagamento a fornecedores..."
                 />
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label>Amount (R$)</Label>
+                  <Label>Valor (R$)</Label>
                   <Input
                     type="number"
                     value={form.amount}
@@ -157,7 +157,7 @@ export default function TreasuryPage() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label>Due Date</Label>
+                  <Label>Data de Vencimento</Label>
                   <Input
                     type="date"
                     value={form.dueDate}
@@ -167,8 +167,8 @@ export default function TreasuryPage() {
               </div>
             </div>
             <DialogFooter>
-              <Button variant="outline" onClick={() => setDialog(false)}>Cancel</Button>
-              <Button onClick={createEntry}>Create</Button>
+              <Button variant="outline" onClick={() => setDialog(false)}>Cancelar</Button>
+              <Button onClick={createEntry}>Criar</Button>
             </DialogFooter>
           </DialogContent>
         </Dialog>
@@ -180,29 +180,29 @@ export default function TreasuryPage() {
           <CardHeader className="pb-2">
             <CardTitle className="text-sm text-slate-400 flex items-center gap-2">
               <TrendingUp className="w-3.5 h-3.5 text-green-400" />
-              Total Inflow
+              Total de Entradas
             </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-green-400">{formatCurrency(totalInflow)}</div>
-            <div className="text-xs text-slate-500 mt-1">Paid: {formatCurrency(paidInflow)}</div>
+            <div className="text-xs text-slate-500 mt-1">Pago: {formatCurrency(paidInflow)}</div>
           </CardContent>
         </Card>
         <Card className="bg-slate-900 border-slate-800">
           <CardHeader className="pb-2">
             <CardTitle className="text-sm text-slate-400 flex items-center gap-2">
               <TrendingDown className="w-3.5 h-3.5 text-red-400" />
-              Total Outflow
+              Total de Saídas
             </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-red-400">{formatCurrency(totalOutflow)}</div>
-            <div className="text-xs text-slate-500 mt-1">Paid: {formatCurrency(paidOutflow)}</div>
+            <div className="text-xs text-slate-500 mt-1">Pago: {formatCurrency(paidOutflow)}</div>
           </CardContent>
         </Card>
         <Card className={`border-slate-800 ${balance >= 0 ? 'bg-green-950/30' : 'bg-red-950/30'}`}>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm text-slate-400">Net Balance</CardTitle>
+            <CardTitle className="text-sm text-slate-400">Saldo Líquido</CardTitle>
           </CardHeader>
           <CardContent>
             <div className={`text-2xl font-bold ${balance >= 0 ? 'text-green-400' : 'text-red-400'}`}>
@@ -217,8 +217,8 @@ export default function TreasuryPage() {
         <Card className="bg-slate-900 border-slate-800">
           <CardContent className="flex flex-col items-center justify-center py-16">
             <TrendingUp className="w-12 h-12 text-slate-600 mb-4" />
-            <h3 className="text-lg font-semibold text-white mb-2">No cash flow entries</h3>
-            <p className="text-slate-400">Add inflows and outflows to track your treasury</p>
+            <h3 className="text-lg font-semibold text-white mb-2">Nenhum lançamento de fluxo de caixa</h3>
+            <p className="text-slate-400">Adicione entradas e saídas para rastrear sua tesouraria</p>
           </CardContent>
         </Card>
       ) : (
@@ -247,7 +247,7 @@ export default function TreasuryPage() {
                               {entry.description}
                             </span>
                             <Badge variant={entry.type === "INFLOW" ? "default" : "destructive"} className="text-xs">
-                              {entry.type === "INFLOW" ? "IN" : "OUT"}
+                              {entry.type === "INFLOW" ? "ENTRADA" : "SAÍDA"}
                             </Badge>
                           </div>
                           <div className="text-xs text-slate-500 mt-0.5">{formatDate(entry.dueDate)}</div>
@@ -257,7 +257,7 @@ export default function TreasuryPage() {
                             {entry.type === "INFLOW" ? "+" : "-"}{formatCurrency(entry.amount)}
                           </div>
                           <div className="text-xs text-slate-500">
-                            Balance: {formatCurrency(balance)}
+                            Saldo: {formatCurrency(balance)}
                           </div>
                         </div>
                       </div>

@@ -32,9 +32,9 @@ interface Cost {
 }
 
 const STATUS_COLUMNS = [
-  { key: "FORECAST", label: "Forecast", color: "text-yellow-400" },
-  { key: "PROVISIONED", label: "Provisioned", color: "text-blue-400" },
-  { key: "PAID", label: "Paid", color: "text-green-400" },
+  { key: "FORECAST", label: "Previsto", color: "text-yellow-400" },
+  { key: "PROVISIONED", label: "Provisionado", color: "text-blue-400" },
+  { key: "PAID", label: "Pago", color: "text-green-400" },
 ]
 
 const statusVariant: Record<string, "default" | "secondary" | "destructive" | "outline"> = {
@@ -89,12 +89,12 @@ export default function CostsPage() {
         }),
       })
       if (!res.ok) throw new Error()
-      toast({ title: "Cost created" })
+      toast({ title: "Custo criado" })
       setForm({ description: "", vendor: "", forecast: "", status: "FORECAST", dueDate: "" })
       setCreateDialog(false)
       fetchData()
     } catch {
-      toast({ title: "Error", variant: "destructive" })
+      toast({ title: "Erro", variant: "destructive" })
     }
   }
 
@@ -107,17 +107,17 @@ export default function CostsPage() {
       })
       fetchData()
     } catch {
-      toast({ title: "Error updating status", variant: "destructive" })
+      toast({ title: "Erro ao atualizar status", variant: "destructive" })
     }
   }
 
   const deleteCost = async (costId: string) => {
     try {
       await fetch(`/api/events/${params.id}/costs/${costId}`, { method: "DELETE" })
-      toast({ title: "Cost deleted" })
+      toast({ title: "Custo excluído" })
       fetchData()
     } catch {
-      toast({ title: "Error", variant: "destructive" })
+      toast({ title: "Erro", variant: "destructive" })
     }
   }
 
@@ -134,11 +134,11 @@ export default function CostsPage() {
       const data = await res.json()
       setGeneratedToken(data.token)
     } catch {
-      toast({ title: "Error generating token", variant: "destructive" })
+      toast({ title: "Erro ao gerar token", variant: "destructive" })
     }
   }
 
-  if (loading) return <div className="flex items-center justify-center h-64 text-slate-400">Loading...</div>
+  if (loading) return <div className="flex items-center justify-center h-64 text-slate-400">Carregando...</div>
 
   const costsByStatus = STATUS_COLUMNS.reduce((acc, col) => {
     acc[col.key] = costs.filter(c => c.status === col.key)
@@ -149,40 +149,40 @@ export default function CostsPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-white">Costs</h1>
-          <p className="text-slate-400">Manage event costs and supplier payments</p>
+          <h1 className="text-3xl font-bold text-white">Custos</h1>
+          <p className="text-slate-400">Gerencie custos do evento e pagamentos a fornecedores</p>
         </div>
         <Dialog open={createDialog} onOpenChange={setCreateDialog}>
           <DialogTrigger asChild>
             <Button className="gap-2">
               <Plus className="w-4 h-4" />
-              Add Cost
+              Adicionar Custo
             </Button>
           </DialogTrigger>
           <DialogContent className="bg-slate-900 border-slate-800">
             <DialogHeader>
-              <DialogTitle className="text-white">New Cost</DialogTitle>
+              <DialogTitle className="text-white">Novo Custo</DialogTitle>
             </DialogHeader>
             <div className="space-y-4 py-4">
               <div className="space-y-2">
-                <Label>Description</Label>
+                <Label>Descrição</Label>
                 <Input
-                  placeholder="Sound equipment rental..."
+                  placeholder="Aluguel de equipamento de som..."
                   value={form.description}
                   onChange={e => setForm({ ...form, description: e.target.value })}
                 />
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label>Vendor</Label>
+                  <Label>Fornecedor</Label>
                   <Input
-                    placeholder="Company name"
+                    placeholder="Nome da empresa"
                     value={form.vendor}
                     onChange={e => setForm({ ...form, vendor: e.target.value })}
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label>Forecast (R$)</Label>
+                  <Label>Previsto (R$)</Label>
                   <Input
                     type="number"
                     value={form.forecast}
@@ -197,14 +197,14 @@ export default function CostsPage() {
                   <Select value={form.status} onValueChange={v => setForm({ ...form, status: v })}>
                     <SelectTrigger><SelectValue /></SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="FORECAST">Forecast</SelectItem>
-                      <SelectItem value="PROVISIONED">Provisioned</SelectItem>
-                      <SelectItem value="PAID">Paid</SelectItem>
+                      <SelectItem value="FORECAST">Previsto</SelectItem>
+                      <SelectItem value="PROVISIONED">Provisionado</SelectItem>
+                      <SelectItem value="PAID">Pago</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label>Due Date</Label>
+                  <Label>Data de Vencimento</Label>
                   <Input
                     type="date"
                     value={form.dueDate}
@@ -214,8 +214,8 @@ export default function CostsPage() {
               </div>
             </div>
             <DialogFooter>
-              <Button variant="outline" onClick={() => setCreateDialog(false)}>Cancel</Button>
-              <Button onClick={createCost}>Create</Button>
+              <Button variant="outline" onClick={() => setCreateDialog(false)}>Cancelar</Button>
+              <Button onClick={createCost}>Criar</Button>
             </DialogFooter>
           </DialogContent>
         </Dialog>
@@ -225,7 +225,7 @@ export default function CostsPage() {
       <div className="grid grid-cols-2 gap-4">
         <Card className="bg-slate-900 border-slate-800">
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm text-slate-400">Total Forecast</CardTitle>
+            <CardTitle className="text-sm text-slate-400">Total Previsto</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-yellow-400">{formatCurrency(totalForecast)}</div>
@@ -233,7 +233,7 @@ export default function CostsPage() {
         </Card>
         <Card className="bg-slate-900 border-slate-800">
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm text-slate-400">Total Paid</CardTitle>
+            <CardTitle className="text-sm text-slate-400">Total Pago</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-green-400">{formatCurrency(totalPaid)}</div>
@@ -269,7 +269,7 @@ export default function CostsPage() {
                     )}
                     <div className="text-lg font-bold text-white mb-2">{formatCurrency(cost.forecast)}</div>
                     {cost.dueDate && (
-                      <p className="text-xs text-slate-500 mb-3">Due: {formatDate(cost.dueDate)}</p>
+                      <p className="text-xs text-slate-500 mb-3">Vencimento: {formatDate(cost.dueDate)}</p>
                     )}
                     <div className="flex gap-1 flex-wrap">
                       {STATUS_COLUMNS.filter(s => s.key !== col.key).map(s => (
@@ -294,7 +294,7 @@ export default function CostsPage() {
                         }}
                       >
                         <LinkIcon className="h-2.5 w-2.5 mr-1" />
-                        Supplier
+                        Fornecedor
                       </Button>
                     </div>
                   </CardContent>
@@ -317,16 +317,16 @@ export default function CostsPage() {
           {!generatedToken ? (
             <>
               <div className="space-y-4 py-4">
-                <p className="text-sm text-slate-400">Cost: {tokenDialog.costDesc}</p>
+                <p className="text-sm text-slate-400">Custo: {tokenDialog.costDesc}</p>
                 <div className="space-y-2">
-                  <Label>Vendor Name</Label>
+                  <Label>Nome do Fornecedor</Label>
                   <Input
                     value={tokenForm.vendorName}
                     onChange={e => setTokenForm({ ...tokenForm, vendorName: e.target.value })}
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label>Vendor Email (optional)</Label>
+                  <Label>Email do Fornecedor (opcional)</Label>
                   <Input
                     type="email"
                     value={tokenForm.vendorEmail}
@@ -335,13 +335,13 @@ export default function CostsPage() {
                 </div>
               </div>
               <DialogFooter>
-                <Button variant="outline" onClick={() => setTokenDialog({ ...tokenDialog, open: false })}>Cancel</Button>
-                <Button onClick={generateToken}>Generate Link</Button>
+                <Button variant="outline" onClick={() => setTokenDialog({ ...tokenDialog, open: false })}>Cancelar</Button>
+                <Button onClick={generateToken}>Gerar Link</Button>
               </DialogFooter>
             </>
           ) : (
             <div className="py-4 space-y-4">
-              <p className="text-sm text-slate-400">Share this link with your supplier:</p>
+              <p className="text-sm text-slate-400">Compartilhe este link com seu fornecedor:</p>
               <div className="p-3 bg-slate-800 rounded-md font-mono text-sm text-violet-400 break-all">
                 {process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/supplier/{generatedToken}
               </div>
@@ -350,10 +350,10 @@ export default function CostsPage() {
                 onClick={() => {
                   const base = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'
                   navigator.clipboard.writeText(`${base}/supplier/${generatedToken}`)
-                  toast({ title: "Link copied!" })
+                  toast({ title: "Link copiado!" })
                 }}
               >
-                Copy Link
+                Copiar Link
               </Button>
             </div>
           )}

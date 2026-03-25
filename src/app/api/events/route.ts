@@ -11,7 +11,7 @@ export async function GET() {
       budgetCeiling: e.budgetCeiling.toNumber(),
     })))
   } catch (error) {
-    return NextResponse.json({ error: 'Failed to fetch events' }, { status: 500 })
+    return NextResponse.json({ error: 'Falha ao buscar eventos' }, { status: 500 })
   }
 }
 
@@ -32,6 +32,6 @@ export async function POST(request: NextRequest) {
       budgetCeiling: event.budgetCeiling.toNumber(),
     })
   } catch (error) {
-    return NextResponse.json({ error: 'Failed to create event' }, { status: 500 })
+    return NextResponse.json({ error: 'Falha ao criar evento' }, { status: 500 })
   }
 }

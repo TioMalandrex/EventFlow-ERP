@@ -34,6 +34,6 @@ export async function POST(
 
     return NextResponse.json({ imported: results.length })
   } catch (error) {
-    return NextResponse.json({ error: 'Failed to import sales' }, { status: 500 })
+    return NextResponse.json({ error: 'Falha ao importar vendas' }, { status: 500 })
   }
 }

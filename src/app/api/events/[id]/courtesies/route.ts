@@ -20,7 +20,7 @@ export async function GET(
       })),
     })))
   } catch (error) {
-    return NextResponse.json({ error: 'Failed to fetch courtesies' }, { status: 500 })
+    return NextResponse.json({ error: 'Falha ao buscar cortesias' }, { status: 500 })
   }
 }
 
@@ -66,6 +66,6 @@ export async function POST(
       return NextResponse.json({ ...result, overhead: result.overhead.toNumber() })
     }
   } catch (error) {
-    return NextResponse.json({ error: 'Failed to create courtesy' }, { status: 500 })
+    return NextResponse.json({ error: 'Falha ao criar cortesia' }, { status: 500 })
   }
 }

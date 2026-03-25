@@ -25,13 +25,13 @@ interface Event {
 }
 
 const eventNavItems = [
-  { label: "Dashboard", href: "dashboard", icon: LayoutDashboard },
-  { label: "Setup", href: "setup", icon: Settings },
-  { label: "Revenue", href: "revenue", icon: TrendingUp },
-  { label: "Courtesies", href: "courtesies", icon: Gift },
-  { label: "Costs", href: "costs", icon: DollarSign },
-  { label: "Treasury", href: "treasury", icon: Wallet },
-  { label: "Operations", href: "operations", icon: Wrench },
+  { label: "Painel", href: "dashboard", icon: LayoutDashboard },
+  { label: "Configuração", href: "setup", icon: Settings },
+  { label: "Receita", href: "revenue", icon: TrendingUp },
+  { label: "Cortesias", href: "courtesies", icon: Gift },
+  { label: "Custos", href: "costs", icon: DollarSign },
+  { label: "Tesouraria", href: "treasury", icon: Wallet },
+  { label: "Operações", href: "operations", icon: Wrench },
 ]
 
 export function Sidebar() {
@@ -85,12 +85,12 @@ export function Sidebar() {
             )}
           >
             <Calendar className="w-4 h-4" />
-            All Events
+            Todos os Eventos
           </Link>
         </div>
 
         <div className="mt-4">
-          <p className="text-xs font-semibold text-slate-500 uppercase px-3 mb-2">Events</p>
+          <p className="text-xs font-semibold text-slate-500 uppercase px-3 mb-2">Eventos</p>
           {events.map((event) => (
             <div key={event.id} className="mb-1">
               <button
@@ -147,7 +147,7 @@ export function Sidebar() {
           href="/events/new"
           className="w-full flex items-center justify-center gap-2 px-3 py-2 bg-violet-600 hover:bg-violet-700 text-white rounded-md text-sm transition-colors"
         >
-          + New Event
+          + Novo Evento
         </Link>
       </div>
     </aside>

@@ -19,10 +19,10 @@ interface Event {
 }
 
 const statusConfig: Record<string, { label: string; variant: "default" | "secondary" | "destructive" | "outline" }> = {
-  SETUP: { label: "Setup", variant: "secondary" },
-  SELLING: { label: "Selling", variant: "default" },
-  DAY_OF: { label: "Day Of", variant: "outline" },
-  CLOSED: { label: "Closed", variant: "destructive" },
+  SETUP: { label: "Configuração", variant: "secondary" },
+  SELLING: { label: "Vendendo", variant: "default" },
+  DAY_OF: { label: "Dia do Evento", variant: "outline" },
+  CLOSED: { label: "Encerrado", variant: "destructive" },
 }
 
 export default function EventsPage() {
@@ -42,7 +42,7 @@ export default function EventsPage() {
   if (loading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <div className="text-slate-400">Loading events...</div>
+        <div className="text-slate-400">Carregando eventos...</div>
       </div>
     )
   }
@@ -51,13 +51,13 @@ export default function EventsPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-white">Events</h1>
-          <p className="text-slate-400 mt-1">Manage your events and productions</p>
+          <h1 className="text-3xl font-bold text-white">Eventos</h1>
+          <p className="text-slate-400 mt-1">Gerencie seus eventos e produções</p>
         </div>
         <Link href="/events/new">
           <Button className="gap-2">
             <Plus className="w-4 h-4" />
-            New Event
+            Novo Evento
           </Button>
         </Link>
       </div>
@@ -66,10 +66,10 @@ export default function EventsPage() {
         <Card className="bg-slate-900 border-slate-800">
           <CardContent className="flex flex-col items-center justify-center py-16">
             <Calendar className="w-12 h-12 text-slate-600 mb-4" />
-            <h3 className="text-lg font-semibold text-white mb-2">No events yet</h3>
-            <p className="text-slate-400 mb-6">Create your first event to get started</p>
+            <h3 className="text-lg font-semibold text-white mb-2">Nenhum evento ainda</h3>
+            <p className="text-slate-400 mb-6">Crie seu primeiro evento para começar</p>
             <Link href="/events/new">
-              <Button>Create Event</Button>
+              <Button>Criar Evento</Button>
             </Link>
           </CardContent>
         </Card>
@@ -97,7 +97,7 @@ export default function EventsPage() {
                     </div>
                     <div className="flex items-center gap-2 text-slate-400 text-sm">
                       <Users className="w-3.5 h-3.5" />
-                      <span>{event.anchorCapacity.toLocaleString()} capacity</span>
+                      <span>{event.anchorCapacity.toLocaleString()} vagas</span>
                     </div>
                   </CardContent>
                 </Card>

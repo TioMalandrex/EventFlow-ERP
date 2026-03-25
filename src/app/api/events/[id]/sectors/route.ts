@@ -23,7 +23,7 @@ export async function GET(
       })),
     })))
   } catch (error) {
-    return NextResponse.json({ error: 'Failed to fetch sectors' }, { status: 500 })
+    return NextResponse.json({ error: 'Falha ao buscar setores' }, { status: 500 })
   }
 }
 
@@ -43,6 +43,6 @@ export async function POST(
     })
     return NextResponse.json(sector)
   } catch (error) {
-    return NextResponse.json({ error: 'Failed to create sector' }, { status: 500 })
+    return NextResponse.json({ error: 'Falha ao criar setor' }, { status: 500 })
   }
 }

@@ -5,12 +5,12 @@ import { Toaster } from "@/components/ui/toaster"
 
 export const metadata: Metadata = {
   title: "EventFlow ERP",
-  description: "Professional Event Management ERP System",
+  description: "Sistema Profissional de Gestão de Eventos ERP",
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className="dark">
+    <html lang="pt-BR" className="dark">
       <body className="font-sans">
         <div className="flex h-screen bg-slate-950">
           <Sidebar />

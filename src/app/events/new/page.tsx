@@ -37,12 +37,12 @@ export default function NewEventPage() {
           budgetCeiling: parseFloat(form.budgetCeiling),
         }),
       })
-      if (!res.ok) throw new Error("Failed to create event")
+      if (!res.ok) throw new Error("Falha ao criar evento")
       const data = await res.json()
-      toast({ title: "Event created!", description: `${form.name} has been created.` })
+      toast({ title: "Evento criado!", description: `${form.name} foi criado.` })
       router.push(`/events/${data.id}/setup`)
     } catch {
-      toast({ title: "Error", description: "Failed to create event", variant: "destructive" })
+      toast({ title: "Erro", description: "Falha ao criar evento", variant: "destructive" })
     } finally {
       setLoading(false)
     }
@@ -57,23 +57,23 @@ export default function NewEventPage() {
           </Button>
         </Link>
         <div>
-          <h1 className="text-3xl font-bold text-white">New Event</h1>
-          <p className="text-slate-400">Create a new event to manage</p>
+          <h1 className="text-3xl font-bold text-white">Novo Evento</h1>
+          <p className="text-slate-400">Crie um novo evento para gerenciar</p>
         </div>
       </div>
 
       <Card className="bg-slate-900 border-slate-800">
         <CardHeader>
-          <CardTitle className="text-white">Event Details</CardTitle>
-          <CardDescription>Fill in the basic information for your event</CardDescription>
+          <CardTitle className="text-white">Detalhes do Evento</CardTitle>
+          <CardDescription>Preencha as informações básicas do seu evento</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="name">Event Name</Label>
+              <Label htmlFor="name">Nome do Evento</Label>
               <Input
                 id="name"
-                placeholder="Summer Music Festival 2024"
+                placeholder="Festival de Música de Verão 2024"
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
                 required
@@ -82,7 +82,7 @@ export default function NewEventPage() {
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="date">Date</Label>
+                <Label htmlFor="date">Data</Label>
                 <Input
                   id="date"
                   type="datetime-local"
@@ -92,7 +92,7 @@ export default function NewEventPage() {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="venue">Venue</Label>
+                <Label htmlFor="venue">Local</Label>
                 <Input
                   id="venue"
                   placeholder="Arena São Paulo"
@@ -105,7 +105,7 @@ export default function NewEventPage() {
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="anchorCapacity">Anchor Capacity</Label>
+                <Label htmlFor="anchorCapacity">Capacidade</Label>
                 <Input
                   id="anchorCapacity"
                   type="number"
@@ -117,7 +117,7 @@ export default function NewEventPage() {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="budgetCeiling">Budget Ceiling (R$)</Label>
+                <Label htmlFor="budgetCeiling">Teto Orçamentário (R$)</Label>
                 <Input
                   id="budgetCeiling"
                   type="number"
@@ -133,10 +133,10 @@ export default function NewEventPage() {
 
             <div className="flex justify-end gap-3 pt-4">
               <Link href="/events">
-                <Button variant="outline" type="button">Cancel</Button>
+                <Button variant="outline" type="button">Cancelar</Button>
               </Link>
               <Button type="submit" disabled={loading}>
-                {loading ? "Creating..." : "Create Event"}
+                {loading ? "Criando..." : "Criar Evento"}
               </Button>
             </div>
           </form>

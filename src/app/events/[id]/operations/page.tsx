@@ -88,12 +88,12 @@ export default function OperationsPage() {
           purchasedCost: parseFloat(barForm.purchasedCost),
         }),
       })
-      toast({ title: "Bar item added" })
+      toast({ title: "Item do bar adicionado" })
       setBarForm({ name: "", purchasedQty: "", purchasedCost: "" })
       setBarDialog(false)
       fetchAll()
     } catch {
-      toast({ title: "Error", variant: "destructive" })
+      toast({ title: "Erro", variant: "destructive" })
     }
   }
 
@@ -108,12 +108,12 @@ export default function OperationsPage() {
           hourlyRate: parseFloat(staffForm.hourlyRate),
         }),
       })
-      toast({ title: "Staff member added" })
+      toast({ title: "Membro da equipe adicionado" })
       setStaffForm({ name: "", role: "", hourlyRate: "" })
       setStaffDialog(false)
       fetchAll()
     } catch {
-      toast({ title: "Error", variant: "destructive" })
+      toast({ title: "Erro", variant: "destructive" })
     }
   }
 
@@ -127,12 +127,12 @@ export default function OperationsPage() {
           category: assetForm.category,
         }),
       })
-      toast({ title: "Asset added" })
+      toast({ title: "Ativo adicionado" })
       setAssetForm({ name: "", category: "" })
       setAssetDialog(false)
       fetchAll()
     } catch {
-      toast({ title: "Error", variant: "destructive" })
+      toast({ title: "Erro", variant: "destructive" })
     }
   }
 
@@ -145,7 +145,7 @@ export default function OperationsPage() {
       })
       fetchAll()
     } catch {
-      toast({ title: "Error", variant: "destructive" })
+      toast({ title: "Erro", variant: "destructive" })
     }
   }
 
@@ -158,7 +158,7 @@ export default function OperationsPage() {
       })
       fetchAll()
     } catch {
-      toast({ title: "Error", variant: "destructive" })
+      toast({ title: "Erro", variant: "destructive" })
     }
   }
 
@@ -169,8 +169,8 @@ export default function OperationsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold text-white">Operations</h1>
-        <p className="text-slate-400">Manage bar, staff, and assets on event day</p>
+        <h1 className="text-3xl font-bold text-white">Operações</h1>
+        <p className="text-slate-400">Gerencie bar, equipe e ativos no dia do evento</p>
       </div>
 
       {/* Summary */}
@@ -179,7 +179,7 @@ export default function OperationsPage() {
           <CardHeader className="pb-2">
             <CardTitle className="text-sm text-slate-400 flex items-center gap-2">
               <Beer className="w-3.5 h-3.5 text-amber-400" />
-              Bar Margin
+              Margem do Bar
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -192,7 +192,7 @@ export default function OperationsPage() {
           <CardHeader className="pb-2">
             <CardTitle className="text-sm text-slate-400 flex items-center gap-2">
               <Users className="w-3.5 h-3.5 text-blue-400" />
-              Staff Present
+              Equipe Presente
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -203,7 +203,7 @@ export default function OperationsPage() {
           <CardHeader className="pb-2">
             <CardTitle className="text-sm text-slate-400 flex items-center gap-2">
               <Package className="w-3.5 h-3.5 text-purple-400" />
-              Assets Deployed
+              Ativos em Uso
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -215,39 +215,39 @@ export default function OperationsPage() {
       <Tabs defaultValue="bar">
         <TabsList className="bg-slate-900 border border-slate-800">
           <TabsTrigger value="bar">Bar</TabsTrigger>
-          <TabsTrigger value="staff">Staff</TabsTrigger>
-          <TabsTrigger value="assets">Assets</TabsTrigger>
+          <TabsTrigger value="staff">Equipe</TabsTrigger>
+          <TabsTrigger value="assets">Ativos</TabsTrigger>
         </TabsList>
 
         {/* Bar Tab */}
         <TabsContent value="bar" className="mt-4">
           <div className="flex justify-between items-center mb-4">
-            <h2 className="text-lg font-semibold text-white">Bar Inventory</h2>
+            <h2 className="text-lg font-semibold text-white">Inventário do Bar</h2>
             <Dialog open={barDialog} onOpenChange={setBarDialog}>
               <DialogTrigger asChild>
-                <Button size="sm" className="gap-1"><Plus className="w-3 h-3" />Add Item</Button>
+                <Button size="sm" className="gap-1"><Plus className="w-3 h-3" />Adicionar Item</Button>
               </DialogTrigger>
               <DialogContent className="bg-slate-900 border-slate-800">
-                <DialogHeader><DialogTitle className="text-white">Add Bar Item</DialogTitle></DialogHeader>
+                <DialogHeader><DialogTitle className="text-white">Adicionar Item do Bar</DialogTitle></DialogHeader>
                 <div className="space-y-4 py-4">
                   <div className="space-y-2">
-                    <Label>Item Name</Label>
-                    <Input value={barForm.name} onChange={e => setBarForm({ ...barForm, name: e.target.value })} placeholder="Beer, Water, etc." />
+                    <Label>Nome do Item</Label>
+                    <Input value={barForm.name} onChange={e => setBarForm({ ...barForm, name: e.target.value })} placeholder="Cerveja, Água, etc." />
                   </div>
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <Label>Purchased Qty</Label>
+                      <Label>Qtd. Adquirida</Label>
                       <Input type="number" value={barForm.purchasedQty} onChange={e => setBarForm({ ...barForm, purchasedQty: e.target.value })} />
                     </div>
                     <div className="space-y-2">
-                      <Label>Total Cost (R$)</Label>
+                      <Label>Custo Total (R$)</Label>
                       <Input type="number" step="0.01" value={barForm.purchasedCost} onChange={e => setBarForm({ ...barForm, purchasedCost: e.target.value })} />
                     </div>
                   </div>
                 </div>
                 <DialogFooter>
-                  <Button variant="outline" onClick={() => setBarDialog(false)}>Cancel</Button>
-                  <Button onClick={addBarItem}>Add</Button>
+                  <Button variant="outline" onClick={() => setBarDialog(false)}>Cancelar</Button>
+                  <Button onClick={addBarItem}>Adicionar</Button>
                 </DialogFooter>
               </DialogContent>
             </Dialog>
@@ -255,7 +255,7 @@ export default function OperationsPage() {
           <Card className="bg-slate-900 border-slate-800">
             <CardContent className="p-0">
               {barItems.length === 0 ? (
-                <div className="text-center py-12 text-slate-500">No bar items added yet</div>
+                <div className="text-center py-12 text-slate-500">Nenhum item do bar adicionado ainda</div>
               ) : (
                 <table className="w-full text-sm">
                   <thead>
@@ -291,32 +291,32 @@ export default function OperationsPage() {
         {/* Staff Tab */}
         <TabsContent value="staff" className="mt-4">
           <div className="flex justify-between items-center mb-4">
-            <h2 className="text-lg font-semibold text-white">Staff Management</h2>
+            <h2 className="text-lg font-semibold text-white">Gerenciamento de Equipe</h2>
             <Dialog open={staffDialog} onOpenChange={setStaffDialog}>
               <DialogTrigger asChild>
-                <Button size="sm" className="gap-1"><Plus className="w-3 h-3" />Add Staff</Button>
+                <Button size="sm" className="gap-1"><Plus className="w-3 h-3" />Adicionar Equipe</Button>
               </DialogTrigger>
               <DialogContent className="bg-slate-900 border-slate-800">
-                <DialogHeader><DialogTitle className="text-white">Add Staff Member</DialogTitle></DialogHeader>
+                <DialogHeader><DialogTitle className="text-white">Adicionar Membro da Equipe</DialogTitle></DialogHeader>
                 <div className="space-y-4 py-4">
                   <div className="space-y-2">
-                    <Label>Name</Label>
+                    <Label>Nome</Label>
                     <Input value={staffForm.name} onChange={e => setStaffForm({ ...staffForm, name: e.target.value })} />
                   </div>
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <Label>Role</Label>
-                      <Input value={staffForm.role} onChange={e => setStaffForm({ ...staffForm, role: e.target.value })} placeholder="Security, Bar, Stage..." />
+                      <Label>Função</Label>
+                      <Input value={staffForm.role} onChange={e => setStaffForm({ ...staffForm, role: e.target.value })} placeholder="Segurança, Bar, Palco..." />
                     </div>
                     <div className="space-y-2">
-                      <Label>Hourly Rate (R$)</Label>
+                      <Label>Taxa Horária (R$)</Label>
                       <Input type="number" step="0.01" value={staffForm.hourlyRate} onChange={e => setStaffForm({ ...staffForm, hourlyRate: e.target.value })} />
                     </div>
                   </div>
                 </div>
                 <DialogFooter>
-                  <Button variant="outline" onClick={() => setStaffDialog(false)}>Cancel</Button>
-                  <Button onClick={addStaff}>Add</Button>
+                  <Button variant="outline" onClick={() => setStaffDialog(false)}>Cancelar</Button>
+                  <Button onClick={addStaff}>Adicionar</Button>
                 </DialogFooter>
               </DialogContent>
             </Dialog>
@@ -324,17 +324,17 @@ export default function OperationsPage() {
           <Card className="bg-slate-900 border-slate-800">
             <CardContent className="p-0">
               {staffMembers.length === 0 ? (
-                <div className="text-center py-12 text-slate-500">No staff members added yet</div>
+                <div className="text-center py-12 text-slate-500">Nenhum membro da equipe adicionado ainda</div>
               ) : (
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="border-b border-slate-800">
-                      <th className="text-left py-3 px-4 text-slate-400 font-medium">Name</th>
-                      <th className="text-left py-3 px-4 text-slate-400 font-medium">Role</th>
-                      <th className="text-right py-3 px-4 text-slate-400 font-medium">Rate</th>
-                      <th className="text-right py-3 px-4 text-slate-400 font-medium">Hours</th>
+                      <th className="text-left py-3 px-4 text-slate-400 font-medium">Nome</th>
+                      <th className="text-left py-3 px-4 text-slate-400 font-medium">Função</th>
+                      <th className="text-right py-3 px-4 text-slate-400 font-medium">Taxa</th>
+                      <th className="text-right py-3 px-4 text-slate-400 font-medium">Horas</th>
                       <th className="text-center py-3 px-4 text-slate-400 font-medium">Status</th>
-                      <th className="text-right py-3 px-4 text-slate-400 font-medium">Actions</th>
+                      <th className="text-right py-3 px-4 text-slate-400 font-medium">Ações</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -346,17 +346,17 @@ export default function OperationsPage() {
                         <td className="py-3 px-4 text-right text-slate-300">{member.hoursWorked ? member.hoursWorked.toFixed(1) : "-"}</td>
                         <td className="py-3 px-4 text-center">
                           <Badge variant={member.checkedIn ? "default" : "outline"}>
-                            {member.checkedIn ? "Present" : "Out"}
+                            {member.checkedIn ? "Presente" : "Ausente"}
                           </Badge>
                         </td>
                         <td className="py-3 px-4 text-right">
                           {member.checkedIn ? (
                             <Button size="sm" variant="outline" className="gap-1 text-xs h-7" onClick={() => staffCheckIn(member.id, "checkout")}>
-                              <LogOut className="w-3 h-3" />Check Out
+                              <LogOut className="w-3 h-3" />Saída
                             </Button>
                           ) : (
                             <Button size="sm" variant="outline" className="gap-1 text-xs h-7" onClick={() => staffCheckIn(member.id, "checkin")}>
-                              <LogIn className="w-3 h-3" />Check In
+                              <LogIn className="w-3 h-3" />Entrada
                             </Button>
                           )}
                         </td>
@@ -372,26 +372,26 @@ export default function OperationsPage() {
         {/* Assets Tab */}
         <TabsContent value="assets" className="mt-4">
           <div className="flex justify-between items-center mb-4">
-            <h2 className="text-lg font-semibold text-white">Asset Tracking</h2>
+            <h2 className="text-lg font-semibold text-white">Rastreamento de Ativos</h2>
             <Dialog open={assetDialog} onOpenChange={setAssetDialog}>
               <DialogTrigger asChild>
-                <Button size="sm" className="gap-1"><Plus className="w-3 h-3" />Add Asset</Button>
+                <Button size="sm" className="gap-1"><Plus className="w-3 h-3" />Adicionar Ativo</Button>
               </DialogTrigger>
               <DialogContent className="bg-slate-900 border-slate-800">
-                <DialogHeader><DialogTitle className="text-white">Add Asset</DialogTitle></DialogHeader>
+                <DialogHeader><DialogTitle className="text-white">Adicionar Ativo</DialogTitle></DialogHeader>
                 <div className="space-y-4 py-4">
                   <div className="space-y-2">
-                    <Label>Asset Name</Label>
-                    <Input value={assetForm.name} onChange={e => setAssetForm({ ...assetForm, name: e.target.value })} placeholder="Microphone, Camera..." />
+                    <Label>Nome do Ativo</Label>
+                    <Input value={assetForm.name} onChange={e => setAssetForm({ ...assetForm, name: e.target.value })} placeholder="Microfone, Câmera..." />
                   </div>
                   <div className="space-y-2">
-                    <Label>Category</Label>
-                    <Input value={assetForm.category} onChange={e => setAssetForm({ ...assetForm, category: e.target.value })} placeholder="Audio, Lighting, Video..." />
+                    <Label>Categoria</Label>
+                    <Input value={assetForm.category} onChange={e => setAssetForm({ ...assetForm, category: e.target.value })} placeholder="Áudio, Iluminação, Vídeo..." />
                   </div>
                 </div>
                 <DialogFooter>
-                  <Button variant="outline" onClick={() => setAssetDialog(false)}>Cancel</Button>
-                  <Button onClick={addAsset}>Add</Button>
+                  <Button variant="outline" onClick={() => setAssetDialog(false)}>Cancelar</Button>
+                  <Button onClick={addAsset}>Adicionar</Button>
                 </DialogFooter>
               </DialogContent>
             </Dialog>
@@ -399,16 +399,16 @@ export default function OperationsPage() {
           <Card className="bg-slate-900 border-slate-800">
             <CardContent className="p-0">
               {assets.length === 0 ? (
-                <div className="text-center py-12 text-slate-500">No assets added yet</div>
+                <div className="text-center py-12 text-slate-500">Nenhum ativo adicionado ainda</div>
               ) : (
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="border-b border-slate-800">
-                      <th className="text-left py-3 px-4 text-slate-400 font-medium">Asset</th>
-                      <th className="text-left py-3 px-4 text-slate-400 font-medium">Category</th>
-                      <th className="text-left py-3 px-4 text-slate-400 font-medium">Assigned To</th>
+                      <th className="text-left py-3 px-4 text-slate-400 font-medium">Ativo</th>
+                      <th className="text-left py-3 px-4 text-slate-400 font-medium">Categoria</th>
+                      <th className="text-left py-3 px-4 text-slate-400 font-medium">Atribuído a</th>
                       <th className="text-center py-3 px-4 text-slate-400 font-medium">Status</th>
-                      <th className="text-right py-3 px-4 text-slate-400 font-medium">Actions</th>
+                      <th className="text-right py-3 px-4 text-slate-400 font-medium">Ações</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -419,20 +419,20 @@ export default function OperationsPage() {
                         <td className="py-3 px-4 text-slate-300">{asset.assignedTo || "-"}</td>
                         <td className="py-3 px-4 text-center">
                           <Badge variant={asset.checkedOut ? "destructive" : "default"}>
-                            {asset.checkedOut ? "Out" : "Available"}
+                            {asset.checkedOut ? "Retirado" : "Disponível"}
                           </Badge>
                         </td>
                         <td className="py-3 px-4 text-right">
                           {asset.checkedOut ? (
                             <Button size="sm" variant="outline" className="text-xs h-7" onClick={() => assetCheckout(asset.id, "checkin")}>
-                              Return
+                              Devolver
                             </Button>
                           ) : (
                             <Button size="sm" variant="outline" className="text-xs h-7" onClick={() => {
                               setCheckoutDialog({ open: true, assetId: asset.id })
                               setAssignedTo("")
                             }}>
-                              Check Out
+                              Retirar
                             </Button>
                           )}
                         </td>
@@ -449,23 +449,23 @@ export default function OperationsPage() {
       {/* Asset Checkout Dialog */}
       <Dialog open={checkoutDialog.open} onOpenChange={open => setCheckoutDialog({ ...checkoutDialog, open })}>
         <DialogContent className="bg-slate-900 border-slate-800">
-          <DialogHeader><DialogTitle className="text-white">Check Out Asset</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle className="text-white">Retirar Ativo</DialogTitle></DialogHeader>
           <div className="space-y-4 py-4">
             <div className="space-y-2">
-              <Label>Assign To</Label>
+              <Label>Atribuir a</Label>
               <Input
-                placeholder="Person or team name"
+                placeholder="Nome da pessoa ou equipe"
                 value={assignedTo}
                 onChange={e => setAssignedTo(e.target.value)}
               />
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setCheckoutDialog({ open: false, assetId: "" })}>Cancel</Button>
+            <Button variant="outline" onClick={() => setCheckoutDialog({ open: false, assetId: "" })}>Cancelar</Button>
             <Button onClick={() => {
               assetCheckout(checkoutDialog.assetId, "checkout", assignedTo)
               setCheckoutDialog({ open: false, assetId: "" })
-            }}>Check Out</Button>
+            }}>Retirar</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

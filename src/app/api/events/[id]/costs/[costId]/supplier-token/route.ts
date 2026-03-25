@@ -18,6 +18,6 @@ export async function POST(
     })
     return NextResponse.json(token)
   } catch (error) {
-    return NextResponse.json({ error: 'Failed to create supplier token' }, { status: 500 })
+    return NextResponse.json({ error: 'Falha ao criar token do fornecedor' }, { status: 500 })
   }
 }

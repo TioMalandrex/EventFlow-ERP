@@ -34,9 +34,9 @@ interface Sector {
 }
 
 const lotStatusConfig: Record<string, { label: string; variant: "default" | "secondary" | "destructive" | "outline" }> = {
-  ACTIVE: { label: "Active", variant: "default" },
-  SOLD_OUT: { label: "Sold Out", variant: "destructive" },
-  LOCKED: { label: "Locked", variant: "secondary" },
+  ACTIVE: { label: "Ativo", variant: "default" },
+  SOLD_OUT: { label: "Esgotado", variant: "destructive" },
+  LOCKED: { label: "Travado", variant: "secondary" },
 }
 
 export default function SetupPage() {
@@ -70,12 +70,12 @@ export default function SetupPage() {
         body: JSON.stringify({ name: sectorName }),
       })
       if (!res.ok) throw new Error()
-      toast({ title: "Sector created" })
+      toast({ title: "Setor criado" })
       setSectorName("")
       setSectorDialogOpen(false)
       fetchSectors()
     } catch {
-      toast({ title: "Error", description: "Failed to create sector", variant: "destructive" })
+      toast({ title: "Erro", description: "Falha ao criar setor", variant: "destructive" })
     }
   }
 
@@ -92,38 +92,38 @@ export default function SetupPage() {
         }),
       })
       if (!res.ok) throw new Error()
-      toast({ title: "Lot created" })
+      toast({ title: "Lote criado" })
       setLotForm({ name: "", price: "", quantity: "" })
       setLotDialog({ open: false, sectorId: "" })
       fetchSectors()
     } catch {
-      toast({ title: "Error", description: "Failed to create lot", variant: "destructive" })
+      toast({ title: "Erro", description: "Falha ao criar lote", variant: "destructive" })
     }
   }
 
-  if (loading) return <div className="flex items-center justify-center h-64 text-slate-400">Loading...</div>
+  if (loading) return <div className="flex items-center justify-center h-64 text-slate-400">Carregando...</div>
 
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-white">Event Setup</h1>
-          <p className="text-slate-400">Configure sectors and ticket lots</p>
+          <h1 className="text-3xl font-bold text-white">Configuração do Evento</h1>
+          <p className="text-slate-400">Configure setores e lotes de ingressos</p>
         </div>
         <Dialog open={sectorDialogOpen} onOpenChange={setSectorDialogOpen}>
           <DialogTrigger asChild>
             <Button className="gap-2">
               <Plus className="w-4 h-4" />
-              Add Sector
+              Adicionar Setor
             </Button>
           </DialogTrigger>
           <DialogContent className="bg-slate-900 border-slate-800">
             <DialogHeader>
-              <DialogTitle className="text-white">New Sector</DialogTitle>
+              <DialogTitle className="text-white">Novo Setor</DialogTitle>
             </DialogHeader>
             <div className="space-y-4 py-4">
               <div className="space-y-2">
-                <Label>Sector Name</Label>
+                <Label>Nome do Setor</Label>
                 <Input
                   placeholder="VIP, General, Camarote..."
                   value={sectorName}
@@ -132,8 +132,8 @@ export default function SetupPage() {
               </div>
             </div>
             <DialogFooter>
-              <Button variant="outline" onClick={() => setSectorDialogOpen(false)}>Cancel</Button>
-              <Button onClick={createSector}>Create Sector</Button>
+              <Button variant="outline" onClick={() => setSectorDialogOpen(false)}>Cancelar</Button>
+              <Button onClick={createSector}>Criar Setor</Button>
             </DialogFooter>
           </DialogContent>
         </Dialog>
@@ -143,8 +143,8 @@ export default function SetupPage() {
         <Card className="bg-slate-900 border-slate-800">
           <CardContent className="flex flex-col items-center justify-center py-16">
             <Layers className="w-12 h-12 text-slate-600 mb-4" />
-            <h3 className="text-lg font-semibold text-white mb-2">No sectors yet</h3>
-            <p className="text-slate-400 mb-6">Add sectors to organize your ticket lots</p>
+            <h3 className="text-lg font-semibold text-white mb-2">Nenhum setor ainda</h3>
+            <p className="text-slate-400 mb-6">Adicione setores para organizar seus lotes de ingressos</p>
           </CardContent>
         </Card>
       ) : (
@@ -155,7 +155,7 @@ export default function SetupPage() {
                 <div className="flex items-center gap-2">
                   <Layers className="w-4 h-4 text-violet-400" />
                   <CardTitle className="text-white">{sector.name}</CardTitle>
-                  <Badge variant="outline" className="ml-2">{sector.lots.length} lots</Badge>
+                  <Badge variant="outline" className="ml-2">{sector.lots.length} lotes</Badge>
                 </div>
                 <Button
                   size="sm"
@@ -164,25 +164,25 @@ export default function SetupPage() {
                   className="gap-1"
                 >
                   <Plus className="w-3 h-3" />
-                  Add Lot
+                  Adicionar Lote
                 </Button>
               </CardHeader>
               <CardContent>
                 {sector.lots.length === 0 ? (
                   <div className="text-center py-8 text-slate-500">
                     <Ticket className="w-8 h-8 mx-auto mb-2 opacity-50" />
-                    <p>No lots yet. Add your first lot.</p>
+                    <p>Nenhum lote ainda. Adicione seu primeiro lote.</p>
                   </div>
                 ) : (
                   <div className="overflow-x-auto">
                     <table className="w-full text-sm">
                       <thead>
                         <tr className="border-b border-slate-800">
-                          <th className="text-left py-2 px-3 text-slate-400 font-medium">Lot</th>
-                          <th className="text-right py-2 px-3 text-slate-400 font-medium">Price</th>
-                          <th className="text-right py-2 px-3 text-slate-400 font-medium">Quantity</th>
-                          <th className="text-right py-2 px-3 text-slate-400 font-medium">Sold</th>
-                          <th className="text-right py-2 px-3 text-slate-400 font-medium">Available</th>
+                          <th className="text-left py-2 px-3 text-slate-400 font-medium">Lote</th>
+                          <th className="text-right py-2 px-3 text-slate-400 font-medium">Preço</th>
+                          <th className="text-right py-2 px-3 text-slate-400 font-medium">Quantidade</th>
+                          <th className="text-right py-2 px-3 text-slate-400 font-medium">Vendido</th>
+                          <th className="text-right py-2 px-3 text-slate-400 font-medium">Disponível</th>
                           <th className="text-center py-2 px-3 text-slate-400 font-medium">Status</th>
                         </tr>
                       </thead>
@@ -217,11 +217,11 @@ export default function SetupPage() {
       <Dialog open={lotDialog.open} onOpenChange={(open) => setLotDialog({ open, sectorId: lotDialog.sectorId })}>
         <DialogContent className="bg-slate-900 border-slate-800">
           <DialogHeader>
-            <DialogTitle className="text-white">New Lot</DialogTitle>
+            <DialogTitle className="text-white">Novo Lote</DialogTitle>
           </DialogHeader>
           <div className="space-y-4 py-4">
             <div className="space-y-2">
-              <Label>Lot Name</Label>
+              <Label>Nome do Lote</Label>
               <Input
                 placeholder="Lote 1, Early Bird..."
                 value={lotForm.name}
@@ -230,7 +230,7 @@ export default function SetupPage() {
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label>Price (R$)</Label>
+                <Label>Preço (R$)</Label>
                 <Input
                   type="number"
                   placeholder="150.00"
@@ -241,7 +241,7 @@ export default function SetupPage() {
                 />
               </div>
               <div className="space-y-2">
-                <Label>Quantity</Label>
+                <Label>Quantidade</Label>
                 <Input
                   type="number"
                   placeholder="500"

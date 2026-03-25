@@ -55,17 +55,17 @@ export default function SupplierPortalPage() {
         body: JSON.stringify(form),
       })
       if (!res.ok) throw new Error()
-      toast({ title: "Submitted successfully!" })
+      toast({ title: "Enviado com sucesso!" })
       setSubmitted(true)
     } catch {
-      toast({ title: "Error submitting", variant: "destructive" })
+      toast({ title: "Erro ao enviar", variant: "destructive" })
     }
   }
 
   if (loading) {
     return (
       <div className="min-h-screen bg-slate-950 flex items-center justify-center">
-        <div className="text-slate-400">Loading...</div>
+        <div className="text-slate-400">Carregando...</div>
       </div>
     )
   }
@@ -75,8 +75,8 @@ export default function SupplierPortalPage() {
       <div className="min-h-screen bg-slate-950 flex items-center justify-center">
         <Card className="bg-slate-900 border-slate-800 max-w-md w-full mx-4">
           <CardContent className="py-12 text-center">
-            <h2 className="text-xl font-bold text-white mb-2">Invalid Link</h2>
-            <p className="text-slate-400">This supplier link is invalid or has expired.</p>
+            <h2 className="text-xl font-bold text-white mb-2">Link Inválido</h2>
+            <p className="text-slate-400">Este link do fornecedor é inválido ou expirou.</p>
           </CardContent>
         </Card>
       </div>
@@ -98,11 +98,11 @@ export default function SupplierPortalPage() {
           <CardHeader>
             <div className="flex items-center justify-between">
               <div>
-                <CardTitle className="text-white">Supplier Portal</CardTitle>
-                <CardDescription>Welcome, {data.vendorName}</CardDescription>
+                <CardTitle className="text-white">Portal do Fornecedor</CardTitle>
+                <CardDescription>Bem-vindo, {data.vendorName}</CardDescription>
               </div>
               <Badge variant={data.status === "APPROVED" ? "default" : data.status === "SUBMITTED" ? "outline" : "secondary"}>
-                {data.status}
+                {data.status === "APPROVED" ? "APROVADO" : data.status === "SUBMITTED" ? "ENVIADO" : "PENDENTE"}
               </Badge>
             </div>
           </CardHeader>
@@ -118,38 +118,38 @@ export default function SupplierPortalPage() {
             {submitted ? (
               <div className="text-center py-8">
                 <CheckCircle2 className="w-12 h-12 text-green-400 mx-auto mb-4" />
-                <h3 className="text-lg font-semibold text-white mb-2">Submission Received</h3>
-                <p className="text-slate-400">Your documents have been submitted for review.</p>
+                <h3 className="text-lg font-semibold text-white mb-2">Envio Recebido</h3>
+                <p className="text-slate-400">Seus documentos foram enviados para análise.</p>
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div className="space-y-2">
-                  <Label>Proposal / Quote URL</Label>
+                  <Label>URL da Proposta / Cotação</Label>
                   <Input
                     placeholder="https://drive.google.com/..."
                     value={form.proposalUrl}
                     onChange={e => setForm({ ...form, proposalUrl: e.target.value })}
                   />
-                  <p className="text-xs text-slate-500">Link to your proposal or quote document</p>
+                  <p className="text-xs text-slate-500">Link para seu documento de proposta ou cotação</p>
                 </div>
                 <div className="space-y-2">
-                  <Label>NFe / Invoice URL</Label>
+                  <Label>URL NF-e / Fatura</Label>
                   <Input
                     placeholder="https://..."
                     value={form.nfeUrl}
                     onChange={e => setForm({ ...form, nfeUrl: e.target.value })}
                   />
-                  <p className="text-xs text-slate-500">Link to your invoice (NFe)</p>
+                  <p className="text-xs text-slate-500">Link para sua fatura (NF-e)</p>
                 </div>
                 <div className="space-y-2">
-                  <Label>PIX Key for Payment</Label>
+                  <Label>Chave PIX para Pagamento</Label>
                   <Input
-                    placeholder="CPF, CNPJ, email, or phone"
+                    placeholder="CPF, CNPJ, email ou telefone"
                     value={form.pixKey}
                     onChange={e => setForm({ ...form, pixKey: e.target.value })}
                   />
                 </div>
-                <Button type="submit" className="w-full">Submit Documents</Button>
+                <Button type="submit" className="w-full">Enviar Documentos</Button>
               </form>
             )}
           </CardContent>

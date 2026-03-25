@@ -16,7 +16,7 @@ export async function GET(
       amount: e.amount.toNumber(),
     })))
   } catch (error) {
-    return NextResponse.json({ error: 'Failed to fetch cash flow' }, { status: 500 })
+    return NextResponse.json({ error: 'Falha ao buscar fluxo de caixa' }, { status: 500 })
   }
 }
 
@@ -39,6 +39,6 @@ export async function POST(
     })
     return NextResponse.json({ ...entry, amount: entry.amount.toNumber() })
   } catch (error) {
-    return NextResponse.json({ error: 'Failed to create cash flow entry' }, { status: 500 })
+    return NextResponse.json({ error: 'Falha ao criar lançamento de fluxo de caixa' }, { status: 500 })
   }
 }

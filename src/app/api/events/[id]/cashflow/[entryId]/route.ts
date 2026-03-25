@@ -18,7 +18,7 @@ export async function PATCH(
     })
     return NextResponse.json({ ...entry, amount: entry.amount.toNumber() })
   } catch (error) {
-    return NextResponse.json({ error: 'Failed to update cash flow entry' }, { status: 500 })
+    return NextResponse.json({ error: 'Falha ao atualizar lançamento de fluxo de caixa' }, { status: 500 })
   }
 }
 
@@ -31,6 +31,6 @@ export async function DELETE(
     await prisma.cashFlowEntry.delete({ where: { id: entryId } })
     return NextResponse.json({ success: true })
   } catch (error) {
-    return NextResponse.json({ error: 'Failed to delete cash flow entry' }, { status: 500 })
+    return NextResponse.json({ error: 'Falha ao excluir lançamento de fluxo de caixa' }, { status: 500 })
   }
 }

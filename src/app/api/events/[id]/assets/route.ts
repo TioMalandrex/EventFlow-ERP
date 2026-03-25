@@ -12,7 +12,7 @@ export async function GET(
     })
     return NextResponse.json(assets)
   } catch (error) {
-    return NextResponse.json({ error: 'Failed to fetch assets' }, { status: 500 })
+    return NextResponse.json({ error: 'Falha ao buscar ativos' }, { status: 500 })
   }
 }
 
@@ -56,6 +56,6 @@ export async function POST(
     })
     return NextResponse.json(asset)
   } catch (error) {
-    return NextResponse.json({ error: 'Failed to manage assets' }, { status: 500 })
+    return NextResponse.json({ error: 'Falha ao gerenciar ativos' }, { status: 500 })
   }
 }

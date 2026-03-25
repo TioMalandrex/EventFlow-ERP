@@ -30,7 +30,7 @@ export async function GET(
       })),
     })))
   } catch (error) {
-    return NextResponse.json({ error: 'Failed to fetch sales' }, { status: 500 })
+    return NextResponse.json({ error: 'Falha ao buscar vendas' }, { status: 500 })
   }
 }
 
@@ -60,6 +60,6 @@ export async function POST(
       netValue: sale.netValue.toNumber(),
     })
   } catch (error) {
-    return NextResponse.json({ error: 'Failed to create sale' }, { status: 500 })
+    return NextResponse.json({ error: 'Falha ao criar venda' }, { status: 500 })
   }
 }

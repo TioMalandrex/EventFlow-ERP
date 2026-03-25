@@ -20,7 +20,7 @@ export async function GET(
     })
     return NextResponse.json(items.map(serializeBarItem))
   } catch (error) {
-    return NextResponse.json({ error: 'Failed to fetch bar items' }, { status: 500 })
+    return NextResponse.json({ error: 'Falha ao buscar itens do bar' }, { status: 500 })
   }
 }
 
@@ -53,6 +53,6 @@ export async function POST(
     })
     return NextResponse.json(serializeBarItem(item))
   } catch (error) {
-    return NextResponse.json({ error: 'Failed to create bar item' }, { status: 500 })
+    return NextResponse.json({ error: 'Falha ao criar item do bar' }, { status: 500 })
   }
 }

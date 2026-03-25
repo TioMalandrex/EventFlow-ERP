@@ -13,7 +13,7 @@ export async function GET(
     })
     return NextResponse.json(lots.map(l => ({ ...l, price: l.price.toNumber() })))
   } catch (error) {
-    return NextResponse.json({ error: 'Failed to fetch lots' }, { status: 500 })
+    return NextResponse.json({ error: 'Falha ao buscar lotes' }, { status: 500 })
   }
 }
 
@@ -36,6 +36,6 @@ export async function POST(
     })
     return NextResponse.json({ ...lot, price: lot.price.toNumber() })
   } catch (error) {
-    return NextResponse.json({ error: 'Failed to create lot' }, { status: 500 })
+    return NextResponse.json({ error: 'Falha ao criar lote' }, { status: 500 })
   }
 }

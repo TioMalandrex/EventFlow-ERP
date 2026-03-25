@@ -77,11 +77,11 @@ export default function DashboardPage() {
   }, [params.id])
 
   if (loading) {
-    return <div className="flex items-center justify-center h-64 text-slate-400">Loading dashboard...</div>
+    return <div className="flex items-center justify-center h-64 text-slate-400">Carregando painel...</div>
   }
 
   if (!metrics || !event) {
-    return <div className="flex items-center justify-center h-64 text-slate-400">No data available</div>
+    return <div className="flex items-center justify-center h-64 text-slate-400">Nenhum dado disponível</div>
   }
 
   const budgetUsedPct = metrics.summary.budgetCeiling > 0
@@ -89,21 +89,21 @@ export default function DashboardPage() {
     : 0
 
   const revenueBreakdown = [
-    { name: "Tickets", value: metrics.revenue.gross },
+    { name: "Ingressos", value: metrics.revenue.gross },
     { name: "Bar", value: metrics.bar.revenue },
   ]
 
   const costBreakdown = [
-    { name: "Forecast", value: metrics.costs.forecast },
-    { name: "Provisioned", value: metrics.costs.provisioned },
-    { name: "Paid", value: metrics.costs.paid },
+    { name: "Previsto", value: metrics.costs.forecast },
+    { name: "Provisionado", value: metrics.costs.provisioned },
+    { name: "Pago", value: metrics.costs.paid },
   ]
 
   const statusConfig: Record<string, { label: string; variant: "default" | "secondary" | "destructive" | "outline" }> = {
-    SETUP: { label: "Setup", variant: "secondary" },
-    SELLING: { label: "Selling", variant: "default" },
-    DAY_OF: { label: "Day Of", variant: "outline" },
-    CLOSED: { label: "Closed", variant: "destructive" },
+    SETUP: { label: "Configuração", variant: "secondary" },
+    SELLING: { label: "Vendendo", variant: "default" },
+    DAY_OF: { label: "Dia do Evento", variant: "outline" },
+    CLOSED: { label: "Encerrado", variant: "destructive" },
   }
   const status = statusConfig[event.status] || { label: event.status, variant: "secondary" as const }
 
@@ -123,41 +123,41 @@ export default function DashboardPage() {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         <Card className="bg-slate-900 border-slate-800">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-slate-400">Gross Revenue</CardTitle>
+            <CardTitle className="text-sm font-medium text-slate-400">Receita Bruta</CardTitle>
             <TrendingUp className="w-4 h-4 text-violet-400" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-white">{formatCurrency(metrics.revenue.gross)}</div>
-            <p className="text-xs text-slate-400 mt-1">Net: {formatCurrency(metrics.revenue.net)}</p>
+            <p className="text-xs text-slate-400 mt-1">Líquida: {formatCurrency(metrics.revenue.net)}</p>
           </CardContent>
         </Card>
 
         <Card className="bg-slate-900 border-slate-800">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-slate-400">Tickets Sold</CardTitle>
+            <CardTitle className="text-sm font-medium text-slate-400">Ingressos Vendidos</CardTitle>
             <Users className="w-4 h-4 text-blue-400" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-white">{metrics.revenue.ticketsSold.toLocaleString()}</div>
-            <p className="text-xs text-slate-400 mt-1">of {metrics.revenue.capacity.toLocaleString()} capacity</p>
+            <p className="text-xs text-slate-400 mt-1">de {metrics.revenue.capacity.toLocaleString()} vagas</p>
             <Progress value={metrics.revenue.occupancyRate} className="mt-2 h-1.5" />
           </CardContent>
         </Card>
 
         <Card className="bg-slate-900 border-slate-800">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-slate-400">Total Costs</CardTitle>
+            <CardTitle className="text-sm font-medium text-slate-400">Custos Totais</CardTitle>
             <DollarSign className="w-4 h-4 text-red-400" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-white">{formatCurrency(metrics.costs.forecast)}</div>
-            <p className="text-xs text-slate-400 mt-1">Paid: {formatCurrency(metrics.costs.paid)}</p>
+            <p className="text-xs text-slate-400 mt-1">Pago: {formatCurrency(metrics.costs.paid)}</p>
           </CardContent>
         </Card>
 
         <Card className="bg-slate-900 border-slate-800">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-slate-400">Gross Margin</CardTitle>
+            <CardTitle className="text-sm font-medium text-slate-400">Margem Bruta</CardTitle>
             <Target className="w-4 h-4 text-green-400" />
           </CardHeader>
           <CardContent>
@@ -165,7 +165,7 @@ export default function DashboardPage() {
               {formatCurrency(metrics.summary.grossMargin)}
             </div>
             <p className="text-xs text-slate-400 mt-1">
-              {metrics.summary.breakEvenTickets > 0 && `Break-even: ${metrics.summary.breakEvenTickets} tickets`}
+              {metrics.summary.breakEvenTickets > 0 && `Ponto de equilíbrio: ${metrics.summary.breakEvenTickets} ingressos`}
             </p>
           </CardContent>
         </Card>
@@ -174,25 +174,25 @@ export default function DashboardPage() {
       {/* Budget Progress */}
       <Card className="bg-slate-900 border-slate-800">
         <CardHeader>
-          <CardTitle className="text-white text-sm">Budget Utilization</CardTitle>
+          <CardTitle className="text-white text-sm">Utilização do Orçamento</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
           <div className="flex justify-between text-sm">
-            <span className="text-slate-400">Used: {formatCurrency(metrics.summary.budgetUsed)}</span>
-            <span className="text-slate-400">Ceiling: {formatCurrency(metrics.summary.budgetCeiling)}</span>
+            <span className="text-slate-400">Utilizado: {formatCurrency(metrics.summary.budgetUsed)}</span>
+            <span className="text-slate-400">Teto: {formatCurrency(metrics.summary.budgetCeiling)}</span>
           </div>
           <Progress
             value={Math.min(budgetUsedPct, 100)}
             className={`h-3 ${budgetUsedPct > 90 ? 'bg-red-900' : 'bg-slate-800'}`}
           />
           <div className="flex justify-between text-xs text-slate-400">
-            <span>{formatPercent(budgetUsedPct)} used</span>
-            <span>Remaining: {formatCurrency(metrics.summary.budgetRemaining)}</span>
+            <span>{formatPercent(budgetUsedPct)} utilizado</span>
+            <span>Restante: {formatCurrency(metrics.summary.budgetRemaining)}</span>
           </div>
           {budgetUsedPct > 90 && (
             <div className="flex items-center gap-2 text-yellow-400 text-xs">
               <AlertTriangle className="w-3 h-3" />
-              Budget approaching ceiling
+              Orçamento se aproximando do teto
             </div>
           )}
         </CardContent>
@@ -202,14 +202,14 @@ export default function DashboardPage() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <Card className="bg-slate-900 border-slate-800">
           <CardHeader>
-            <CardTitle className="text-white text-sm">Revenue vs Costs</CardTitle>
+            <CardTitle className="text-white text-sm">Receita vs Custos</CardTitle>
           </CardHeader>
           <CardContent>
             <ResponsiveContainer width="100%" height={200}>
               <BarChart data={[
-                { name: "Gross Rev", value: metrics.revenue.gross, fill: "#7c3aed" },
-                { name: "Net Rev", value: metrics.revenue.net, fill: "#3b82f6" },
-                { name: "Costs", value: metrics.costs.forecast, fill: "#ef4444" },
+                { name: "Receita Bruta", value: metrics.revenue.gross, fill: "#7c3aed" },
+                { name: "Receita Líquida", value: metrics.revenue.net, fill: "#3b82f6" },
+                { name: "Custos", value: metrics.costs.forecast, fill: "#ef4444" },
               ]}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#334155" />
                 <XAxis dataKey="name" tick={{ fill: '#94a3b8', fontSize: 12 }} />
@@ -234,7 +234,7 @@ export default function DashboardPage() {
 
         <Card className="bg-slate-900 border-slate-800">
           <CardHeader>
-            <CardTitle className="text-white text-sm">Revenue Breakdown</CardTitle>
+            <CardTitle className="text-white text-sm">Divisão de Receita</CardTitle>
           </CardHeader>
           <CardContent>
             <ResponsiveContainer width="100%" height={200}>
@@ -267,7 +267,7 @@ export default function DashboardPage() {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <Card className="bg-slate-900 border-slate-800">
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm text-slate-400">Occupancy Rate</CardTitle>
+            <CardTitle className="text-sm text-slate-400">Taxa de Ocupação</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-white">{formatPercent(metrics.revenue.occupancyRate)}</div>
@@ -276,7 +276,7 @@ export default function DashboardPage() {
 
         <Card className="bg-slate-900 border-slate-800">
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm text-slate-400">Bar Margin</CardTitle>
+            <CardTitle className="text-sm text-slate-400">Margem do Bar</CardTitle>
           </CardHeader>
           <CardContent>
             <div className={`text-2xl font-bold ${metrics.bar.margin >= 0 ? 'text-green-400' : 'text-red-400'}`}>
@@ -287,7 +287,7 @@ export default function DashboardPage() {
 
         <Card className="bg-slate-900 border-slate-800">
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm text-slate-400">Courtesies Issued</CardTitle>
+            <CardTitle className="text-sm text-slate-400">Cortesias Emitidas</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-white">{metrics.courtesies.total}</div>

@@ -97,12 +97,12 @@ export default function RevenuePage() {
           source: "MANUAL",
         }),
       })
-      toast({ title: "Sale recorded" })
+      toast({ title: "Venda registrada" })
       setSaleDialog(false)
       setSaleForm({ lotId: "", quantity: "", grossValue: "", platformFee: "", netValue: "" })
       fetchData()
     } catch {
-      toast({ title: "Error", description: "Failed to record sale", variant: "destructive" })
+      toast({ title: "Erro", description: "Falha ao registrar venda", variant: "destructive" })
     }
   }
 
@@ -115,7 +115,7 @@ export default function RevenuePage() {
         const rows = results.data as Record<string, string>[]
         const validRows = rows.filter(r => r.lotId && r.quantity && r.grossValue)
         if (validRows.length === 0) {
-          toast({ title: "No valid rows", description: "CSV must have lotId, quantity, grossValue columns", variant: "destructive" })
+          toast({ title: "Nenhuma linha válida", description: "O CSV deve ter colunas: lotId, quantity, grossValue", variant: "destructive" })
           return
         }
         try {
@@ -133,24 +133,24 @@ export default function RevenuePage() {
             }),
           })
           const data = await res.json()
-          toast({ title: `Imported ${data.imported} sales` })
+          toast({ title: `${data.imported} vendas importadas` })
           fetchData()
         } catch {
-          toast({ title: "Import failed", variant: "destructive" })
+          toast({ title: "Falha na importação", variant: "destructive" })
         }
       },
     })
     e.target.value = ""
   }
 
-  if (loading) return <div className="flex items-center justify-center h-64 text-slate-400">Loading...</div>
+  if (loading) return <div className="flex items-center justify-center h-64 text-slate-400">Carregando...</div>
 
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-white">Revenue</h1>
-          <p className="text-slate-400">Track ticket sales and revenue</p>
+          <h1 className="text-3xl font-bold text-white">Receita</h1>
+          <p className="text-slate-400">Rastreie vendas de ingressos e receita</p>
         </div>
         <div className="flex gap-2">
           <input
@@ -162,25 +162,25 @@ export default function RevenuePage() {
           />
           <Button variant="outline" className="gap-2" onClick={() => fileInputRef.current?.click()}>
             <Upload className="w-4 h-4" />
-            Import CSV
+            Importar CSV
           </Button>
           <Dialog open={saleDialog} onOpenChange={setSaleDialog}>
             <DialogTrigger asChild>
               <Button className="gap-2">
                 <Plus className="w-4 h-4" />
-                Record Sale
+                Registrar Venda
               </Button>
             </DialogTrigger>
             <DialogContent className="bg-slate-900 border-slate-800">
               <DialogHeader>
-                <DialogTitle className="text-white">Record Manual Sale</DialogTitle>
+                <DialogTitle className="text-white">Registrar Venda Manual</DialogTitle>
               </DialogHeader>
               <div className="space-y-4 py-4">
                 <div className="space-y-2">
-                  <Label>Lot</Label>
+                  <Label>Lote</Label>
                   <Select value={saleForm.lotId} onValueChange={v => setSaleForm({ ...saleForm, lotId: v })}>
                     <SelectTrigger>
-                      <SelectValue placeholder="Select lot" />
+                      <SelectValue placeholder="Selecionar lote" />
                     </SelectTrigger>
                     <SelectContent>
                       {allLots.map(lot => (
@@ -193,7 +193,7 @@ export default function RevenuePage() {
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label>Quantity</Label>
+                    <Label>Quantidade</Label>
                     <Input
                       type="number"
                       value={saleForm.quantity}
@@ -202,7 +202,7 @@ export default function RevenuePage() {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label>Gross Value (R$)</Label>
+                    <Label>Valor Bruto (R$)</Label>
                     <Input
                       type="number"
                       value={saleForm.grossValue}
@@ -211,7 +211,7 @@ export default function RevenuePage() {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label>Platform Fee (R$)</Label>
+                    <Label>Taxa da Plataforma (R$)</Label>
                     <Input
                       type="number"
                       value={saleForm.platformFee}
@@ -220,7 +220,7 @@ export default function RevenuePage() {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label>Net Value (R$)</Label>
+                    <Label>Valor Líquido (R$)</Label>
                     <Input
                       type="number"
                       value={saleForm.netValue}
@@ -231,8 +231,8 @@ export default function RevenuePage() {
                 </div>
               </div>
               <DialogFooter>
-                <Button variant="outline" onClick={() => setSaleDialog(false)}>Cancel</Button>
-                <Button onClick={handleManualSale}>Record</Button>
+                <Button variant="outline" onClick={() => setSaleDialog(false)}>Cancelar</Button>
+                <Button onClick={handleManualSale}>Registrar</Button>
               </DialogFooter>
             </DialogContent>
           </Dialog>
@@ -243,7 +243,7 @@ export default function RevenuePage() {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <Card className="bg-slate-900 border-slate-800">
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm text-slate-400">Total Gross Revenue</CardTitle>
+            <CardTitle className="text-sm text-slate-400">Receita Bruta Total</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-white">{formatCurrency(totalGross)}</div>
@@ -251,7 +251,7 @@ export default function RevenuePage() {
         </Card>
         <Card className="bg-slate-900 border-slate-800">
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm text-slate-400">Total Net Revenue</CardTitle>
+            <CardTitle className="text-sm text-slate-400">Receita Líquida Total</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-green-400">{formatCurrency(totalNet)}</div>
@@ -259,7 +259,7 @@ export default function RevenuePage() {
         </Card>
         <Card className="bg-slate-900 border-slate-800">
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm text-slate-400">Tickets Sold</CardTitle>
+            <CardTitle className="text-sm text-slate-400">Ingressos Vendidos</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-white">{totalTickets.toLocaleString()}</div>
@@ -289,11 +289,11 @@ export default function RevenuePage() {
                         </div>
                         <div className="text-right">
                           <div className="text-sm font-medium text-white">{formatCurrency(lotGross)}</div>
-                          <div className="text-xs text-slate-400">net: {formatCurrency(lotNet)}</div>
+                          <div className="text-xs text-slate-400">líquido: {formatCurrency(lotNet)}</div>
                         </div>
                       </div>
                       <div className="flex items-center gap-3 text-xs text-slate-400">
-                        <span>{lot.sold} / {lot.quantity} sold</span>
+                        <span>{lot.sold} / {lot.quantity} vendidos</span>
                         <div className="flex-1 h-1.5 bg-slate-700 rounded-full overflow-hidden">
                           <div
                             className="h-full bg-violet-600 rounded-full transition-all"

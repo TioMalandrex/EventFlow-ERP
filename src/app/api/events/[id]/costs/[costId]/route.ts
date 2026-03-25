@@ -33,7 +33,7 @@ export async function PUT(
     })
     return NextResponse.json(serializeCost(cost))
   } catch (error) {
-    return NextResponse.json({ error: 'Failed to update cost' }, { status: 500 })
+    return NextResponse.json({ error: 'Falha ao atualizar custo' }, { status: 500 })
   }
 }
 
@@ -46,6 +46,6 @@ export async function DELETE(
     await prisma.cost.delete({ where: { id: costId } })
     return NextResponse.json({ success: true })
   } catch (error) {
-    return NextResponse.json({ error: 'Failed to delete cost' }, { status: 500 })
+    return NextResponse.json({ error: 'Falha ao excluir custo' }, { status: 500 })
   }
 }

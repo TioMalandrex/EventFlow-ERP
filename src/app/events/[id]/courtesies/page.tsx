@@ -70,12 +70,12 @@ export default function CourtesiesPage() {
           overheadPerHead: parseFloat(quotaForm.overheadPerHead || "0"),
         }),
       })
-      toast({ title: "Quota created" })
+      toast({ title: "Cota criada" })
       setQuotaForm({ name: "", totalSlots: "", overheadPerHead: "" })
       setQuotaDialog(false)
       fetchData()
     } catch {
-      toast({ title: "Error", variant: "destructive" })
+      toast({ title: "Erro", variant: "destructive" })
     }
   }
 
@@ -93,48 +93,48 @@ export default function CourtesiesPage() {
           overhead: parseFloat(courtesyForm.overhead || String(quota.overheadPerHead)),
         }),
       })
-      toast({ title: "Courtesy issued" })
+      toast({ title: "Cortesia emitida" })
       setCourtesyForm({ quotaId: "", name: "", overhead: "" })
       setCourtesyDialog(false)
       fetchData()
     } catch {
-      toast({ title: "Error", variant: "destructive" })
+      toast({ title: "Erro", variant: "destructive" })
     }
   }
 
-  if (loading) return <div className="flex items-center justify-center h-64 text-slate-400">Loading...</div>
+  if (loading) return <div className="flex items-center justify-center h-64 text-slate-400">Carregando...</div>
 
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-white">Courtesies</h1>
-          <p className="text-slate-400">Manage complimentary tickets and quotas</p>
+          <h1 className="text-3xl font-bold text-white">Cortesias</h1>
+          <p className="text-slate-400">Gerencie ingressos de cortesia e cotas</p>
         </div>
         <div className="flex gap-2">
           <Dialog open={quotaDialog} onOpenChange={setQuotaDialog}>
             <DialogTrigger asChild>
               <Button variant="outline" className="gap-2">
                 <Plus className="w-4 h-4" />
-                New Quota
+                Nova Cota
               </Button>
             </DialogTrigger>
             <DialogContent className="bg-slate-900 border-slate-800">
               <DialogHeader>
-                <DialogTitle className="text-white">New Courtesy Quota</DialogTitle>
+                <DialogTitle className="text-white">Nova Cota de Cortesia</DialogTitle>
               </DialogHeader>
               <div className="space-y-4 py-4">
                 <div className="space-y-2">
-                  <Label>Quota Name</Label>
+                  <Label>Nome da Cota</Label>
                   <Input
-                    placeholder="Press, VIP Guests, Staff..."
+                    placeholder="Imprensa, Convidados VIP, Equipe..."
                     value={quotaForm.name}
                     onChange={e => setQuotaForm({ ...quotaForm, name: e.target.value })}
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label>Total Slots</Label>
+                    <Label>Total de Vagas</Label>
                     <Input
                       type="number"
                       value={quotaForm.totalSlots}
@@ -143,7 +143,7 @@ export default function CourtesiesPage() {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label>Overhead Per Head (R$)</Label>
+                    <Label>Custo Indireto por Pessoa (R$)</Label>
                     <Input
                       type="number"
                       value={quotaForm.overheadPerHead}
@@ -154,8 +154,8 @@ export default function CourtesiesPage() {
                 </div>
               </div>
               <DialogFooter>
-                <Button variant="outline" onClick={() => setQuotaDialog(false)}>Cancel</Button>
-                <Button onClick={createQuota}>Create Quota</Button>
+                <Button variant="outline" onClick={() => setQuotaDialog(false)}>Cancelar</Button>
+                <Button onClick={createQuota}>Criar Cota</Button>
               </DialogFooter>
             </DialogContent>
           </Dialog>
@@ -164,42 +164,42 @@ export default function CourtesiesPage() {
             <DialogTrigger asChild>
               <Button className="gap-2" disabled={quotas.length === 0}>
                 <Gift className="w-4 h-4" />
-                Issue Courtesy
+                Emitir Cortesia
               </Button>
             </DialogTrigger>
             <DialogContent className="bg-slate-900 border-slate-800">
               <DialogHeader>
-                <DialogTitle className="text-white">Issue Courtesy</DialogTitle>
+                <DialogTitle className="text-white">Emitir Cortesia</DialogTitle>
               </DialogHeader>
               <div className="space-y-4 py-4">
                 <div className="space-y-2">
-                  <Label>Quota</Label>
+                  <Label>Cota</Label>
                   <Select value={courtesyForm.quotaId} onValueChange={v => {
                     const quota = quotas.find(q => q.id === v)
                     setCourtesyForm({ ...courtesyForm, quotaId: v, overhead: quota ? String(quota.overheadPerHead) : "" })
                   }}>
                     <SelectTrigger>
-                      <SelectValue placeholder="Select quota" />
+                      <SelectValue placeholder="Selecionar cota" />
                     </SelectTrigger>
                     <SelectContent>
                       {quotas.filter(q => q.usedSlots < q.totalSlots).map(q => (
                         <SelectItem key={q.id} value={q.id}>
-                          {q.name} ({q.totalSlots - q.usedSlots} available)
+                          {q.name} ({q.totalSlots - q.usedSlots} disponíveis)
                         </SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label>Recipient Name</Label>
+                  <Label>Nome do Destinatário</Label>
                   <Input
-                    placeholder="Name of the person"
+                    placeholder="Nome da pessoa"
                     value={courtesyForm.name}
                     onChange={e => setCourtesyForm({ ...courtesyForm, name: e.target.value })}
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label>Overhead (R$)</Label>
+                  <Label>Custo Indireto (R$)</Label>
                   <Input
                     type="number"
                     value={courtesyForm.overhead}
@@ -209,8 +209,8 @@ export default function CourtesiesPage() {
                 </div>
               </div>
               <DialogFooter>
-                <Button variant="outline" onClick={() => setCourtesyDialog(false)}>Cancel</Button>
-                <Button onClick={issueCourtesy}>Issue</Button>
+                <Button variant="outline" onClick={() => setCourtesyDialog(false)}>Cancelar</Button>
+                <Button onClick={issueCourtesy}>Emitir</Button>
               </DialogFooter>
             </DialogContent>
           </Dialog>
@@ -221,7 +221,7 @@ export default function CourtesiesPage() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <Card className="bg-slate-900 border-slate-800">
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm text-slate-400">Total Courtesies Issued</CardTitle>
+            <CardTitle className="text-sm text-slate-400">Total de Cortesias Emitidas</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-white">{totalCourtesies}</div>
@@ -229,7 +229,7 @@ export default function CourtesiesPage() {
         </Card>
         <Card className="bg-slate-900 border-slate-800">
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm text-slate-400">Total Overhead</CardTitle>
+            <CardTitle className="text-sm text-slate-400">Custo Indireto Total</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-orange-400">{formatCurrency(totalOverhead)}</div>
@@ -242,8 +242,8 @@ export default function CourtesiesPage() {
         <Card className="bg-slate-900 border-slate-800">
           <CardContent className="flex flex-col items-center justify-center py-16">
             <Gift className="w-12 h-12 text-slate-600 mb-4" />
-            <h3 className="text-lg font-semibold text-white mb-2">No quotas yet</h3>
-            <p className="text-slate-400">Create a quota to start issuing courtesies</p>
+            <h3 className="text-lg font-semibold text-white mb-2">Nenhuma cota ainda</h3>
+            <p className="text-slate-400">Crie uma cota para começar a emitir cortesias</p>
           </CardContent>
         </Card>
       ) : (
@@ -259,14 +259,14 @@ export default function CourtesiesPage() {
                       <CardTitle className="text-white">{quota.name}</CardTitle>
                     </div>
                     <span className="text-sm text-slate-400">
-                      {quota.usedSlots} / {quota.totalSlots} used
+                      {quota.usedSlots} / {quota.totalSlots} utilizados
                     </span>
                   </div>
                 </CardHeader>
                 <CardContent>
                   <Progress value={usedPct} className="mb-4 h-2" />
                   <div className="text-xs text-slate-400 mb-4">
-                    Overhead per head: {formatCurrency(quota.overheadPerHead)}
+                    Custo indireto por pessoa: {formatCurrency(quota.overheadPerHead)}
                   </div>
                   {quota.courtesies.length > 0 && (
                     <div className="space-y-1">

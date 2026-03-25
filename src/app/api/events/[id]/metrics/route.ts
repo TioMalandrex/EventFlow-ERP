@@ -26,7 +26,7 @@ export async function GET(
       },
     })
 
-    if (!event) return NextResponse.json({ error: 'Event not found' }, { status: 404 })
+    if (!event) return NextResponse.json({ error: 'Evento não encontrado' }, { status: 404 })
 
     // Revenue calculations
     let totalTicketsSold = 0
@@ -126,6 +126,6 @@ export async function GET(
       },
     })
   } catch (error) {
-    return NextResponse.json({ error: 'Failed to calculate metrics' }, { status: 500 })
+    return NextResponse.json({ error: 'Falha ao calcular métricas' }, { status: 500 })
   }
 }

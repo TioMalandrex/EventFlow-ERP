@@ -20,7 +20,7 @@ export async function GET(
     })
     return NextResponse.json(staff.map(serializeStaff))
   } catch (error) {
-    return NextResponse.json({ error: 'Failed to fetch staff' }, { status: 500 })
+    return NextResponse.json({ error: 'Falha ao buscar equipe' }, { status: 500 })
   }
 }
 
@@ -45,7 +45,7 @@ export async function POST(
 
     if (body.action === 'checkout') {
       const member = await prisma.staffMember.findUnique({ where: { id: body.id } })
-      if (!member) return NextResponse.json({ error: 'Member not found' }, { status: 404 })
+      if (!member) return NextResponse.json({ error: 'Membro não encontrado' }, { status: 404 })
       
       const checkIn = member.checkInAt || new Date()
       const checkOut = new Date()
@@ -72,6 +72,6 @@ export async function POST(
     })
     return NextResponse.json(serializeStaff(member))
   } catch (error) {
-    return NextResponse.json({ error: 'Failed to manage staff' }, { status: 500 })
+    return NextResponse.json({ error: 'Falha ao gerenciar equipe' }, { status: 500 })
   }
 }
