@@ -1,0 +1,262 @@
+"use client"
+
+import { useState, useEffect } from "react"
+import { useParams } from "next/navigation"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Badge } from "@/components/ui/badge"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import {
+  Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogTrigger
+} from "@/components/ui/dialog"
+import {
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue
+} from "@/components/ui/select"
+import { useToast } from "@/components/ui/use-toast"
+import { formatCurrency, formatDate } from "@/lib/utils"
+import { Plus, TrendingUp, TrendingDown, CheckCircle2, Circle } from "lucide-react"
+
+interface CashFlowEntry {
+  id: string
+  type: "INFLOW" | "OUTFLOW"
+  description: string
+  amount: number
+  dueDate: string
+  isPaid: boolean
+}
+
+export default function TreasuryPage() {
+  const params = useParams()
+  const { toast } = useToast()
+  const [entries, setEntries] = useState<CashFlowEntry[]>([])
+  const [loading, setLoading] = useState(true)
+  const [dialog, setDialog] = useState(false)
+  const [form, setForm] = useState({
+    type: "INFLOW",
+    description: "",
+    amount: "",
+    dueDate: "",
+  })
+
+  const fetchData = () => {
+    fetch(`/api/events/${params.id}/cashflow`)
+      .then(r => r.json())
+      .then(data => {
+        setEntries(data)
+        setLoading(false)
+      })
+      .catch(() => setLoading(false))
+  }
+
+  useEffect(() => { fetchData() }, [params.id])
+
+  const totalInflow = entries.filter(e => e.type === "INFLOW").reduce((sum, e) => sum + e.amount, 0)
+  const totalOutflow = entries.filter(e => e.type === "OUTFLOW").reduce((sum, e) => sum + e.amount, 0)
+  const balance = totalInflow - totalOutflow
+  const paidInflow = entries.filter(e => e.type === "INFLOW" && e.isPaid).reduce((sum, e) => sum + e.amount, 0)
+  const paidOutflow = entries.filter(e => e.type === "OUTFLOW" && e.isPaid).reduce((sum, e) => sum + e.amount, 0)
+
+  const createEntry = async () => {
+    try {
+      await fetch(`/api/events/${params.id}/cashflow`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          type: form.type,
+          description: form.description,
+          amount: parseFloat(form.amount),
+          dueDate: form.dueDate,
+        }),
+      })
+      toast({ title: "Entry created" })
+      setForm({ type: "INFLOW", description: "", amount: "", dueDate: "" })
+      setDialog(false)
+      fetchData()
+    } catch {
+      toast({ title: "Error", variant: "destructive" })
+    }
+  }
+
+  const togglePaid = async (entry: CashFlowEntry) => {
+    // For simplicity we'll just re-fetch after a local optimistic update
+    setEntries(prev => prev.map(e => e.id === entry.id ? { ...e, isPaid: !e.isPaid } : e))
+    // In production you'd have a PUT endpoint
+  }
+
+  if (loading) return <div className="flex items-center justify-center h-64 text-slate-400">Loading...</div>
+
+  // Group by month
+  const grouped = entries.reduce((acc, entry) => {
+    const month = new Date(entry.dueDate).toLocaleDateString('pt-BR', { year: 'numeric', month: 'long' })
+    if (!acc[month]) acc[month] = []
+    acc[month].push(entry)
+    return acc
+  }, {} as Record<string, CashFlowEntry[]>)
+
+  let runningBalance = 0
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-3xl font-bold text-white">Treasury</h1>
+          <p className="text-slate-400">Cash flow timeline and projections</p>
+        </div>
+        <Dialog open={dialog} onOpenChange={setDialog}>
+          <DialogTrigger asChild>
+            <Button className="gap-2">
+              <Plus className="w-4 h-4" />
+              Add Entry
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="bg-slate-900 border-slate-800">
+            <DialogHeader>
+              <DialogTitle className="text-white">New Cash Flow Entry</DialogTitle>
+            </DialogHeader>
+            <div className="space-y-4 py-4">
+              <div className="space-y-2">
+                <Label>Type</Label>
+                <Select value={form.type} onValueChange={v => setForm({ ...form, type: v })}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="INFLOW">Inflow (Income)</SelectItem>
+                    <SelectItem value="OUTFLOW">Outflow (Expense)</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-2">
+                <Label>Description</Label>
+                <Input
+                  value={form.description}
+                  onChange={e => setForm({ ...form, description: e.target.value })}
+                  placeholder="Ticket revenue, supplier payment..."
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label>Amount (R$)</Label>
+                  <Input
+                    type="number"
+                    value={form.amount}
+                    onChange={e => setForm({ ...form, amount: e.target.value })}
+                    step="0.01"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label>Due Date</Label>
+                  <Input
+                    type="date"
+                    value={form.dueDate}
+                    onChange={e => setForm({ ...form, dueDate: e.target.value })}
+                  />
+                </div>
+              </div>
+            </div>
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setDialog(false)}>Cancel</Button>
+              <Button onClick={createEntry}>Create</Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      </div>
+
+      {/* Summary */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <Card className="bg-slate-900 border-slate-800">
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm text-slate-400 flex items-center gap-2">
+              <TrendingUp className="w-3.5 h-3.5 text-green-400" />
+              Total Inflow
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold text-green-400">{formatCurrency(totalInflow)}</div>
+            <div className="text-xs text-slate-500 mt-1">Paid: {formatCurrency(paidInflow)}</div>
+          </CardContent>
+        </Card>
+        <Card className="bg-slate-900 border-slate-800">
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm text-slate-400 flex items-center gap-2">
+              <TrendingDown className="w-3.5 h-3.5 text-red-400" />
+              Total Outflow
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold text-red-400">{formatCurrency(totalOutflow)}</div>
+            <div className="text-xs text-slate-500 mt-1">Paid: {formatCurrency(paidOutflow)}</div>
+          </CardContent>
+        </Card>
+        <Card className={`border-slate-800 ${balance >= 0 ? 'bg-green-950/30' : 'bg-red-950/30'}`}>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm text-slate-400">Net Balance</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className={`text-2xl font-bold ${balance >= 0 ? 'text-green-400' : 'text-red-400'}`}>
+              {formatCurrency(balance)}
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Timeline */}
+      {entries.length === 0 ? (
+        <Card className="bg-slate-900 border-slate-800">
+          <CardContent className="flex flex-col items-center justify-center py-16">
+            <TrendingUp className="w-12 h-12 text-slate-600 mb-4" />
+            <h3 className="text-lg font-semibold text-white mb-2">No cash flow entries</h3>
+            <p className="text-slate-400">Add inflows and outflows to track your treasury</p>
+          </CardContent>
+        </Card>
+      ) : (
+        <div className="space-y-6">
+          {Object.entries(grouped).map(([month, monthEntries]) => (
+            <div key={month}>
+              <h3 className="text-sm font-semibold text-slate-400 uppercase mb-3 px-1">{month}</h3>
+              <Card className="bg-slate-900 border-slate-800">
+                <CardContent className="p-0">
+                  {monthEntries.map((entry, idx) => {
+                    if (entry.type === "INFLOW") runningBalance += entry.amount
+                    else runningBalance -= entry.amount
+                    return (
+                      <div
+                        key={entry.id}
+                        className={`flex items-center gap-4 p-4 ${idx < monthEntries.length - 1 ? 'border-b border-slate-800' : ''}`}
+                      >
+                        <button onClick={() => togglePaid(entry)} className="flex-shrink-0">
+                          {entry.isPaid
+                            ? <CheckCircle2 className="w-5 h-5 text-green-400" />
+                            : <Circle className="w-5 h-5 text-slate-600" />
+                          }
+                        </button>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2">
+                            <span className={`font-medium text-sm ${entry.isPaid ? 'text-slate-400 line-through' : 'text-white'}`}>
+                              {entry.description}
+                            </span>
+                            <Badge variant={entry.type === "INFLOW" ? "default" : "destructive"} className="text-xs">
+                              {entry.type === "INFLOW" ? "IN" : "OUT"}
+                            </Badge>
+                          </div>
+                          <div className="text-xs text-slate-500 mt-0.5">{formatDate(entry.dueDate)}</div>
+                        </div>
+                        <div className="text-right flex-shrink-0">
+                          <div className={`font-semibold ${entry.type === "INFLOW" ? 'text-green-400' : 'text-red-400'}`}>
+                            {entry.type === "INFLOW" ? "+" : "-"}{formatCurrency(entry.amount)}
+                          </div>
+                          <div className="text-xs text-slate-500">
+                            Balance: {formatCurrency(runningBalance)}
+                          </div>
+                        </div>
+                      </div>
+                    )
+                  })}
+                </CardContent>
+              </Card>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}

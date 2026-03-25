@@ -1,0 +1,59 @@
+import { NextRequest, NextResponse } from 'next/server'
+import { prisma } from '@/lib/prisma'
+
+export async function GET(
+  request: NextRequest,
+  { params }: { params: { id: string } }
+) {
+  try {
+    const assets = await prisma.asset.findMany({
+      where: { eventId: params.id },
+    })
+    return NextResponse.json(assets)
+  } catch (error) {
+    return NextResponse.json({ error: 'Failed to fetch assets' }, { status: 500 })
+  }
+}
+
+export async function POST(
+  request: NextRequest,
+  { params }: { params: { id: string } }
+) {
+  try {
+    const body = await request.json()
+
+    if (body.action === 'checkout') {
+      const asset = await prisma.asset.update({
+        where: { id: body.id },
+        data: {
+          checkedOut: true,
+          assignedTo: body.assignedTo,
+          checkOutAt: new Date(),
+        },
+      })
+      return NextResponse.json(asset)
+    }
+
+    if (body.action === 'checkin') {
+      const asset = await prisma.asset.update({
+        where: { id: body.id },
+        data: {
+          checkedOut: false,
+          checkInAt: new Date(),
+        },
+      })
+      return NextResponse.json(asset)
+    }
+
+    const asset = await prisma.asset.create({
+      data: {
+        eventId: params.id,
+        name: body.name,
+        category: body.category,
+      },
+    })
+    return NextResponse.json(asset)
+  } catch (error) {
+    return NextResponse.json({ error: 'Failed to manage assets' }, { status: 500 })
+  }
+}
