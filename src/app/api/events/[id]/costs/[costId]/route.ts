@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { getUserId, getOwnedEvent } from '@/lib/api-auth'
 
 function serializeCost(cost: any) {
   return {
@@ -14,8 +15,13 @@ export async function PUT(
   request: NextRequest,
   { params }: { params: Promise<{ id: string; costId: string }> }
 ) {
+  const auth = await getUserId()
+  if ('response' in auth) return auth.response
+  const { id, costId } = await params
+  const owned = await getOwnedEvent(id, auth.userId)
+  if ('response' in owned) return owned.response
+
   try {
-    const { costId } = await params
     const body = await request.json()
     const cost = await prisma.cost.update({
       where: { id: costId },
@@ -32,7 +38,7 @@ export async function PUT(
       },
     })
     return NextResponse.json(serializeCost(cost))
-  } catch (error) {
+  } catch {
     return NextResponse.json({ error: 'Falha ao atualizar custo' }, { status: 500 })
   }
 }
@@ -41,11 +47,17 @@ export async function DELETE(
   request: NextRequest,
   { params }: { params: Promise<{ id: string; costId: string }> }
 ) {
+  const auth = await getUserId()
+  if ('response' in auth) return auth.response
+  const { id, costId } = await params
+  const owned = await getOwnedEvent(id, auth.userId)
+  if ('response' in owned) return owned.response
+
   try {
-    const { costId } = await params
     await prisma.cost.delete({ where: { id: costId } })
     return NextResponse.json({ success: true })
-  } catch (error) {
+  } catch {
     return NextResponse.json({ error: 'Falha ao excluir custo' }, { status: 500 })
   }
 }
+

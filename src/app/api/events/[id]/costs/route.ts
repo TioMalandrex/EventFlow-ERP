@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { getUserId, getOwnedEvent } from '@/lib/api-auth'
 
 function serializeCost(cost: any) {
   return {
@@ -14,14 +15,19 @@ export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const auth = await getUserId()
+  if ('response' in auth) return auth.response
+  const { id } = await params
+  const owned = await getOwnedEvent(id, auth.userId)
+  if ('response' in owned) return owned.response
+
   try {
-    const { id } = await params
     const costs = await prisma.cost.findMany({
       where: { eventId: id },
       orderBy: { createdAt: 'desc' },
     })
     return NextResponse.json(costs.map(serializeCost))
-  } catch (error) {
+  } catch {
     return NextResponse.json({ error: 'Falha ao buscar custos' }, { status: 500 })
   }
 }
@@ -30,8 +36,13 @@ export async function POST(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const auth = await getUserId()
+  if ('response' in auth) return auth.response
+  const { id } = await params
+  const owned = await getOwnedEvent(id, auth.userId)
+  if ('response' in owned) return owned.response
+
   try {
-    const { id } = await params
     const body = await request.json()
     const cost = await prisma.cost.create({
       data: {
@@ -47,7 +58,8 @@ export async function POST(
       },
     })
     return NextResponse.json(serializeCost(cost))
-  } catch (error) {
+  } catch {
     return NextResponse.json({ error: 'Falha ao criar custo' }, { status: 500 })
   }
 }
+

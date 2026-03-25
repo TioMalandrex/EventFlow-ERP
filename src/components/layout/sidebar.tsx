@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
+import { useSession, signOut } from "next-auth/react"
 import { cn } from "@/lib/utils"
 import {
   Calendar,
@@ -16,6 +17,8 @@ import {
   ChevronDown,
   ChevronRight,
   Zap,
+  LogOut,
+  User,
 } from "lucide-react"
 
 interface Event {
@@ -36,13 +39,14 @@ const eventNavItems = [
 
 export function Sidebar() {
   const pathname = usePathname()
+  const { data: session } = useSession()
   const [events, setEvents] = useState<Event[]>([])
   const [expandedEvent, setExpandedEvent] = useState<string | null>(null)
 
   useEffect(() => {
     fetch("/api/events")
       .then((r) => r.json())
-      .then((data) => setEvents(data))
+      .then((data) => setEvents(Array.isArray(data) ? data : []))
       .catch(() => {})
   }, [])
 
@@ -142,13 +146,29 @@ export function Sidebar() {
       </nav>
 
       {/* Footer */}
-      <div className="p-4 border-t border-slate-800">
+      <div className="p-4 border-t border-slate-800 space-y-2">
         <Link
           href="/events/new"
           className="w-full flex items-center justify-center gap-2 px-3 py-2 bg-violet-600 hover:bg-violet-700 text-white rounded-md text-sm transition-colors"
         >
           + Novo Evento
         </Link>
+
+        {session?.user && (
+          <div className="flex items-center justify-between gap-2 px-2 py-1">
+            <div className="flex items-center gap-2 min-w-0">
+              <User className="w-4 h-4 text-slate-400 flex-shrink-0" />
+              <span className="text-xs text-slate-400 truncate">{session.user.name ?? session.user.email}</span>
+            </div>
+            <button
+              onClick={() => signOut({ callbackUrl: "/login" })}
+              title="Sair"
+              className="text-slate-500 hover:text-red-400 transition-colors flex-shrink-0"
+            >
+              <LogOut className="w-4 h-4" />
+            </button>
+          </div>
+        )}
       </div>
     </aside>
   )

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { getUserId, getOwnedEvent } from '@/lib/api-auth'
 
 function serializeBarItem(item: any) {
   return {
@@ -13,13 +14,16 @@ export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const auth = await getUserId()
+  if ('response' in auth) return auth.response
+  const { id } = await params
+  const owned = await getOwnedEvent(id, auth.userId)
+  if ('response' in owned) return owned.response
+
   try {
-    const { id } = await params
-    const items = await prisma.barItem.findMany({
-      where: { eventId: id },
-    })
+    const items = await prisma.barItem.findMany({ where: { eventId: id } })
     return NextResponse.json(items.map(serializeBarItem))
-  } catch (error) {
+  } catch {
     return NextResponse.json({ error: 'Falha ao buscar itens do bar' }, { status: 500 })
   }
 }
@@ -28,17 +32,19 @@ export async function POST(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const auth = await getUserId()
+  if ('response' in auth) return auth.response
+  const { id } = await params
+  const owned = await getOwnedEvent(id, auth.userId)
+  if ('response' in owned) return owned.response
+
   try {
-    const { id } = await params
     const body = await request.json()
 
     if (body.action === 'update_sold') {
       const item = await prisma.barItem.update({
         where: { id: body.id },
-        data: {
-          soldQty: body.soldQty,
-          soldRevenue: body.soldRevenue,
-        },
+        data: { soldQty: body.soldQty, soldRevenue: body.soldRevenue },
       })
       return NextResponse.json(serializeBarItem(item))
     }
@@ -52,7 +58,8 @@ export async function POST(
       },
     })
     return NextResponse.json(serializeBarItem(item))
-  } catch (error) {
+  } catch {
     return NextResponse.json({ error: 'Falha ao criar item do bar' }, { status: 500 })
   }
 }
+
