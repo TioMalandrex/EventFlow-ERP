@@ -151,8 +151,8 @@ Ao emitir uma cortesia individual, o sistema incrementa `usedSlots` da cota e re
 
 ```mermaid
 graph TD
-    CQ[CourtesyQuota\n"Patrocinador"\n50 vagas / R$65 p.p.] -->|usedSlots: 30| C1[Cortesia: Ana Silva\nOverhead: R$65]
-    CQ --> C2[Cortesia: Bruno F.\nOverhead: R$65]
+    CQ[Cota: Patrocinador - 50 vagas / R$65 p.p.] -->|usedSlots: 30| C1[Cortesia: Ana Silva - Overhead R$65]
+    CQ --> C2[Cortesia: Bruno F. - Overhead R$65]
     CQ --> CN[... + 28 cortesias]
     CQ -->|Overhead total| OT[R$ 1.950]
 ```
