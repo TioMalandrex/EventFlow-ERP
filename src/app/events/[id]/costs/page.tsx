@@ -343,12 +343,13 @@ export default function CostsPage() {
             <div className="py-4 space-y-4">
               <p className="text-sm text-slate-400">Share this link with your supplier:</p>
               <div className="p-3 bg-slate-800 rounded-md font-mono text-sm text-violet-400 break-all">
-                {typeof window !== 'undefined' ? window.location.origin : ''}/supplier/{generatedToken}
+                {process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/supplier/{generatedToken}
               </div>
               <Button
                 className="w-full"
                 onClick={() => {
-                  navigator.clipboard.writeText(`${window.location.origin}/supplier/${generatedToken}`)
+                  const base = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'
+                  navigator.clipboard.writeText(`${base}/supplier/${generatedToken}`)
                   toast({ title: "Link copied!" })
                 }}
               >

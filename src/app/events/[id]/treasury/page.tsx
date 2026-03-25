@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useMemo } from "react"
 import { useParams } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -79,22 +79,35 @@ export default function TreasuryPage() {
   }
 
   const togglePaid = async (entry: CashFlowEntry) => {
-    // For simplicity we'll just re-fetch after a local optimistic update
+    await fetch(`/api/events/${params.id}/cashflow/${entry.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ isPaid: !entry.isPaid }),
+    }).catch(() => {})
     setEntries(prev => prev.map(e => e.id === entry.id ? { ...e, isPaid: !e.isPaid } : e))
-    // In production you'd have a PUT endpoint
   }
 
   if (loading) return <div className="flex items-center justify-center h-64 text-slate-400">Loading...</div>
 
-  // Group by month
-  const grouped = entries.reduce((acc, entry) => {
-    const month = new Date(entry.dueDate).toLocaleDateString('pt-BR', { year: 'numeric', month: 'long' })
-    if (!acc[month]) acc[month] = []
-    acc[month].push(entry)
-    return acc
-  }, {} as Record<string, CashFlowEntry[]>)
+  // Group by month and compute running balances
+  const { grouped, runningBalances } = useMemo(() => {
+    const grp = entries.reduce((acc, entry) => {
+      const month = new Date(entry.dueDate).toLocaleDateString('pt-BR', { year: 'numeric', month: 'long' })
+      if (!acc[month]) acc[month] = []
+      acc[month].push(entry)
+      return acc
+    }, {} as Record<string, CashFlowEntry[]>)
 
-  let runningBalance = 0
+    let balance = 0
+    const balances: Record<string, number> = {}
+    for (const monthEntries of Object.values(grp)) {
+      for (const entry of monthEntries) {
+        balance += entry.type === "INFLOW" ? entry.amount : -entry.amount
+        balances[entry.id] = balance
+      }
+    }
+    return { grouped: grp, runningBalances: balances }
+  }, [entries])
 
   return (
     <div className="space-y-6">
@@ -216,8 +229,7 @@ export default function TreasuryPage() {
               <Card className="bg-slate-900 border-slate-800">
                 <CardContent className="p-0">
                   {monthEntries.map((entry, idx) => {
-                    if (entry.type === "INFLOW") runningBalance += entry.amount
-                    else runningBalance -= entry.amount
+                    const balance = runningBalances[entry.id] ?? 0
                     return (
                       <div
                         key={entry.id}
@@ -245,7 +257,7 @@ export default function TreasuryPage() {
                             {entry.type === "INFLOW" ? "+" : "-"}{formatCurrency(entry.amount)}
                           </div>
                           <div className="text-xs text-slate-500">
-                            Balance: {formatCurrency(runningBalance)}
+                            Balance: {formatCurrency(balance)}
                           </div>
                         </div>
                       </div>
