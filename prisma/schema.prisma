@@ -7,8 +7,19 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+
+  events       Event[]
+}
+
 model Event {
   id              String   @id @default(cuid())
+  userId          String
   name            String
   date            DateTime
   venue           String
@@ -18,6 +29,7 @@ model Event {
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 
+  user            User     @relation(fields: [userId], references: [id])
   sectors         Sector[]
   budgetCategories BudgetCategory[]
   courtesyQuotas  CourtesyQuota[]
