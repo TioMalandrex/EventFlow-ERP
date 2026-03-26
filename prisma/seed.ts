@@ -1,4 +1,5 @@
 import { PrismaClient, LotStatus, SaleSource, CostStatus, CashFlowType, SupplierSubmissionStatus } from '@prisma/client'
+import { createHash } from 'crypto'
 
 const prisma = new PrismaClient()
 
@@ -13,6 +14,19 @@ async function main() {
   }
 
   // ─────────────────────────────────────────────
+  // 0. DEMO USER
+  // ─────────────────────────────────────────────
+  const demoUser = await prisma.user.upsert({
+    where: { email: 'demo@eventflow.app' },
+    update: {},
+    create: {
+      name: 'Demo Admin',
+      email: 'demo@eventflow.app',
+      passwordHash: createHash('sha256').update('demo1234').digest('hex'),
+    },
+  })
+
+  // ─────────────────────────────────────────────
   // 1. EVENT
   // ─────────────────────────────────────────────
   const event = await prisma.event.create({
@@ -23,6 +37,7 @@ async function main() {
       anchorCapacity: 3000,
       status: 'SELLING',
       budgetCeiling: 350000,
+      user: { connect: { id: demoUser.id } },
     },
   })
 
