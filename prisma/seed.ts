@@ -18,11 +18,12 @@ async function main() {
   // ─────────────────────────────────────────────
   const demoUser = await prisma.user.upsert({
     where: { email: 'demo@eventflow.app' },
-    update: {},
+    update: { role: 'ADMIN' },
     create: {
       name: 'Demo Admin',
       email: 'demo@eventflow.app',
       passwordHash: createHash('sha256').update('demo1234').digest('hex'),
+      role: 'ADMIN',
     },
   })
 

@@ -23,3 +23,15 @@ export async function getOwnedEvent(eventId: string, userId: string) {
   }
   return { event }
 }
+
+/** Returns the userId if the user is an ADMIN, or a 401/403 response. */
+export async function requireAdmin(): Promise<{ userId: string } | { response: NextResponse }> {
+  const session = await getServerSession(authOptions)
+  if (!session?.user?.id) {
+    return { response: NextResponse.json({ error: "Não autorizado" }, { status: 401 }) }
+  }
+  if (session.user.role !== "ADMIN") {
+    return { response: NextResponse.json({ error: "Acesso restrito a administradores" }, { status: 403 }) }
+  }
+  return { userId: session.user.id }
+}

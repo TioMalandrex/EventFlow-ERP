@@ -19,6 +19,7 @@ import {
   Zap,
   LogOut,
   User,
+  ShieldCheck,
 } from "lucide-react"
 
 interface Event {
@@ -64,6 +65,8 @@ export function Sidebar() {
     CLOSED: "bg-slate-500",
   }
 
+  const isAdmin = session?.user?.role === "ADMIN"
+
   return (
     <aside className="w-64 bg-slate-900 border-r border-slate-800 flex flex-col h-full">
       {/* Brand */}
@@ -78,6 +81,23 @@ export function Sidebar() {
 
       {/* Navigation */}
       <nav className="flex-1 overflow-y-auto p-3">
+        {isAdmin && (
+          <div className="mb-3">
+            <Link
+              href="/admin"
+              className={cn(
+                "flex items-center gap-2 px-3 py-2 rounded-md text-sm transition-colors",
+                pathname.startsWith("/admin")
+                  ? "bg-violet-600 text-white"
+                  : "text-violet-400 hover:text-white hover:bg-slate-800"
+              )}
+            >
+              <ShieldCheck className="w-4 h-4" />
+              Painel Admin
+            </Link>
+          </div>
+        )}
+
         <div className="mb-2">
           <Link
             href="/events"
@@ -157,7 +177,11 @@ export function Sidebar() {
         {session?.user && (
           <div className="flex items-center justify-between gap-2 px-2 py-1">
             <div className="flex items-center gap-2 min-w-0">
-              <User className="w-4 h-4 text-slate-400 flex-shrink-0" />
+              {isAdmin ? (
+                <ShieldCheck className="w-4 h-4 text-violet-400 flex-shrink-0" />
+              ) : (
+                <User className="w-4 h-4 text-slate-400 flex-shrink-0" />
+              )}
               <span className="text-xs text-slate-400 truncate">{session.user.name ?? session.user.email}</span>
             </div>
             <button
