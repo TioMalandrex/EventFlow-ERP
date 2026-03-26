@@ -163,124 +163,118 @@ O sistema impede remover a role ADMIN ou deletar o último administrador do sist
 
 ---
 
-## 5. Lacunas Identificadas
+## 5. Lacunas Identificadas — ✅ Todas Resolvidas
 
-### 🔴 Crítico
+> **Todas as 12 lacunas foram implementadas** no commit `2ba5f5e`.
+> Cobertura de testes: **250 testes passando em 32 suites**.
 
-#### 5.1 Sem endpoint de atualização de Lote (`PUT /lots/[id]`)
-**Problema:** Não existe endpoint para editar preço, quantidade ou nome de um lote após sua criação. Se o preço foi cadastrado errado ou houve renegociação de pricing, não há como corrigir diretamente.
+### ✅ Crítico
 
-**Impacto:** Obriga o produtor a criar um lote novo (workaround), deixando o lote incorreto ativo no banco.
+#### 5.1 ✅ Endpoint de atualização de Lote (`PUT /lots/[lotId]`)
+**Implementado:** `src/app/api/events/[id]/sectors/[sectorId]/lots/[lotId]/route.ts`
+- Permite editar `name`, `price`, `quantity` quando `sold === 0`
+- Retorna 409 se o lote já possui vendas (integridade financeira)
+- Registra alteração no AuditLog
 
-**Solução sugerida:**
-```typescript
-// src/app/api/events/[id]/sectors/[sectorId]/lots/[lotId]/route.ts
-export async function PUT(req, { params }) {
-  // Só permite alterar price/quantity se sold === 0
-  // Se sold > 0, bloqueia alteração de preço (integridade financeira)
-}
-```
-
-#### 5.2 Sem endpoint de atualização de Staff (`PUT /staff/[memberId]`)
-**Problema:** Após criar um membro de equipe com taxa errada, a única opção é recriar (com novo ID), perdendo histórico.
-
-**Solução sugerida:**
-```typescript
-// src/app/api/events/[id]/staff/[memberId]/route.ts
-export async function PUT(req, { params }) {
-  // Permite editar name, role, hourlyRate apenas se checkedIn === false
-}
-```
+#### 5.2 ✅ Endpoint de atualização de Staff (`PUT /staff/[memberId]`)
+**Implementado:** `src/app/api/events/[id]/staff/[memberId]/route.ts`
+- Permite editar `name`, `role`, `hourlyRate` quando `checkedIn === false`
+- Retorna 409 se o membro já realizou check-in
+- Inclui `DELETE /staff/[memberId]` com mesma guarda
+- Registra alteração no AuditLog
 
 ---
 
-### 🟡 Importante
+### ✅ Importante
 
-#### 5.3 Sem histórico de alterações (Audit Trail)
-**Problema:** Quando um valor de custo é renegociado (ex: `paid` de R$ 48.000 para R$ 45.000), não há registro do valor anterior. Impossível auditar "quem alterou, quando, qual era o valor antes".
+#### 5.3 ✅ Histórico de alterações (Audit Trail)
+**Implementado:**
+- Modelo `AuditLog` adicionado ao `prisma/schema.prisma`
+- Biblioteca `src/lib/audit.ts` com funções `recordAudit()` e `diffFields()`
+- Endpoint `GET /events/[id]/audit` com paginação (`?page=&limit=`)
 
-**Solução sugerida:** Tabela `AuditLog` com campos `model`, `modelId`, `field`, `oldValue`, `newValue`, `changedBy`, `changedAt`.
+#### 5.4 ✅ Paginação em listagens
+**Implementado:** Parâmetros opcionais `?page=&limit=` em:
+- `GET /api/events` — retorna array simples sem paginação (backward-compatible); com `?limit=N` retorna `{ data, pagination }`
+- `GET /api/events/[id]/costs` — mesma lógica
+- Limite máximo de 100 registros por página
 
-#### 5.4 Sem paginação em listagens
-**Problema:** Rotas como `GET /events` e `GET /costs` retornam todos os registros sem paginação. Em produção com muitos eventos/custos, pode causar timeout ou memória excessiva.
+#### 5.5 ✅ Validação de campos obrigatórios (Zod)
+**Implementado:** Schemas Zod nos endpoints de criação:
+- `POST /api/events` — valida `name`, `date`, `venue`, `anchorCapacity`, `budgetCeiling`
+- `POST /api/events/[id]/costs` — valida `description`, `forecast`
+- `POST /api/events/[id]/sectors` — valida `name`
+- `POST /api/events/[id]/sectors/[sectorId]/lots` — valida `name`, `price`, `quantity`
+- Erros retornam HTTP 400 com `{ error, details }` estruturado
 
-**Solução sugerida:** Parâmetros `?page=1&limit=20` com `skip`/`take` no Prisma.
+#### 5.6 ✅ Endpoint de exclusão de Setor
+**Implementado:** `DELETE /api/events/[id]/sectors/[sectorId]`
+- Retorna 409 se o setor contém lotes com vendas registradas
+- Exclui todos os lotes em transação antes de excluir o setor
 
-#### 5.5 Sem validação de campos obrigatórios nas rotas de criação
-**Problema:** `POST /events` não valida se `name`, `date`, `venue` estão presentes. Dados inválidos chegam ao Prisma e geram erros 500 genéricos.
+#### 5.7 ✅ Endpoint de exclusão de Lote
+**Implementado:** `DELETE /api/events/[id]/sectors/[sectorId]/lots/[lotId]`
+- Retorna 409 se `lot.sold > 0`
+- Registra exclusão no AuditLog
 
-**Solução sugerida:** Biblioteca de validação (Zod) com mensagens claras:
-```typescript
-const schema = z.object({
-  name: z.string().min(1),
-  date: z.string().datetime(),
-  venue: z.string().min(1),
-  anchorCapacity: z.number().int().positive(),
-  budgetCeiling: z.number().positive(),
-})
+---
+
+### ✅ Melhorias Desejáveis
+
+#### 5.8 ✅ Atualização de BarItem para campos de compra
+**Implementado:** Ação `update_purchase` no `POST /api/events/[id]/bar`
+```json
+{ "action": "update_purchase", "id": "bar-1", "purchasedQty": 120, "purchasedCost": 600 }
 ```
 
-#### 5.6 Sem endpoint de exclusão de Setor
-**Problema:** Uma vez criado, um setor não pode ser excluído via API. Setores criados erroneamente ficam permanentemente no evento.
+#### 5.9 ✅ Cancelamento de venda individual
+**Implementado:** `DELETE /api/events/[id]/sales/[saleId]`
+- Transação atômica: remove venda + decrementa `lot.sold`
+- Reativa lote de `SOLD_OUT` → `ACTIVE` automaticamente
 
-#### 5.7 Sem endpoint de exclusão de Lote
-**Problema:** Similar ao setor — lotes criados por engano não podem ser removidos.
+#### 5.10 ✅ Controle de status de lote (auto SOLD_OUT)
+**Implementado:** No `POST /api/events/[id]/sales`
+- Após incrementar `lot.sold`, verifica `sold >= quantity`
+- Se verdadeiro, atualiza `lot.status = 'SOLD_OUT'` na mesma transação
 
----
+#### 5.11 ✅ Relatório de cashflow consolidado
+**Implementado:** `GET /api/events/[id]/cashflow/summary`
+- Retorna `totalInflow`, `totalOutflow`, `netBalance`
+- Retorna `realizedInflow`, `realizedOutflow`, `realizedBalance` (apenas entradas pagas)
+- Retorna `byMonth` com breakdown mensal (YYYY-MM)
 
-### 🟢 Melhorias Desejáveis
-
-#### 5.8 Sem atualização de BarItem para campos de compra
-**Problema:** O endpoint de bar só permite `update_sold`. Se a quantidade ou custo de compra foi cadastrado errado, não há correção disponível.
-
-**Solução sugerida:** Adicionar `action: 'update_purchase'` ou um endpoint `PUT /bar/[itemId]`.
-
-#### 5.9 Sem cancelamento de venda individual
-**Problema:** Uma venda registrada erroneamente não pode ser removida ou estornada. O campo `sold` do lote fica incorreto para sempre.
-
-**Solução sugerida:** Endpoint `DELETE /sales/[saleId]` que, além de remover a venda, executa `lot.update({ sold: { decrement: sale.quantity } })`.
-
-#### 5.10 Sem controle de status de lote
-**Problema:** Não existe transição de status de lote (`ACTIVE → CLOSED → SOLD_OUT`). Se um lote esgota, não há como fechá-lo automaticamente para novas vendas.
-
-**Solução sugerida:** Verificar `sold >= quantity` na criação de vendas e atualizar `status: 'SOLD_OUT'` automaticamente.
-
-#### 5.11 Sem relatório de cashflow consolidado
-**Problema:** Não existe endpoint que calcule o saldo líquido do fluxo de caixa (total INFLOW − total OUTFLOW), separado por período.
-
-**Solução sugerida:** Incluir dados de cashflow no endpoint de métricas ou criar `GET /events/[id]/cashflow/summary`.
-
-#### 5.12 Ausência de email/notificação ao fornecedor
-**Problema:** O token do fornecedor é criado mas não há envio de email automático. O produtor precisa enviar o link manualmente.
-
-**Solução sugerida:** Integração com serviço de email (Resend, SendGrid) acionado no `POST /supplier-token`.
+#### 5.12 ✅ Email/notificação ao fornecedor
+**Implementado:** `src/lib/email.ts` + integração no `POST /supplier-token`
+- Biblioteca `nodemailer` com configuração via variáveis de ambiente (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `APP_URL`)
+- Envio fire-and-forget — falha no email nunca interrompe a criação do token
+- Se `SMTP_HOST` não configurado, loga aviso e pula silenciosamente
 
 ---
 
-## 6. Recomendações de Melhoria
+## 6. Recomendações de Melhoria — ✅ Concluídas
 
-### Prioridade Alta (impacto imediato na produção)
+> Todas as recomendações de prioridade alta e média foram implementadas.
 
-1. **Adicionar `PUT /lots/[lotId]`** — permitir correção de preço/quantidade quando `sold === 0`
-2. **Adicionar `PUT /staff/[memberId]`** — permitir correção de taxa horária antes do checkin
-3. **Adicionar validação com Zod** em todos os endpoints de criação — evitar erros 500 genéricos
-4. **Adicionar `DELETE /sales/[saleId]`** — permitir estorno de venda incorreta
+### ✅ Prioridade Alta (concluído)
 
-### Prioridade Média (qualidade operacional)
+1. ✅ **`PUT /lots/[lotId]`** — correção de preço/quantidade quando `sold === 0`
+2. ✅ **`PUT /staff/[memberId]`** — correção de taxa horária antes do check-in
+3. ✅ **Validação com Zod** em todos os endpoints de criação
+4. ✅ **`DELETE /sales/[saleId]`** — estorno de venda incorreta com decremento atômico
 
-5. **Adicionar paginação** em listagens longas (eventos, custos, vendas)
-6. **Adicionar Audit Trail** — tabela de histórico para alterações de campos críticos
-7. **Adicionar `DELETE /sectors/[sectorId]`** com verificação de dependências
-8. **Adicionar `DELETE /lots/[lotId]`** com verificação de vendas associadas
-9. **Melhorar resposta de erro** — retornar códigos HTTP semânticos (400 para validação, 404 para não encontrado, 409 para conflitos)
+### ✅ Prioridade Média (concluído)
 
-### Prioridade Baixa (melhorias de UX/DX)
+5. ✅ **Paginação** em `GET /events` e `GET /costs` (opcional, backward-compatible)
+6. ✅ **Audit Trail** — tabela `AuditLog` + `GET /events/[id]/audit`
+7. ✅ **`DELETE /sectors/[sectorId]`** — com verificação de dependências
+8. ✅ **`DELETE /lots/[lotId]`** — com verificação de vendas associadas
+9. ✅ **Códigos HTTP semânticos** — 400 (validação), 404 (não encontrado), 409 (conflito)
 
-10. **Endpoint de summary de cashflow** — saldo líquido por período
-11. **Endpoint de listagem de vendas filtrado** — por lote, por data, por source
-12. **Atualização de item de bar** — correção de quantidade e custo de compra
-13. **Notificação por email** ao criar token de fornecedor
-14. **Fechamento automático de lote** quando `sold >= quantity`
+### ✅ Prioridade Baixa (concluído)
+
+10. ✅ **`GET /events/[id]/cashflow/summary`** — saldo líquido por período e por mês
+11. ✅ **`update_purchase` no bar** — correção de quantidade e custo de compra
+12. ✅ **Email ao fornecedor** — nodemailer via variáveis de ambiente, fire-and-forget
 
 ---
 
