@@ -1,5 +1,5 @@
 import { PrismaClient, LotStatus, SaleSource, CostStatus, CashFlowType, SupplierSubmissionStatus } from '@prisma/client'
-import { createHash } from 'crypto'
+import bcrypt from 'bcryptjs'
 
 const prisma = new PrismaClient()
 
@@ -22,7 +22,7 @@ async function main() {
     create: {
       name: 'Demo Admin',
       email: 'demo@eventflow.app',
-      passwordHash: createHash('sha256').update('demo1234').digest('hex'),
+      passwordHash: await bcrypt.hash('demo1234', 10),
       role: 'ADMIN',
     },
   })

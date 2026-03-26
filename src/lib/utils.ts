@@ -25,6 +25,7 @@ export function formatDate(date: Date | string): string {
   }).format(d)
 }
 
+/** Formats a whole-number percentage value (e.g. 75 for 75%, not 0.75) as a pt-BR locale string. */
 export function formatPercent(value: number): string {
   return new Intl.NumberFormat('pt-BR', {
     style: 'percent',
