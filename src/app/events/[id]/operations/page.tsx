@@ -261,11 +261,11 @@ export default function OperationsPage() {
                   <thead>
                     <tr className="border-b border-slate-800">
                       <th className="text-left py-3 px-4 text-slate-400 font-medium">Item</th>
-                      <th className="text-right py-3 px-4 text-slate-400 font-medium">Purchased</th>
-                      <th className="text-right py-3 px-4 text-slate-400 font-medium">Cost</th>
-                      <th className="text-right py-3 px-4 text-slate-400 font-medium">Sold</th>
-                      <th className="text-right py-3 px-4 text-slate-400 font-medium">Revenue</th>
-                      <th className="text-right py-3 px-4 text-slate-400 font-medium">Margin</th>
+                      <th className="text-right py-3 px-4 text-slate-400 font-medium">Comprado</th>
+                      <th className="text-right py-3 px-4 text-slate-400 font-medium">Custo</th>
+                      <th className="text-right py-3 px-4 text-slate-400 font-medium">Vendido</th>
+                      <th className="text-right py-3 px-4 text-slate-400 font-medium">Receita</th>
+                      <th className="text-right py-3 px-4 text-slate-400 font-medium">Margem</th>
                     </tr>
                   </thead>
                   <tbody>

@@ -253,8 +253,8 @@ export default function SetupPage() {
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setLotDialog({ open: false, sectorId: "" })}>Cancel</Button>
-            <Button onClick={createLot}>Create Lot</Button>
+            <Button variant="outline" onClick={() => setLotDialog({ open: false, sectorId: "" })}>Cancelar</Button>
+            <Button onClick={createLot}>Criar Lote</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

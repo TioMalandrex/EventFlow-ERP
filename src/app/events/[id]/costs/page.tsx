@@ -312,7 +312,7 @@ export default function CostsPage() {
       }}>
         <DialogContent className="bg-slate-900 border-slate-800">
           <DialogHeader>
-            <DialogTitle className="text-white">Generate Supplier Link</DialogTitle>
+            <DialogTitle className="text-white">Gerar Link do Fornecedor</DialogTitle>
           </DialogHeader>
           {!generatedToken ? (
             <>
