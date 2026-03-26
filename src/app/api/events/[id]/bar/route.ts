@@ -49,6 +49,14 @@ export async function POST(
       return NextResponse.json(serializeBarItem(item))
     }
 
+    if (body.action === 'update_purchase') {
+      const item = await prisma.barItem.update({
+        where: { id: body.id },
+        data: { purchasedQty: body.purchasedQty, purchasedCost: body.purchasedCost },
+      })
+      return NextResponse.json(serializeBarItem(item))
+    }
+
     const item = await prisma.barItem.create({
       data: {
         eventId: id,

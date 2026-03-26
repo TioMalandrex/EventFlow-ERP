@@ -58,10 +58,17 @@ export async function POST(
       const s = await tx.sale.create({
         data: { lotId, quantity, grossValue, platformFee: platformFee || 0, netValue, source: source || 'MANUAL' },
       })
-      await tx.lot.update({
+      const updatedLot = await tx.lot.update({
         where: { id: lotId },
         data: { sold: { increment: quantity } },
       })
+      // Auto-close lot when fully sold out (Gap 5.10)
+      if (updatedLot.sold >= updatedLot.quantity && updatedLot.status === 'ACTIVE') {
+        await tx.lot.update({
+          where: { id: lotId },
+          data: { status: 'SOLD_OUT' },
+        })
+      }
       return s
     })
 

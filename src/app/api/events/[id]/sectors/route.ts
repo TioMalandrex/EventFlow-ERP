@@ -1,6 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { getUserId, getOwnedEvent } from '@/lib/api-auth'
+import { z } from 'zod'
+
+const createSectorSchema = z.object({
+  name: z.string().min(1, 'Nome do setor é obrigatório'),
+})
 
 export async function GET(
   request: NextRequest,
@@ -40,8 +45,15 @@ export async function POST(
 
   try {
     const body = await request.json()
+    const parsed = createSectorSchema.safeParse(body)
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: 'Dados inválidos', details: parsed.error.flatten().fieldErrors },
+        { status: 400 }
+      )
+    }
     const sector = await prisma.sector.create({
-      data: { eventId: id, name: body.name },
+      data: { eventId: id, name: parsed.data.name },
       include: { lots: true },
     })
     return NextResponse.json(sector)

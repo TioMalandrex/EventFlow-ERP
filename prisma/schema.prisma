@@ -225,3 +225,19 @@ enum SupplierSubmissionStatus {
   APPROVED
   REJECTED
 }
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  eventId   String?
+  model     String
+  modelId   String
+  action    String
+  field     String?
+  oldValue  String?
+  newValue  String?
+  changedBy String
+  changedAt DateTime @default(now())
+
+  @@index([eventId])
+  @@index([model, modelId])
+}

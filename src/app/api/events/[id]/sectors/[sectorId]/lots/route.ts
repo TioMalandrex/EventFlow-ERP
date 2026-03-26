@@ -1,6 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { getUserId, getOwnedEvent } from '@/lib/api-auth'
+import { z } from 'zod'
+
+const createLotSchema = z.object({
+  name: z.string().min(1, 'Nome do lote é obrigatório'),
+  price: z.number().positive('Preço deve ser positivo'),
+  quantity: z.number().int().positive('Quantidade deve ser um número inteiro positivo'),
+})
 
 export async function GET(
   request: NextRequest,
@@ -35,9 +42,16 @@ export async function POST(
 
   try {
     const body = await request.json()
+    const parsed = createLotSchema.safeParse(body)
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: 'Dados inválidos', details: parsed.error.flatten().fieldErrors },
+        { status: 400 }
+      )
+    }
     const count = await prisma.lot.count({ where: { sectorId } })
     const lot = await prisma.lot.create({
-      data: { sectorId, name: body.name, price: body.price, quantity: body.quantity, order: count + 1 },
+      data: { sectorId, name: parsed.data.name, price: parsed.data.price, quantity: parsed.data.quantity, order: count + 1 },
     })
     return NextResponse.json({ ...lot, price: lot.price.toNumber() })
   } catch {

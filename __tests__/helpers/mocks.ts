@@ -82,16 +82,21 @@ export function buildPrismaMock() {
     sector: {
       findMany: jest.fn(),
       create: jest.fn(),
+      delete: jest.fn(),
     },
     lot: {
       findMany: jest.fn(),
+      findUnique: jest.fn(),
       create: jest.fn(),
       update: jest.fn(),
+      delete: jest.fn(),
       count: jest.fn(),
     },
     sale: {
       create: jest.fn(),
       findMany: jest.fn(),
+      findUnique: jest.fn(),
+      delete: jest.fn(),
     },
     cost: {
       findMany: jest.fn(),
@@ -123,6 +128,7 @@ export function buildPrismaMock() {
       findUnique: jest.fn(),
       create: jest.fn(),
       update: jest.fn(),
+      delete: jest.fn(),
     },
     asset: {
       findMany: jest.fn(),
@@ -133,6 +139,11 @@ export function buildPrismaMock() {
       findUnique: jest.fn(),
       create: jest.fn(),
       update: jest.fn(),
+    },
+    auditLog: {
+      create: jest.fn(),
+      findMany: jest.fn(),
+      count: jest.fn(),
     },
     $transaction: jest.fn(),
   }

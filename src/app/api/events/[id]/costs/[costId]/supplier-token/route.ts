@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { getUserId, getOwnedEvent } from '@/lib/api-auth'
+import { sendSupplierTokenEmail } from '@/lib/email'
 
 export async function POST(
   request: NextRequest,
@@ -22,6 +23,19 @@ export async function POST(
         vendorEmail: body.vendorEmail,
       },
     })
+
+    // Fire-and-forget: send email to supplier (Gap 5.12)
+    if (body.vendorEmail) {
+      sendSupplierTokenEmail({
+        vendorName: token.vendorName,
+        vendorEmail: body.vendorEmail,
+        token: token.token,
+        eventName: (owned as any).event?.name ?? '',
+      }).catch(() => {
+        // Email failure never breaks the main operation
+      })
+    }
+
     return NextResponse.json(token)
   } catch {
     return NextResponse.json({ error: 'Falha ao criar token do fornecedor' }, { status: 500 })
