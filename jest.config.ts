@@ -20,6 +20,7 @@ const config: Config = {
       },
     ],
   },
+  setupFiles: ['<rootDir>/jest.setup.ts'],
   clearMocks: true,
 }
 
