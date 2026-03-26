@@ -10,6 +10,11 @@ services:
       - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U eventflow"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
 
   app:
     build: .
@@ -17,8 +22,11 @@ services:
       - "3000:3000"
     environment:
       DATABASE_URL: postgresql://eventflow:password@db:5432/eventflow
+      NEXTAUTH_URL: http://localhost:3000
+      NEXTAUTH_SECRET: change-me-in-production-use-at-least-32-random-chars
     depends_on:
-      - db
+      db:
+        condition: service_healthy
 
 volumes:
   pgdata:
