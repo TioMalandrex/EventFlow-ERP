@@ -3,6 +3,36 @@ import { prisma } from '@/lib/prisma'
 import { getUserId, getOwnedEvent } from '@/lib/api-auth'
 
 /**
+ * PUT /api/events/[id]/sectors/[sectorId]
+ *
+ * Renomeia um setor.
+ */
+export async function PUT(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string; sectorId: string }> }
+) {
+  const auth = await getUserId()
+  if ('response' in auth) return auth.response
+  const { id, sectorId } = await params
+  const owned = await getOwnedEvent(id, auth.userId)
+  if ('response' in owned) return owned.response
+
+  try {
+    const body = await request.json()
+    if (!body.name || !String(body.name).trim()) {
+      return NextResponse.json({ error: 'Nome é obrigatório' }, { status: 400 })
+    }
+    const updated = await prisma.sector.update({
+      where: { id: sectorId },
+      data: { name: String(body.name).trim() },
+    })
+    return NextResponse.json(updated)
+  } catch {
+    return NextResponse.json({ error: 'Falha ao renomear setor' }, { status: 500 })
+  }
+}
+
+/**
  * DELETE /api/events/[id]/sectors/[sectorId]
  *
  * Exclui um setor. Impede a exclusão se o setor contiver lotes com vendas

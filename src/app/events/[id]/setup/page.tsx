@@ -10,12 +10,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogTrigger
 } from "@/components/ui/dialog"
-import {
-  Select, SelectContent, SelectItem, SelectTrigger, SelectValue
-} from "@/components/ui/select"
 import { useToast } from "@/components/ui/use-toast"
 import { formatCurrency } from "@/lib/utils"
-import { Plus, Layers, Ticket } from "lucide-react"
+import { Plus, Layers, Ticket, Pencil, Trash2 } from "lucide-react"
 
 interface Lot {
   id: string
@@ -48,6 +45,15 @@ export default function SetupPage() {
   const [sectorDialogOpen, setSectorDialogOpen] = useState(false)
   const [lotDialog, setLotDialog] = useState<{ open: boolean; sectorId: string }>({ open: false, sectorId: "" })
   const [lotForm, setLotForm] = useState({ name: "", price: "", quantity: "" })
+  // Edit lot state
+  const [editLotDialog, setEditLotDialog] = useState<{ open: boolean; sectorId: string; lot: Lot | null }>({
+    open: false, sectorId: "", lot: null,
+  })
+  const [editLotForm, setEditLotForm] = useState({ name: "", price: "", quantity: "" })
+  // Edit sector (rename) state
+  const [editSectorDialog, setEditSectorDialog] = useState<{ open: boolean; sectorId: string; name: string }>({
+    open: false, sectorId: "", name: "",
+  })
 
   const fetchSectors = () => {
     fetch(`/api/events/${params.id}/sectors`)
@@ -98,6 +104,90 @@ export default function SetupPage() {
       fetchSectors()
     } catch {
       toast({ title: "Erro", description: "Falha ao criar lote", variant: "destructive" })
+    }
+  }
+
+  const openEditLot = (sectorId: string, lot: Lot) => {
+    setEditLotForm({ name: lot.name, price: String(lot.price), quantity: String(lot.quantity) })
+    setEditLotDialog({ open: true, sectorId, lot })
+  }
+
+  const saveEditLot = async () => {
+    if (!editLotDialog.lot) return
+    try {
+      const res = await fetch(
+        `/api/events/${params.id}/sectors/${editLotDialog.sectorId}/lots/${editLotDialog.lot.id}`,
+        {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name: editLotForm.name,
+            price: parseFloat(editLotForm.price),
+            quantity: parseInt(editLotForm.quantity),
+          }),
+        }
+      )
+      if (!res.ok) {
+        const err = await res.json()
+        throw new Error(err.error)
+      }
+      toast({ title: "Lote atualizado" })
+      setEditLotDialog({ open: false, sectorId: "", lot: null })
+      fetchSectors()
+    } catch (e: any) {
+      toast({ title: "Erro", description: e.message || "Falha ao editar lote", variant: "destructive" })
+    }
+  }
+
+  const deleteLot = async (sectorId: string, lot: Lot) => {
+    if (lot.sold > 0) {
+      toast({ title: "Não permitido", description: "Lote com vendas não pode ser excluído", variant: "destructive" })
+      return
+    }
+    try {
+      const res = await fetch(`/api/events/${params.id}/sectors/${sectorId}/lots/${lot.id}`, { method: "DELETE" })
+      if (!res.ok) {
+        const err = await res.json()
+        throw new Error(err.error)
+      }
+      toast({ title: "Lote excluído" })
+      fetchSectors()
+    } catch (e: any) {
+      toast({ title: "Erro", description: e.message || "Falha ao excluir lote", variant: "destructive" })
+    }
+  }
+
+  const deleteSector = async (sectorId: string) => {
+    try {
+      const res = await fetch(`/api/events/${params.id}/sectors/${sectorId}`, { method: "DELETE" })
+      if (!res.ok) {
+        const err = await res.json()
+        throw new Error(err.error)
+      }
+      toast({ title: "Setor excluído" })
+      fetchSectors()
+    } catch (e: any) {
+      toast({ title: "Erro", description: e.message || "Falha ao excluir setor", variant: "destructive" })
+    }
+  }
+
+  const openRenameSector = (sectorId: string, name: string) => {
+    setEditSectorDialog({ open: true, sectorId, name })
+  }
+
+  const saveRenameSector = async () => {
+    try {
+      const res = await fetch(`/api/events/${params.id}/sectors/${editSectorDialog.sectorId}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: editSectorDialog.name }),
+      })
+      if (!res.ok) throw new Error()
+      toast({ title: "Setor renomeado" })
+      setEditSectorDialog({ open: false, sectorId: "", name: "" })
+      fetchSectors()
+    } catch {
+      toast({ title: "Erro ao renomear setor", variant: "destructive" })
     }
   }
 
@@ -157,15 +247,33 @@ export default function SetupPage() {
                   <CardTitle className="text-white">{sector.name}</CardTitle>
                   <Badge variant="outline" className="ml-2">{sector.lots.length} lotes</Badge>
                 </div>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() => setLotDialog({ open: true, sectorId: sector.id })}
-                  className="gap-1"
-                >
-                  <Plus className="w-3 h-3" />
-                  Adicionar Lote
-                </Button>
+                <div className="flex items-center gap-1">
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    className="h-7 w-7 p-0 text-slate-400 hover:text-white"
+                    onClick={() => openRenameSector(sector.id, sector.name)}
+                  >
+                    <Pencil className="w-3.5 h-3.5" />
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    className="h-7 w-7 p-0 text-slate-400 hover:text-red-400"
+                    onClick={() => deleteSector(sector.id)}
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => setLotDialog({ open: true, sectorId: sector.id })}
+                    className="gap-1 ml-2"
+                  >
+                    <Plus className="w-3 h-3" />
+                    Adicionar Lote
+                  </Button>
+                </div>
               </CardHeader>
               <CardContent>
                 {sector.lots.length === 0 ? (
@@ -184,6 +292,7 @@ export default function SetupPage() {
                           <th className="text-right py-2 px-3 text-slate-400 font-medium">Vendido</th>
                           <th className="text-right py-2 px-3 text-slate-400 font-medium">Disponível</th>
                           <th className="text-center py-2 px-3 text-slate-400 font-medium">Status</th>
+                          <th className="text-right py-2 px-3 text-slate-400 font-medium">Ações</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -199,6 +308,30 @@ export default function SetupPage() {
                               <td className="py-3 px-3 text-right text-slate-300">{available.toLocaleString()}</td>
                               <td className="py-3 px-3 text-center">
                                 <Badge variant={lotStatus.variant}>{lotStatus.label}</Badge>
+                              </td>
+                              <td className="py-3 px-3 text-right">
+                                <div className="flex items-center justify-end gap-1">
+                                  {lot.sold === 0 && (
+                                    <Button
+                                      size="sm"
+                                      variant="ghost"
+                                      className="h-6 w-6 p-0 text-slate-400 hover:text-white"
+                                      onClick={() => openEditLot(sector.id, lot)}
+                                    >
+                                      <Pencil className="w-3 h-3" />
+                                    </Button>
+                                  )}
+                                  {lot.sold === 0 && (
+                                    <Button
+                                      size="sm"
+                                      variant="ghost"
+                                      className="h-6 w-6 p-0 text-slate-400 hover:text-red-400"
+                                      onClick={() => deleteLot(sector.id, lot)}
+                                    >
+                                      <Trash2 className="w-3 h-3" />
+                                    </Button>
+                                  )}
+                                </div>
                               </td>
                             </tr>
                           )
@@ -255,6 +388,71 @@ export default function SetupPage() {
           <DialogFooter>
             <Button variant="outline" onClick={() => setLotDialog({ open: false, sectorId: "" })}>Cancelar</Button>
             <Button onClick={createLot}>Criar Lote</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Edit Lot Dialog */}
+      <Dialog open={editLotDialog.open} onOpenChange={open => setEditLotDialog({ ...editLotDialog, open })}>
+        <DialogContent className="bg-slate-900 border-slate-800">
+          <DialogHeader>
+            <DialogTitle className="text-white">Editar Lote</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <div className="space-y-2">
+              <Label>Nome do Lote</Label>
+              <Input
+                value={editLotForm.name}
+                onChange={e => setEditLotForm({ ...editLotForm, name: e.target.value })}
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label>Preço (R$)</Label>
+                <Input
+                  type="number"
+                  value={editLotForm.price}
+                  onChange={e => setEditLotForm({ ...editLotForm, price: e.target.value })}
+                  step="0.01"
+                  min="0"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>Quantidade</Label>
+                <Input
+                  type="number"
+                  value={editLotForm.quantity}
+                  onChange={e => setEditLotForm({ ...editLotForm, quantity: e.target.value })}
+                  min="1"
+                />
+              </div>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setEditLotDialog({ open: false, sectorId: "", lot: null })}>Cancelar</Button>
+            <Button onClick={saveEditLot}>Salvar</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Rename Sector Dialog */}
+      <Dialog open={editSectorDialog.open} onOpenChange={open => setEditSectorDialog({ ...editSectorDialog, open })}>
+        <DialogContent className="bg-slate-900 border-slate-800">
+          <DialogHeader>
+            <DialogTitle className="text-white">Renomear Setor</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <div className="space-y-2">
+              <Label>Nome do Setor</Label>
+              <Input
+                value={editSectorDialog.name}
+                onChange={e => setEditSectorDialog({ ...editSectorDialog, name: e.target.value })}
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setEditSectorDialog({ open: false, sectorId: "", name: "" })}>Cancelar</Button>
+            <Button onClick={saveRenameSector}>Salvar</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

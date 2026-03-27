@@ -4,13 +4,23 @@ import { useState, useEffect } from "react"
 import { useParams } from "next/navigation"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
 import { Progress } from "@/components/ui/progress"
+import {
+  Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter
+} from "@/components/ui/dialog"
+import {
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger
+} from "@/components/ui/dropdown-menu"
+import { useToast } from "@/components/ui/use-toast"
 import { formatCurrency, formatPercent } from "@/lib/utils"
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
-  LineChart, Line, PieChart, Pie, Cell
+  PieChart, Pie, Cell
 } from "recharts"
-import { TrendingUp, DollarSign, Users, Target, AlertTriangle } from "lucide-react"
+import { TrendingUp, DollarSign, Users, Target, AlertTriangle, Pencil, ChevronDown } from "lucide-react"
 
 interface Metrics {
   revenue: {
@@ -55,17 +65,28 @@ interface Event {
   date: string
   venue: string
   anchorCapacity: number
+  budgetCeiling: number
 }
+
+const STATUS_OPTIONS = [
+  { value: "SETUP", label: "Configuração" },
+  { value: "SELLING", label: "Vendendo" },
+  { value: "DAY_OF", label: "Dia do Evento" },
+  { value: "CLOSED", label: "Encerrado" },
+]
 
 const COLORS = ["#7c3aed", "#3b82f6", "#10b981", "#f59e0b"]
 
 export default function DashboardPage() {
   const params = useParams()
+  const { toast } = useToast()
   const [metrics, setMetrics] = useState<Metrics | null>(null)
   const [event, setEvent] = useState<Event | null>(null)
   const [loading, setLoading] = useState(true)
+  const [editDialog, setEditDialog] = useState(false)
+  const [editForm, setEditForm] = useState({ name: "", date: "", venue: "", anchorCapacity: "", budgetCeiling: "" })
 
-  useEffect(() => {
+  const fetchData = () => {
     Promise.all([
       fetch(`/api/events/${params.id}`).then(r => r.json()),
       fetch(`/api/events/${params.id}/metrics`).then(r => r.json()),
@@ -74,7 +95,59 @@ export default function DashboardPage() {
       setMetrics(m)
       setLoading(false)
     }).catch(() => setLoading(false))
-  }, [params.id])
+  }
+
+  useEffect(() => { fetchData() }, [params.id])
+
+  const openEditDialog = () => {
+    if (!event) return
+    const localDate = event.date ? new Date(event.date).toISOString().slice(0, 16) : ""
+    setEditForm({
+      name: event.name,
+      date: localDate,
+      venue: event.venue,
+      anchorCapacity: String(event.anchorCapacity),
+      budgetCeiling: String(event.budgetCeiling),
+    })
+    setEditDialog(true)
+  }
+
+  const saveEvent = async () => {
+    try {
+      const res = await fetch(`/api/events/${params.id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: editForm.name,
+          date: editForm.date,
+          venue: editForm.venue,
+          anchorCapacity: parseInt(editForm.anchorCapacity),
+          budgetCeiling: parseFloat(editForm.budgetCeiling),
+        }),
+      })
+      if (!res.ok) throw new Error()
+      toast({ title: "Evento atualizado" })
+      setEditDialog(false)
+      fetchData()
+    } catch {
+      toast({ title: "Erro ao salvar evento", variant: "destructive" })
+    }
+  }
+
+  const changeStatus = async (newStatus: string) => {
+    try {
+      const res = await fetch(`/api/events/${params.id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: newStatus }),
+      })
+      if (!res.ok) throw new Error()
+      toast({ title: "Status atualizado" })
+      fetchData()
+    } catch {
+      toast({ title: "Erro ao atualizar status", variant: "destructive" })
+    }
+  }
 
   if (loading) {
     return <div className="flex items-center justify-center h-64 text-slate-400">Carregando painel...</div>
@@ -113,11 +186,88 @@ export default function DashboardPage() {
         <div>
           <div className="flex items-center gap-3">
             <h1 className="text-3xl font-bold text-white">{event.name}</h1>
-            <Badge variant={status.variant}>{status.label}</Badge>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button className="flex items-center gap-1 focus:outline-none">
+                  <Badge variant={status.variant} className="cursor-pointer hover:opacity-80 transition-opacity">
+                    {status.label}
+                  </Badge>
+                  <ChevronDown className="w-3 h-3 text-slate-400" />
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent className="bg-slate-900 border-slate-700">
+                {STATUS_OPTIONS.map(opt => (
+                  <DropdownMenuItem
+                    key={opt.value}
+                    className={`cursor-pointer ${event.status === opt.value ? "text-violet-400 font-semibold" : "text-slate-200"}`}
+                    onClick={() => opt.value !== event.status && changeStatus(opt.value)}
+                  >
+                    {opt.label}
+                    {event.status === opt.value && " ✓"}
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
           <p className="text-slate-400 mt-1">{event.venue}</p>
         </div>
+        <Button variant="outline" size="sm" className="gap-2" onClick={openEditDialog}>
+          <Pencil className="w-3.5 h-3.5" />
+          Editar Evento
+        </Button>
       </div>
+
+      {/* Edit Event Dialog */}
+      <Dialog open={editDialog} onOpenChange={setEditDialog}>
+        <DialogContent className="bg-slate-900 border-slate-800">
+          <DialogHeader>
+            <DialogTitle className="text-white">Editar Evento</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <div className="space-y-2">
+              <Label>Nome do Evento</Label>
+              <Input value={editForm.name} onChange={e => setEditForm({ ...editForm, name: e.target.value })} />
+            </div>
+            <div className="space-y-2">
+              <Label>Local / Venue</Label>
+              <Input value={editForm.venue} onChange={e => setEditForm({ ...editForm, venue: e.target.value })} />
+            </div>
+            <div className="space-y-2">
+              <Label>Data e Hora</Label>
+              <Input
+                type="datetime-local"
+                value={editForm.date}
+                onChange={e => setEditForm({ ...editForm, date: e.target.value })}
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label>Capacidade</Label>
+                <Input
+                  type="number"
+                  min="1"
+                  value={editForm.anchorCapacity}
+                  onChange={e => setEditForm({ ...editForm, anchorCapacity: e.target.value })}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>Teto Orçamentário (R$)</Label>
+                <Input
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  value={editForm.budgetCeiling}
+                  onChange={e => setEditForm({ ...editForm, budgetCeiling: e.target.value })}
+                />
+              </div>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setEditDialog(false)}>Cancelar</Button>
+            <Button onClick={saveEvent}>Salvar</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       {/* KPI Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">

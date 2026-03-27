@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/select"
 import { useToast } from "@/components/ui/use-toast"
 import { formatCurrency, formatDate } from "@/lib/utils"
-import { Plus, DollarSign, Link as LinkIcon, Trash2 } from "lucide-react"
+import { Plus, DollarSign, Link as LinkIcon, Trash2, Pencil } from "lucide-react"
 
 interface Cost {
   id: string
@@ -58,6 +58,15 @@ export default function CostsPage() {
     forecast: "",
     status: "FORECAST",
     dueDate: "",
+  })
+  const [editDialog, setEditDialog] = useState<{ open: boolean; cost: Cost | null }>({ open: false, cost: null })
+  const [editForm, setEditForm] = useState({
+    description: "",
+    vendor: "",
+    forecast: "",
+    dueDate: "",
+    paymentDate: "",
+    receiptUrl: "",
   })
 
   const fetchData = () => {
@@ -135,6 +144,42 @@ export default function CostsPage() {
       setGeneratedToken(data.token)
     } catch {
       toast({ title: "Erro ao gerar token", variant: "destructive" })
+    }
+  }
+
+  const openEditCost = (cost: Cost) => {
+    setEditForm({
+      description: cost.description,
+      vendor: cost.vendor || "",
+      forecast: String(cost.forecast),
+      dueDate: cost.dueDate ? cost.dueDate.slice(0, 10) : "",
+      paymentDate: cost.paymentDate ? cost.paymentDate.slice(0, 10) : "",
+      receiptUrl: cost.receiptUrl || "",
+    })
+    setEditDialog({ open: true, cost })
+  }
+
+  const saveEditCost = async () => {
+    if (!editDialog.cost) return
+    try {
+      const res = await fetch(`/api/events/${params.id}/costs/${editDialog.cost.id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          description: editForm.description,
+          vendor: editForm.vendor || null,
+          forecast: parseFloat(editForm.forecast),
+          dueDate: editForm.dueDate || null,
+          paymentDate: editForm.paymentDate || null,
+          receiptUrl: editForm.receiptUrl || null,
+        }),
+      })
+      if (!res.ok) throw new Error()
+      toast({ title: "Custo atualizado" })
+      setEditDialog({ open: false, cost: null })
+      fetchData()
+    } catch {
+      toast({ title: "Erro ao atualizar custo", variant: "destructive" })
     }
   }
 
@@ -255,14 +300,24 @@ export default function CostsPage() {
                   <CardContent className="p-4">
                     <div className="flex justify-between items-start mb-2">
                       <h4 className="text-sm font-medium text-white leading-tight">{cost.description}</h4>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-6 w-6 text-slate-500 hover:text-red-400"
-                        onClick={() => deleteCost(cost.id)}
-                      >
-                        <Trash2 className="h-3 w-3" />
-                      </Button>
+                      <div className="flex items-center gap-0.5">
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-6 w-6 text-slate-500 hover:text-white"
+                          onClick={() => openEditCost(cost)}
+                        >
+                          <Pencil className="h-3 w-3" />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-6 w-6 text-slate-500 hover:text-red-400"
+                          onClick={() => deleteCost(cost.id)}
+                        >
+                          <Trash2 className="h-3 w-3" />
+                        </Button>
+                      </div>
                     </div>
                     {cost.vendor && (
                       <p className="text-xs text-slate-500 mb-2">{cost.vendor}</p>
@@ -304,6 +359,73 @@ export default function CostsPage() {
           </div>
         ))}
       </div>
+
+      {/* Edit Cost Dialog */}
+      <Dialog open={editDialog.open} onOpenChange={open => setEditDialog({ ...editDialog, open })}>
+        <DialogContent className="bg-slate-900 border-slate-800">
+          <DialogHeader>
+            <DialogTitle className="text-white">Editar Custo</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <div className="space-y-2">
+              <Label>Descrição</Label>
+              <Input
+                value={editForm.description}
+                onChange={e => setEditForm({ ...editForm, description: e.target.value })}
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label>Fornecedor</Label>
+                <Input
+                  value={editForm.vendor}
+                  onChange={e => setEditForm({ ...editForm, vendor: e.target.value })}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>Previsto (R$)</Label>
+                <Input
+                  type="number"
+                  step="0.01"
+                  value={editForm.forecast}
+                  onChange={e => setEditForm({ ...editForm, forecast: e.target.value })}
+                />
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label>Data de Vencimento</Label>
+                <Input
+                  type="date"
+                  value={editForm.dueDate}
+                  onChange={e => setEditForm({ ...editForm, dueDate: e.target.value })}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>Data de Pagamento</Label>
+                <Input
+                  type="date"
+                  value={editForm.paymentDate}
+                  onChange={e => setEditForm({ ...editForm, paymentDate: e.target.value })}
+                />
+              </div>
+            </div>
+            <div className="space-y-2">
+              <Label>URL do Comprovante</Label>
+              <Input
+                type="url"
+                placeholder="https://..."
+                value={editForm.receiptUrl}
+                onChange={e => setEditForm({ ...editForm, receiptUrl: e.target.value })}
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setEditDialog({ open: false, cost: null })}>Cancelar</Button>
+            <Button onClick={saveEditCost}>Salvar</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       {/* Supplier Token Dialog */}
       <Dialog open={tokenDialog.open} onOpenChange={(open) => {
