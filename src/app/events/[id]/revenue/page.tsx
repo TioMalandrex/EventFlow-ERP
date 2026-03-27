@@ -303,27 +303,71 @@ export default function RevenuePage() {
                   const lotNet = lot.sales.reduce((sum, s) => sum + s.netValue, 0)
                   const fillPct = lot.quantity > 0 ? (lot.sold / lot.quantity) * 100 : 0
                   return (
-                    <div key={lot.id} className="p-4 rounded-lg bg-slate-800/50 border border-slate-700">
-                      <div className="flex items-center justify-between mb-2">
-                        <div className="flex items-center gap-2">
-                          <span className="font-medium text-white">{lot.name}</span>
-                          <Badge variant="outline">{formatCurrency(lot.price)}</Badge>
+                    <div key={lot.id} className="rounded-lg bg-slate-800/50 border border-slate-700 overflow-hidden">
+                      <button
+                        className="w-full p-4 text-left hover:bg-slate-800/80 transition-colors"
+                        onClick={() => toggleLot(lot.id)}
+                      >
+                        <div className="flex items-center justify-between mb-2">
+                          <div className="flex items-center gap-2">
+                            {expandedLots.has(lot.id)
+                              ? <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
+                              : <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
+                            }
+                            <span className="font-medium text-white">{lot.name}</span>
+                            <Badge variant="outline">{formatCurrency(lot.price)}</Badge>
+                          </div>
+                          <div className="text-right">
+                            <div className="text-sm font-medium text-white">{formatCurrency(lotGross)}</div>
+                            <div className="text-xs text-slate-400">líquido: {formatCurrency(lotNet)}</div>
+                          </div>
                         </div>
-                        <div className="text-right">
-                          <div className="text-sm font-medium text-white">{formatCurrency(lotGross)}</div>
-                          <div className="text-xs text-slate-400">líquido: {formatCurrency(lotNet)}</div>
+                        <div className="flex items-center gap-3 text-xs text-slate-400">
+                          <span>{lot.sold} / {lot.quantity} vendidos</span>
+                          <div className="flex-1 h-1.5 bg-slate-700 rounded-full overflow-hidden">
+                            <div
+                              className="h-full bg-violet-600 rounded-full transition-all"
+                              style={{ width: `${Math.min(fillPct, 100)}%` }}
+                            />
+                          </div>
+                          <span>{fillPct.toFixed(0)}%</span>
                         </div>
-                      </div>
-                      <div className="flex items-center gap-3 text-xs text-slate-400">
-                        <span>{lot.sold} / {lot.quantity} vendidos</span>
-                        <div className="flex-1 h-1.5 bg-slate-700 rounded-full overflow-hidden">
-                          <div
-                            className="h-full bg-violet-600 rounded-full transition-all"
-                            style={{ width: `${Math.min(fillPct, 100)}%` }}
-                          />
+                      </button>
+                      {expandedLots.has(lot.id) && lot.sales.length > 0 && (
+                        <div className="border-t border-slate-700">
+                          {lot.sales.map(sale => (
+                            <div key={sale.id} className="flex items-center gap-3 px-4 py-3 border-b border-slate-700/50 last:border-b-0">
+                              <div className="flex-1 min-w-0">
+                                <div className="flex items-center gap-2">
+                                  <Badge variant="outline" className="text-xs">{sale.source}</Badge>
+                                  <span className="text-sm text-white">{sale.quantity}x ingresso(s)</span>
+                                </div>
+                                <div className="text-xs text-slate-400 mt-0.5">
+                                  {new Date(sale.importedAt).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
+                                </div>
+                              </div>
+                              <div className="text-right">
+                                <div className="text-sm font-medium text-white">{formatCurrency(sale.grossValue)}</div>
+                                <div className="text-xs text-slate-400">líq: {formatCurrency(sale.netValue)}</div>
+                              </div>
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                className="h-7 w-7 p-0 text-slate-400 hover:text-red-400 flex-shrink-0"
+                                onClick={(e) => { e.stopPropagation(); cancelSale(sale.id) }}
+                                title="Estornar venda"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </Button>
+                            </div>
+                          ))}
                         </div>
-                        <span>{fillPct.toFixed(0)}%</span>
-                      </div>
+                      )}
+                      {expandedLots.has(lot.id) && lot.sales.length === 0 && (
+                        <div className="border-t border-slate-700 px-4 py-3 text-sm text-slate-500 text-center">
+                          Nenhuma venda registrada neste lote
+                        </div>
+                      )}
                     </div>
                   )
                 })}

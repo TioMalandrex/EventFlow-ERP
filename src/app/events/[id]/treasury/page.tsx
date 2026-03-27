@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/select"
 import { useToast } from "@/components/ui/use-toast"
 import { formatCurrency, formatDate } from "@/lib/utils"
-import { Plus, TrendingUp, TrendingDown, CheckCircle2, Circle } from "lucide-react"
+import { Plus, TrendingUp, TrendingDown, CheckCircle2, Circle, Pencil, Trash2 } from "lucide-react"
 
 interface CashFlowEntry {
   id: string
@@ -33,6 +33,14 @@ export default function TreasuryPage() {
   const [loading, setLoading] = useState(true)
   const [dialog, setDialog] = useState(false)
   const [form, setForm] = useState({
+    type: "INFLOW",
+    description: "",
+    amount: "",
+    dueDate: "",
+  })
+  const [editDialog, setEditDialog] = useState(false)
+  const [editingEntry, setEditingEntry] = useState<CashFlowEntry | null>(null)
+  const [editForm, setEditForm] = useState({
     type: "INFLOW",
     description: "",
     amount: "",
@@ -75,6 +83,49 @@ export default function TreasuryPage() {
       fetchData()
     } catch {
       toast({ title: "Erro", variant: "destructive" })
+    }
+  }
+
+  const openEditDialog = (entry: CashFlowEntry) => {
+    setEditingEntry(entry)
+    setEditForm({
+      type: entry.type,
+      description: entry.description,
+      amount: String(entry.amount),
+      dueDate: entry.dueDate ? entry.dueDate.slice(0, 10) : "",
+    })
+    setEditDialog(true)
+  }
+
+  const saveEntry = async () => {
+    if (!editingEntry) return
+    try {
+      const res = await fetch(`/api/events/${params.id}/cashflow/${editingEntry.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          description: editForm.description,
+          amount: parseFloat(editForm.amount),
+        }),
+      })
+      if (!res.ok) throw new Error()
+      toast({ title: "Lançamento atualizado" })
+      setEditDialog(false)
+      setEditingEntry(null)
+      fetchData()
+    } catch {
+      toast({ title: "Erro ao atualizar lançamento", variant: "destructive" })
+    }
+  }
+
+  const deleteEntry = async (entryId: string) => {
+    try {
+      const res = await fetch(`/api/events/${params.id}/cashflow/${entryId}`, { method: "DELETE" })
+      if (!res.ok) throw new Error()
+      toast({ title: "Lançamento excluído" })
+      fetchData()
+    } catch {
+      toast({ title: "Erro ao excluir lançamento", variant: "destructive" })
     }
   }
 
@@ -174,6 +225,38 @@ export default function TreasuryPage() {
         </Dialog>
       </div>
 
+      {/* Edit Entry Dialog */}
+      <Dialog open={editDialog} onOpenChange={setEditDialog}>
+        <DialogContent className="bg-slate-900 border-slate-800">
+          <DialogHeader>
+            <DialogTitle className="text-white">Editar Lançamento</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <div className="space-y-2">
+              <Label>Descrição</Label>
+              <Input
+                value={editForm.description}
+                onChange={e => setEditForm({ ...editForm, description: e.target.value })}
+                placeholder="Descrição do lançamento..."
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>Valor (R$)</Label>
+              <Input
+                type="number"
+                value={editForm.amount}
+                onChange={e => setEditForm({ ...editForm, amount: e.target.value })}
+                step="0.01"
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setEditDialog(false)}>Cancelar</Button>
+            <Button onClick={saveEntry}>Salvar</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
       {/* Summary */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <Card className="bg-slate-900 border-slate-800">
@@ -259,6 +342,26 @@ export default function TreasuryPage() {
                           <div className="text-xs text-slate-500">
                             Saldo: {formatCurrency(balance)}
                           </div>
+                        </div>
+                        <div className="flex gap-1 flex-shrink-0">
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            className="h-7 w-7 p-0 text-slate-400 hover:text-blue-400"
+                            onClick={() => openEditDialog(entry)}
+                            title="Editar lançamento"
+                          >
+                            <Pencil className="w-3.5 h-3.5" />
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            className="h-7 w-7 p-0 text-slate-400 hover:text-red-400"
+                            onClick={() => deleteEntry(entry.id)}
+                            title="Excluir lançamento"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </Button>
                         </div>
                       </div>
                     )
