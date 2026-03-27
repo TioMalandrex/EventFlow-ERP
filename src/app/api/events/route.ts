@@ -11,7 +11,7 @@ const createEventSchema = z.object({
   budgetCeiling: z.number().positive('Teto orçamentário deve ser positivo'),
 })
 
-export async function GET(request?: NextRequest) {
+export async function GET(request: NextRequest) {
   const auth = await getUserId()
   if ('response' in auth) return auth.response
 
