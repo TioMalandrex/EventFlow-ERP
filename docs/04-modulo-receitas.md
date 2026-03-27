@@ -14,9 +14,10 @@
 4. [Registrar Venda Manual](#4-registrar-venda-manual)
 5. [Importar Vendas por CSV](#5-importar-vendas-por-csv)
 6. [Detalhamento por Setor e Lote](#6-detalhamento-por-setor-e-lote)
-7. [Fontes de Venda (SaleSource)](#7-fontes-de-venda-salesource)
-8. [Cálculo de Taxas e Valor Líquido](#8-cálculo-de-taxas-e-valor-líquido)
-9. [Boas Práticas](#9-boas-práticas)
+7. [Estornar uma Venda](#7-estornar-uma-venda)
+8. [Fontes de Venda (SaleSource)](#8-fontes-de-venda-salesource)
+9. [Cálculo de Taxas e Valor Líquido](#9-cálculo-de-taxas-e-valor-líquido)
+10. [Boas Práticas](#10-boas-práticas)
 
 ---
 
@@ -36,7 +37,7 @@ A tela do módulo Receitas contém:
 
 | Área | Descrição |
 |------|-----------|
-| **Cabeçalho** | Título "Receitas" + botões de ação "Importar CSV" e "+ Registrar Venda" |
+| **Cabeçalho** | Título "Receitas" + três botões de ação: "Planilha Modelo", "Importar CSV" e "+ Registrar Venda" |
 | **Cards de Resumo** | 3 cards com os totalizadores globais do evento |
 | **Detalhamento por Setor** | Um card por setor, exibindo seus lotes com progress bar de vendas |
 
@@ -75,7 +76,7 @@ Use este recurso para registrar vendas que não vieram de plataformas de ticketi
 | **Taxa da Plataforma (R$)** | `number` | ❌ Opcional | Decimal ≥ 0, step 0.01, default 0 | Valor da taxa cobrada pela plataforma de vendas (Sympla, Ingresse etc.). Para vendas manuais (sem plataforma), deixe **0** |
 | **Valor Líquido (R$)** | `number` | ❌ Opcional | Calculado automaticamente | Valor Bruto − Taxa da Plataforma. Se deixado em branco, é calculado automaticamente. Você pode sobrescrever manualmente se necessário |
 
-> **Fonte registrada:** Vendas criadas por este diálogo são registradas com `source = MANUAL`. Se quiser registrar especificamente como PIX, selecione a fonte PIX (se disponível no formulário).
+> **Fonte registrada:** Vendas criadas por este diálogo são registradas com `source = MANUAL`.
 
 ---
 
@@ -83,7 +84,17 @@ Use este recurso para registrar vendas que não vieram de plataformas de ticketi
 
 Use este recurso para importar em lote as vendas exportadas de uma plataforma de ticketing.
 
-### Passo a passo
+### Baixar a Planilha Modelo
+
+Antes de preparar o arquivo de importação, baixe o modelo oficial:
+
+1. Clique em **"Planilha Modelo"** (ícone de download) no canto superior direito
+2. O arquivo `modelo-importacao.csv` será baixado automaticamente
+3. Abra o arquivo em Excel, Google Sheets ou qualquer editor de planilhas
+4. Substitua as linhas de exemplo com os dados reais das suas vendas
+5. Salve como `.csv` (separado por vírgula) e importe conforme o passo a passo abaixo
+
+### Passo a passo para importar
 
 1. Clique em **"Importar CSV"** no canto superior direito
 2. O seletor de arquivo é exibido
@@ -141,13 +152,37 @@ Abaixo dos cards de resumo, a tela exibe um **card por setor** com o detalhament
 | **Receita Líquida** | Soma de `netValue` de todas as vendas do lote (após taxas) |
 | **Ingressos Vendidos / Total** | Contador no formato `X / Y vendidos` |
 | **Barra de Progresso** | Preenchimento visual de `sold / quantity` em % |
-| **Taxa Retida** | Soma de `platformFee` — valor que ficou com as plataformas |
+
+### Expandir / Colapsar vendas de um lote
+
+Clique no cabeçalho do lote (botão com ícone `▶` ou `▼`) para alternar entre a visão resumida e a lista detalhada de vendas individuais. Ao expandir, cada linha de venda exibe:
+
+| Elemento | Descrição |
+|----------|-----------|
+| **Quantidade** | Ex.: `3x ingresso(s)` |
+| **Data/Hora** | Data e hora em que a venda foi registrada |
+| **Valor Bruto** | Valor bruto da transação |
+| **Valor Líquido** | Valor líquido após dedução da taxa |
+| **Botão Estornar** | Ícone de lixeira (🗑) para estornar a venda |
 
 ---
 
-## 7. Fontes de Venda (SaleSource)
+## 7. Estornar uma Venda
 
-Cada venda registrada no sistema possui uma fonte que indica como foi gerada:
+Para cancelar/estornar uma venda já registrada:
+
+1. Expanda o lote clicando no cabeçalho
+2. Localize a venda na lista
+3. Clique no ícone de lixeira (🗑) na linha da venda
+4. A venda é removida e o campo `sold` do lote é decrementado automaticamente
+
+> **Atenção:** A operação de estorno é **irreversível**. Uma vez estornada, a venda não pode ser recuperada — registre novamente se necessário.
+
+---
+
+## 8. Fontes de Venda (SaleSource)
+
+Cada venda registrada no sistema possui uma fonte que indica como foi gerada. Esse campo é armazenado internamente para fins de auditoria e rastreabilidade, mas não é exibido na interface de listagem de vendas:
 
 | Fonte | Código | Descrição | Taxa Padrão |
 |-------|--------|-----------|-------------|
@@ -157,7 +192,7 @@ Cada venda registrada no sistema possui uma fonte que indica como foi gerada:
 
 ---
 
-## 8. Cálculo de Taxas e Valor Líquido
+## 9. Cálculo de Taxas e Valor Líquido
 
 A plataforma aplica o seguinte cálculo para cada venda:
 
@@ -182,10 +217,12 @@ Onde:
 
 ---
 
-## 9. Boas Práticas
+## 10. Boas Práticas
 
+- ✅ **Use a Planilha Modelo antes de importar**: Clique em "Planilha Modelo" para baixar o arquivo com o formato exato esperado. Preencha e importe — evita erros de coluna
 - ✅ **Importe o CSV da plataforma antes de registrar manualmente**: Isso evita duplicações. A plataforma não detecta automaticamente duplicatas
 - ✅ **Sempre informe a taxa da plataforma no CSV**: Sem esse dado, o valor líquido fica inflado e o Dashboard mostra margem irreal
 - ✅ **Registre vendas PIX separadamente**: Usar a fonte PIX facilita análises posteriores sobre canal de venda
 - ✅ **Reconcilie os totais periodicamente**: Compare o total de ingressos vendidos no sistema com os relatórios das plataformas de ticketing
 - ❌ **Não registre a mesma venda duas vezes**: O sistema não tem bloqueio de duplicatas automático — cabe ao organizador garantir que o CSV não contenha linhas já importadas anteriormente
+- ❌ **Não estorne vendas por engano**: A operação é irreversível. Confira os dados antes de confirmar o estorno

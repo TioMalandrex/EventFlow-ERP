@@ -13,11 +13,12 @@
 3. [Cards de Resumo](#3-cards-de-resumo)
 4. [Adicionar um Lançamento](#4-adicionar-um-lançamento)
 5. [Marcar como Pago / Recebido](#5-marcar-como-pago--recebido)
-6. [Timeline Agrupada por Mês](#6-timeline-agrupada-por-mês)
-7. [Saldo Corrente e Projeção](#7-saldo-corrente-e-projeção)
-8. [Diferença entre Tesouraria e Custos](#8-diferença-entre-tesouraria-e-custos)
-9. [Fluxo Completo de Exemplo](#9-fluxo-completo-de-exemplo)
-10. [Boas Práticas](#10-boas-práticas)
+6. [Editar ou Excluir um Lançamento](#6-editar-ou-excluir-um-lançamento)
+7. [Timeline Agrupada por Mês](#7-timeline-agrupada-por-mês)
+8. [Saldo Corrente e Projeção](#8-saldo-corrente-e-projeção)
+9. [Diferença entre Tesouraria e Custos](#9-diferença-entre-tesouraria-e-custos)
+10. [Fluxo Completo de Exemplo](#10-fluxo-completo-de-exemplo)
+11. [Boas Práticas](#11-boas-práticas)
 
 ---
 
@@ -38,7 +39,7 @@ Enquanto o módulo **Custos** gerencia o compromisso com fornecedores (o que voc
 |------|-----------|
 | **Cabeçalho** | Título "Tesouraria" + botão "+ Adicionar Lançamento" |
 | **Cards de Resumo** | 3 cards com totais de entradas, saídas e saldo |
-| **Timeline** | Lançamentos organizados cronologicamente por mês |
+| **Timeline** | Lançamentos organizados cronologicamente por mês, com botões de edição e exclusão em cada linha |
 
 ---
 
@@ -111,7 +112,31 @@ Na timeline, cada lançamento pode ser marcado como realizado:
 
 ---
 
-## 6. Timeline Agrupada por Mês
+## 6. Editar ou Excluir um Lançamento
+
+Cada lançamento na timeline possui dois botões de ação no lado direito:
+
+### Editar um lançamento
+
+1. Clique no botão de **lápis** (✏) na linha do lançamento
+2. O diálogo "Editar Lançamento" é exibido com os campos atuais pré-preenchidos
+3. Altere a **Descrição** e/ou o **Valor (R$)** conforme necessário
+4. Clique em **"Salvar"** para confirmar
+5. O sistema atualiza o lançamento via `PATCH /api/events/{id}/cashflow/{entryId}` e recarrega a timeline
+
+> **Nota:** O tipo (`INFLOW`/`OUTFLOW`) e a data de vencimento não são editáveis após a criação para preservar a integridade da linha do tempo. Caso necessário, exclua e recrie o lançamento.
+
+### Excluir um lançamento
+
+1. Clique no botão de **lixeira** (🗑) na linha do lançamento
+2. O lançamento é removido imediatamente via `DELETE /api/events/{id}/cashflow/{entryId}`
+3. O saldo corrente da timeline é recalculado automaticamente
+
+> **Atenção:** A exclusão é **irreversível**. O saldo e a projeção de caixa são atualizados imediatamente após a remoção.
+
+---
+
+## 7. Timeline Agrupada por Mês
 
 A parte principal da tela é uma **timeline cronológica** com todos os lançamentos do evento.
 
@@ -131,6 +156,8 @@ A parte principal da tela é uma **timeline cronológica** com todos os lançame
 | **Data** | Data de vencimento formatada |
 | **Valor** | `+R$ X,XX` para entradas (verde) ou `-R$ X,XX` para saídas (vermelho) |
 | **Saldo Corrente** | Saldo acumulado após este lançamento (exibido como linha separada) |
+| **Botão Editar** | Ícone de lápis (✏) — abre diálogo para editar descrição e valor |
+| **Botão Excluir** | Ícone de lixeira (🗑) — exclui o lançamento permanentemente |
 
 ### Saldo Corrente
 
@@ -142,7 +169,7 @@ Saldo após lançamento N = Saldo após lançamento (N-1) + (se INFLOW: +valor) 
 
 ---
 
-## 7. Saldo Corrente e Projeção
+## 8. Saldo Corrente e Projeção
 
 O módulo Tesouraria permite visualizar **quando o evento pode ficar negativo de caixa** — uma situação crítica onde os pagamentos de saída superam os repasses de entrada.
 
@@ -154,7 +181,7 @@ O módulo Tesouraria permite visualizar **quando o evento pode ficar negativo de
 
 ---
 
-## 8. Diferença entre Tesouraria e Custos
+## 9. Diferença entre Tesouraria e Custos
 
 É importante entender a diferença entre os dois módulos para evitar duplicações:
 
@@ -170,7 +197,7 @@ O módulo Tesouraria permite visualizar **quando o evento pode ficar negativo de
 
 ---
 
-## 9. Fluxo Completo de Exemplo
+## 10. Fluxo Completo de Exemplo
 
 ### Cenário: Evento com dois repasses e três pagamentos
 
@@ -220,10 +247,11 @@ Vencimento: 08/05/2026
 
 ---
 
-## 10. Boas Práticas
+## 11. Boas Práticas
 
 - ✅ **Cadastre todos os repasses previstos das plataformas de ticketing**: Isso dá a visão de quando o dinheiro chegará
 - ✅ **Alinhe datas de saída com datas de entrada**: Certifique-se de que o saldo nunca vai a negativo antes do evento
 - ✅ **Marque como realizado assim que confirmar no extrato**: Mantém o sistema atualizado e separado do que é projeção vs. realidade
 - ✅ **Inclua patrocínios e cotas de parceiros como entradas**: Qualquer receita não vinda de ingressos também deve constar na Tesouraria
+- ✅ **Use editar em vez de excluir quando possível**: Ao editar, o histórico de criação é preservado
 - ❌ **Não use a Tesouraria como substituto dos Custos**: Os dois módulos são complementares — use ambos para ter a visão completa

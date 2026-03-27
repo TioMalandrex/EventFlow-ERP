@@ -1,0 +1,128 @@
+# Changelog
+
+All notable changes to the EventFlow ERP project are documented in this file.
+
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) conventions.
+
+---
+
+## [Unreleased]
+
+---
+
+## [0.2.1] — 2026-03-27
+
+### Changed — Módulo Receitas
+
+- **Removido** o badge de origem (`MANUAL`, `CSV_IMPORT`, `PIX`) que aparecia em cada linha de venda individual na lista expandida dos lotes. A origem é um detalhe de auditoria interna e não deve ser exibida no fluxo principal.
+- **Adicionado** botão **"Planilha Modelo"** (ícone Download) no cabeçalho da página de Receitas, ao lado do botão "Importar CSV". Ao clicar, faz o download do arquivo `modelo-importacao.csv` com as colunas exatas esperadas (`lotId`, `quantity`, `grossValue`, `platformFee`, `netValue`) e duas linhas de exemplo, permitindo que o usuário entenda o formato antes de preparar o arquivo de importação.
+- **Removido** import não utilizado de `TrendingUp` no componente de Receitas.
+
+---
+
+## [0.2.0] — 2026-03-27
+
+### Added — Módulo Receitas
+
+- **Detalhamento de vendas por lote**: Cada lote agora pode ser expandido/colapsado clicando no cabeçalho. O estado de expansão é gerenciado por `expandedLots` (Set) com a função `toggleLot`.
+- **Estorno de venda**: Botão de lixeira (Trash2) em cada linha de venda na lista expandida. Chama `DELETE /api/events/{id}/sales/{saleId}` e atualiza a listagem.
+- **Ícones de chevron**: `ChevronDown` / `ChevronRight` indicam visualmente se o lote está expandido ou colapsado.
+- **Estado vazio de lote**: Quando um lote expandido não possui vendas, exibe a mensagem "Nenhuma venda registrada neste lote".
+
+### Added — Módulo Tesouraria
+
+- **Editar lançamento**: Botão de lápis (Pencil) em cada linha da timeline. Abre um diálogo "Editar Lançamento" que permite alterar a descrição e o valor via `PATCH /api/events/{id}/cashflow/{entryId}`.
+- **Excluir lançamento**: Botão de lixeira (Trash2) em cada linha da timeline. Exclui o lançamento via `DELETE /api/events/{id}/cashflow/{entryId}` e atualiza a listagem.
+
+---
+
+## [0.1.0] — 2026-03-27
+
+### Added — Plataforma Completa (Release Inicial)
+
+#### Infraestrutura
+
+- **Next.js 15** (App Router) com **TypeScript 5**, **Tailwind CSS** e **shadcn/ui** (Radix UI).
+- **Prisma 5** como ORM com **PostgreSQL 16** como banco de dados.
+- **Docker** + **Docker Compose** para ambiente local reproduzível (`start.sh` para inicialização automática).
+- **PapaParse** para importação e exportação de CSV.
+- **Recharts** para gráficos interativos no Dashboard.
+- **jsPDF** + **jspdf-autotable** para exportação de PDFs (borderô).
+- **Zod** para validação de payloads nas rotas de API.
+- **NextAuth.js** para autenticação com suporte a sessão JWT.
+- **Middleware** de proteção de rotas: redireciona usuários não autenticados para `/login`.
+- **Sistema de auditoria** (`src/lib/audit.ts`): todos os eventos sensíveis (criação, atualização, exclusão de vendas, custos, etc.) são registrados com timestamp e usuário responsável.
+- **Seed de demonstração** (`prisma/seed.ts`): cria evento de inauguração com setores, lotes, vendas, custos, cortesias, staff e ativos para facilitar testes.
+- **250 testes automatizados** (Jest + ts-jest): cobertura de todas as rotas de API, helpers e fluxos de integração do lifecycle do evento.
+
+#### Módulos de Negócio
+
+**Dashboard** (`/events/{id}/dashboard`)
+- KPIs em tempo real: Receita Bruta, Receita Líquida, Tickets Vendidos, Margem Bruta.
+- Barra de consumo de orçamento com alerta visual quando > 90%.
+- Gráfico de barras: Receita Bruta vs. Líquida vs. Custos (Recharts).
+- Gráfico de rosca: breakdown de receita por origem (Ingressos vs. Bar).
+- Indicadores secundários: Taxa de Ocupação, Margem do Bar, Total de Cortesias.
+- Break-even dinâmico: tickets mínimos para cobrir todos os custos.
+- Endpoint: `GET /api/events/{id}/metrics`.
+
+**Setup** (`/events/{id}/setup`)
+- Criação e gerenciamento de **Setores** (ex.: Pista, VIP, Camarote).
+- Criação e gerenciamento de **Lotes** com preço, quantidade e status (`ACTIVE`, `SOLD_OUT`, `LOCKED`).
+- Bloqueio automático de lote ao atingir capacidade (`sold >= quantity`).
+- Definição de **categorias de orçamento** com tetos individuais.
+- Endpoints: `/api/events/{id}/sectors`, `/api/events/{id}/sectors/{sectorId}/lots`.
+
+**Receitas** (`/events/{id}/revenue`)
+- Cards de resumo: Receita Bruta Total, Receita Líquida Total, Ingressos Vendidos.
+- **Importação CSV** em lote (`POST /api/events/{id}/import`) para dados exportados de Sympla, Ingresse, Ticket360 etc.
+- **Registro manual** de venda individual com seleção de lote, quantidade, valor bruto/líquido e taxa da plataforma.
+- Detalhamento por setor e lote com barra de progresso de ocupação.
+- Campo `source` registrado automaticamente por origem: `CSV_IMPORT`, `MANUAL` ou `PIX`.
+- Endpoints: `/api/events/{id}/sales`, `/api/events/{id}/import`.
+
+**Custos** (`/events/{id}/costs`)
+- Kanban de três colunas: `FORECAST` → `PROVISIONED` → `PAID`.
+- Campos por custo: fornecedor, valor previsto/provisionado/pago, datas de vencimento e pagamento, URL do comprovante.
+- **Portal do Fornecedor** tokenizado: link único por fornecedor para envio de proposta, NF-e e chave PIX.
+- Token segue ciclo: `PENDING → SUBMITTED → APPROVED / REJECTED`.
+- Endpoints: `/api/events/{id}/costs`, `/api/events/{id}/costs/{costId}/supplier-token`.
+
+**Cortesias** (`/events/{id}/courtesies`)
+- Cotas departamentais com limite de vagas e custo overhead por cabeça.
+- Emissão de cortesias individuais com rastreio de `usedSlots`.
+- Overhead acumulado propagado para o Dashboard (afeta margem real).
+- Endpoints: `/api/events/{id}/courtesies`.
+
+**Tesouraria** (`/events/{id}/treasury`)
+- Timeline cronológica de fluxo de caixa agrupada por mês.
+- Lançamentos `INFLOW` (entrada) e `OUTFLOW` (saída) com data de vencimento.
+- Toggle `isPaid` para marcar lançamento como realizado (atualização otimista na UI).
+- Saldo corrente acumulado após cada lançamento.
+- Alerta visual de insolvência (saldo negativo em vermelho).
+- Endpoint: `/api/events/{id}/cashflow`, `/api/events/{id}/cashflow/{entryId}`.
+
+**Operações** (`/events/{id}/operations`)
+- **F&B — Bar**: controle de itens do bar com quantidade comprada/vendida, custo de compra, receita gerada e margem calculada em tempo real.
+- **Staff — Equipe**: cadastro com função e valor/hora, check-in e check-out com cálculo automático de horas trabalhadas.
+- **Assets — Ativos**: check-out para entrega (com responsável e horário) e check-in para devolução de equipamentos.
+- Endpoints: `/api/events/{id}/bar`, `/api/events/{id}/staff`, `/api/events/{id}/assets`.
+
+#### Painel Administrativo
+
+- **Admin** (`/admin`): listagem de todos os eventos e usuários do sistema.
+- Endpoints: `/api/admin/events`, `/api/admin/users`, `/api/admin/stats`.
+
+#### Portal do Fornecedor
+
+- Acesso via URL tokenizada `https://seuapp.com/supplier/{token}`.
+- Sem autenticação — identificação apenas pelo token único.
+- Formulário de submissão: proposta, NF-e, chave PIX.
+- Endpoint: `GET /api/supplier/{token}`.
+
+---
+
+[Unreleased]: https://github.com/TioMalandrex/EventFlow-ERP/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/TioMalandrex/EventFlow-ERP/compare/v0.2.0...v0.2.1
+[0.2.0]: https://github.com/TioMalandrex/EventFlow-ERP/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/TioMalandrex/EventFlow-ERP/releases/tag/v0.1.0
