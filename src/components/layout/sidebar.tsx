@@ -40,16 +40,20 @@ const eventNavItems = [
 
 export function Sidebar() {
   const pathname = usePathname()
-  const { data: session } = useSession()
+  const { data: session, status } = useSession()
   const [events, setEvents] = useState<Event[]>([])
   const [expandedEvent, setExpandedEvent] = useState<string | null>(null)
 
   useEffect(() => {
-    fetch("/api/events")
-      .then((r) => r.json())
-      .then((data) => setEvents(Array.isArray(data) ? data : []))
-      .catch(() => {})
-  }, [])
+    if (status === "authenticated") {
+      fetch("/api/events")
+        .then((r) => r.json())
+        .then((data) => setEvents(Array.isArray(data) ? data : []))
+        .catch(() => {})
+    } else if (status === "unauthenticated") {
+      setEvents([])
+    }
+  }, [status])
 
   useEffect(() => {
     const match = pathname.match(/\/events\/([^/]+)/)
