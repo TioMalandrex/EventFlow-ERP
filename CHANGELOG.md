@@ -10,6 +10,20 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) conv
 
 ---
 
+## [0.2.3] — 2026-03-27
+
+### Added — Documentação de Segurança
+
+- **Arquivo `SECURITY_AUDIT.md`**: auditoria de segurança completa do codebase cobrindo autenticação, autorização, exposição de dados sensíveis, conformidade com a LGPD (Lei nº 13.709/2018) e roadmap priorizado de correções. Inclui:
+  - Inventário de dados pessoais (PII) e financeiros (chaves PIX, NF-e, propostas)
+  - 10 vulnerabilidades identificadas com severidade (2 críticas, 2 altas, 3 médias, 3 baixas)
+  - Tabela de conformidade com artigos da LGPD (Arts. 5–50)
+  - Análise dos direitos dos titulares (acesso, correção, eliminação, portabilidade)
+  - Avaliação da trilha de auditoria interna (`AuditLog`) com pontos de melhoria
+  - Roadmap de 4 prioridades com 14 itens de correção
+
+---
+
 ## [0.2.2] — 2026-03-27
 
 ### Fixed — Menu Lateral (Sidebar)
@@ -132,7 +146,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) conv
 
 ---
 
-[Unreleased]: https://github.com/TioMalandrex/EventFlow-ERP/compare/v0.2.2...HEAD
+[Unreleased]: https://github.com/TioMalandrex/EventFlow-ERP/compare/v0.2.3...HEAD
+[0.2.3]: https://github.com/TioMalandrex/EventFlow-ERP/compare/v0.2.2...v0.2.3
 [0.2.2]: https://github.com/TioMalandrex/EventFlow-ERP/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/TioMalandrex/EventFlow-ERP/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/TioMalandrex/EventFlow-ERP/compare/v0.1.0...v0.2.0
