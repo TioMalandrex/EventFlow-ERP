@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/dialog"
 import { useToast } from "@/components/ui/use-toast"
 import { formatCurrency } from "@/lib/utils"
-import { Plus, LogIn, LogOut, Beer, Users, Package } from "lucide-react"
+import { Plus, LogIn, LogOut, Beer, Users, Package, Pencil, Trash2 } from "lucide-react"
 
 interface BarItem {
   id: string
@@ -62,6 +62,15 @@ export default function OperationsPage() {
   const [barForm, setBarForm] = useState({ name: "", purchasedQty: "", purchasedCost: "" })
   const [staffForm, setStaffForm] = useState({ name: "", role: "", hourlyRate: "" })
   const [assetForm, setAssetForm] = useState({ name: "", category: "" })
+
+  const [editBarDialog, setEditBarDialog] = useState<{ open: boolean; item: BarItem | null }>({ open: false, item: null })
+  const [editBarForm, setEditBarForm] = useState({ name: "", purchasedQty: "", purchasedCost: "", soldQty: "", soldRevenue: "" })
+
+  const [editStaffDialog, setEditStaffDialog] = useState<{ open: boolean; member: StaffMember | null }>({ open: false, member: null })
+  const [editStaffForm, setEditStaffForm] = useState({ name: "", role: "", hourlyRate: "" })
+
+  const [editAssetDialog, setEditAssetDialog] = useState<{ open: boolean; asset: Asset | null }>({ open: false, asset: null })
+  const [editAssetForm, setEditAssetForm] = useState({ name: "", category: "" })
 
   const fetchAll = () => {
     Promise.all([
@@ -159,6 +168,130 @@ export default function OperationsPage() {
       fetchAll()
     } catch {
       toast({ title: "Erro", variant: "destructive" })
+    }
+  }
+
+  const openEditBar = (item: BarItem) => {
+    setEditBarForm({
+      name: item.name,
+      purchasedQty: String(item.purchasedQty),
+      purchasedCost: String(item.purchasedCost),
+      soldQty: String(item.soldQty),
+      soldRevenue: String(item.soldRevenue),
+    })
+    setEditBarDialog({ open: true, item })
+  }
+
+  const saveEditBar = async () => {
+    if (!editBarDialog.item) return
+    try {
+      const res = await fetch(`/api/events/${params.id}/bar/${editBarDialog.item.id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: editBarForm.name,
+          purchasedQty: parseInt(editBarForm.purchasedQty),
+          purchasedCost: parseFloat(editBarForm.purchasedCost),
+          soldQty: parseInt(editBarForm.soldQty),
+          soldRevenue: parseFloat(editBarForm.soldRevenue),
+        }),
+      })
+      if (!res.ok) throw new Error()
+      toast({ title: "Item atualizado" })
+      setEditBarDialog({ open: false, item: null })
+      fetchAll()
+    } catch {
+      toast({ title: "Erro ao atualizar item", variant: "destructive" })
+    }
+  }
+
+  const deleteBarItem = async (id: string) => {
+    try {
+      const res = await fetch(`/api/events/${params.id}/bar/${id}`, { method: "DELETE" })
+      if (!res.ok) throw new Error()
+      toast({ title: "Item excluído" })
+      fetchAll()
+    } catch {
+      toast({ title: "Erro ao excluir item", variant: "destructive" })
+    }
+  }
+
+  const openEditStaff = (member: StaffMember) => {
+    setEditStaffForm({ name: member.name, role: member.role, hourlyRate: String(member.hourlyRate) })
+    setEditStaffDialog({ open: true, member })
+  }
+
+  const saveEditStaff = async () => {
+    if (!editStaffDialog.member) return
+    try {
+      const res = await fetch(`/api/events/${params.id}/staff/${editStaffDialog.member.id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: editStaffForm.name,
+          role: editStaffForm.role,
+          hourlyRate: parseFloat(editStaffForm.hourlyRate),
+        }),
+      })
+      if (!res.ok) {
+        const err = await res.json()
+        throw new Error(err.error)
+      }
+      toast({ title: "Membro atualizado" })
+      setEditStaffDialog({ open: false, member: null })
+      fetchAll()
+    } catch (e: any) {
+      toast({ title: "Erro", description: e.message || "Falha ao atualizar membro", variant: "destructive" })
+    }
+  }
+
+  const deleteStaffMember = async (memberId: string) => {
+    try {
+      const res = await fetch(`/api/events/${params.id}/staff/${memberId}`, { method: "DELETE" })
+      if (!res.ok) {
+        const err = await res.json()
+        throw new Error(err.error)
+      }
+      toast({ title: "Membro excluído" })
+      fetchAll()
+    } catch (e: any) {
+      toast({ title: "Erro", description: e.message || "Falha ao excluir membro", variant: "destructive" })
+    }
+  }
+
+  const openEditAsset = (asset: Asset) => {
+    setEditAssetForm({ name: asset.name, category: asset.category })
+    setEditAssetDialog({ open: true, asset })
+  }
+
+  const saveEditAsset = async () => {
+    if (!editAssetDialog.asset) return
+    try {
+      const res = await fetch(`/api/events/${params.id}/assets/${editAssetDialog.asset.id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: editAssetForm.name, category: editAssetForm.category }),
+      })
+      if (!res.ok) throw new Error()
+      toast({ title: "Ativo atualizado" })
+      setEditAssetDialog({ open: false, asset: null })
+      fetchAll()
+    } catch {
+      toast({ title: "Erro ao atualizar ativo", variant: "destructive" })
+    }
+  }
+
+  const deleteAsset = async (assetId: string) => {
+    try {
+      const res = await fetch(`/api/events/${params.id}/assets/${assetId}`, { method: "DELETE" })
+      if (!res.ok) {
+        const err = await res.json()
+        throw new Error(err.error)
+      }
+      toast({ title: "Ativo excluído" })
+      fetchAll()
+    } catch (e: any) {
+      toast({ title: "Erro", description: e.message || "Falha ao excluir ativo", variant: "destructive" })
     }
   }
 
@@ -266,6 +399,7 @@ export default function OperationsPage() {
                       <th className="text-right py-3 px-4 text-slate-400 font-medium">Vendido</th>
                       <th className="text-right py-3 px-4 text-slate-400 font-medium">Receita</th>
                       <th className="text-right py-3 px-4 text-slate-400 font-medium">Margem</th>
+                      <th className="text-right py-3 px-4 text-slate-400 font-medium">Ações</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -278,6 +412,16 @@ export default function OperationsPage() {
                         <td className="py-3 px-4 text-right text-green-400">{formatCurrency(item.soldRevenue)}</td>
                         <td className={`py-3 px-4 text-right font-semibold ${item.soldRevenue - item.purchasedCost >= 0 ? 'text-green-400' : 'text-red-400'}`}>
                           {formatCurrency(item.soldRevenue - item.purchasedCost)}
+                        </td>
+                        <td className="py-3 px-4 text-right">
+                          <div className="flex items-center justify-end gap-1">
+                            <Button size="sm" variant="ghost" className="h-6 w-6 p-0 text-slate-400 hover:text-white" onClick={() => openEditBar(item)}>
+                              <Pencil className="w-3 h-3" />
+                            </Button>
+                            <Button size="sm" variant="ghost" className="h-6 w-6 p-0 text-slate-400 hover:text-red-400" onClick={() => deleteBarItem(item.id)}>
+                              <Trash2 className="w-3 h-3" />
+                            </Button>
+                          </div>
                         </td>
                       </tr>
                     ))}
@@ -350,15 +494,27 @@ export default function OperationsPage() {
                           </Badge>
                         </td>
                         <td className="py-3 px-4 text-right">
-                          {member.checkedIn ? (
-                            <Button size="sm" variant="outline" className="gap-1 text-xs h-7" onClick={() => staffCheckIn(member.id, "checkout")}>
-                              <LogOut className="w-3 h-3" />Saída
-                            </Button>
-                          ) : (
-                            <Button size="sm" variant="outline" className="gap-1 text-xs h-7" onClick={() => staffCheckIn(member.id, "checkin")}>
-                              <LogIn className="w-3 h-3" />Entrada
-                            </Button>
-                          )}
+                          <div className="flex items-center justify-end gap-1">
+                            {member.checkedIn ? (
+                              <Button size="sm" variant="outline" className="gap-1 text-xs h-7" onClick={() => staffCheckIn(member.id, "checkout")}>
+                                <LogOut className="w-3 h-3" />Saída
+                              </Button>
+                            ) : (
+                              <Button size="sm" variant="outline" className="gap-1 text-xs h-7" onClick={() => staffCheckIn(member.id, "checkin")}>
+                                <LogIn className="w-3 h-3" />Entrada
+                              </Button>
+                            )}
+                            {!member.checkedIn && (
+                              <>
+                                <Button size="sm" variant="ghost" className="h-6 w-6 p-0 text-slate-400 hover:text-white" onClick={() => openEditStaff(member)}>
+                                  <Pencil className="w-3 h-3" />
+                                </Button>
+                                <Button size="sm" variant="ghost" className="h-6 w-6 p-0 text-slate-400 hover:text-red-400" onClick={() => deleteStaffMember(member.id)}>
+                                  <Trash2 className="w-3 h-3" />
+                                </Button>
+                              </>
+                            )}
+                          </div>
                         </td>
                       </tr>
                     ))}
@@ -423,18 +579,30 @@ export default function OperationsPage() {
                           </Badge>
                         </td>
                         <td className="py-3 px-4 text-right">
-                          {asset.checkedOut ? (
-                            <Button size="sm" variant="outline" className="text-xs h-7" onClick={() => assetCheckout(asset.id, "checkin")}>
-                              Devolver
-                            </Button>
-                          ) : (
-                            <Button size="sm" variant="outline" className="text-xs h-7" onClick={() => {
-                              setCheckoutDialog({ open: true, assetId: asset.id })
-                              setAssignedTo("")
-                            }}>
-                              Retirar
-                            </Button>
-                          )}
+                          <div className="flex items-center justify-end gap-1">
+                            {asset.checkedOut ? (
+                              <Button size="sm" variant="outline" className="text-xs h-7" onClick={() => assetCheckout(asset.id, "checkin")}>
+                                Devolver
+                              </Button>
+                            ) : (
+                              <Button size="sm" variant="outline" className="text-xs h-7" onClick={() => {
+                                setCheckoutDialog({ open: true, assetId: asset.id })
+                                setAssignedTo("")
+                              }}>
+                                Retirar
+                              </Button>
+                            )}
+                            {!asset.checkedOut && (
+                              <>
+                                <Button size="sm" variant="ghost" className="h-6 w-6 p-0 text-slate-400 hover:text-white" onClick={() => openEditAsset(asset)}>
+                                  <Pencil className="w-3 h-3" />
+                                </Button>
+                                <Button size="sm" variant="ghost" className="h-6 w-6 p-0 text-slate-400 hover:text-red-400" onClick={() => deleteAsset(asset.id)}>
+                                  <Trash2 className="w-3 h-3" />
+                                </Button>
+                              </>
+                            )}
+                          </div>
                         </td>
                       </tr>
                     ))}
@@ -466,6 +634,91 @@ export default function OperationsPage() {
               assetCheckout(checkoutDialog.assetId, "checkout", assignedTo)
               setCheckoutDialog({ open: false, assetId: "" })
             }}>Retirar</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Edit Bar Item Dialog */}
+      <Dialog open={editBarDialog.open} onOpenChange={open => setEditBarDialog({ ...editBarDialog, open })}>
+        <DialogContent className="bg-slate-900 border-slate-800">
+          <DialogHeader><DialogTitle className="text-white">Editar Item do Bar</DialogTitle></DialogHeader>
+          <div className="space-y-4 py-4">
+            <div className="space-y-2">
+              <Label>Nome do Item</Label>
+              <Input value={editBarForm.name} onChange={e => setEditBarForm({ ...editBarForm, name: e.target.value })} />
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label>Qtd. Adquirida</Label>
+                <Input type="number" value={editBarForm.purchasedQty} onChange={e => setEditBarForm({ ...editBarForm, purchasedQty: e.target.value })} />
+              </div>
+              <div className="space-y-2">
+                <Label>Custo Total (R$)</Label>
+                <Input type="number" step="0.01" value={editBarForm.purchasedCost} onChange={e => setEditBarForm({ ...editBarForm, purchasedCost: e.target.value })} />
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label>Qtd. Vendida</Label>
+                <Input type="number" value={editBarForm.soldQty} onChange={e => setEditBarForm({ ...editBarForm, soldQty: e.target.value })} />
+              </div>
+              <div className="space-y-2">
+                <Label>Receita de Vendas (R$)</Label>
+                <Input type="number" step="0.01" value={editBarForm.soldRevenue} onChange={e => setEditBarForm({ ...editBarForm, soldRevenue: e.target.value })} />
+              </div>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setEditBarDialog({ open: false, item: null })}>Cancelar</Button>
+            <Button onClick={saveEditBar}>Salvar</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Edit Staff Member Dialog */}
+      <Dialog open={editStaffDialog.open} onOpenChange={open => setEditStaffDialog({ ...editStaffDialog, open })}>
+        <DialogContent className="bg-slate-900 border-slate-800">
+          <DialogHeader><DialogTitle className="text-white">Editar Membro da Equipe</DialogTitle></DialogHeader>
+          <div className="space-y-4 py-4">
+            <div className="space-y-2">
+              <Label>Nome</Label>
+              <Input value={editStaffForm.name} onChange={e => setEditStaffForm({ ...editStaffForm, name: e.target.value })} />
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label>Função</Label>
+                <Input value={editStaffForm.role} onChange={e => setEditStaffForm({ ...editStaffForm, role: e.target.value })} />
+              </div>
+              <div className="space-y-2">
+                <Label>Taxa Horária (R$)</Label>
+                <Input type="number" step="0.01" value={editStaffForm.hourlyRate} onChange={e => setEditStaffForm({ ...editStaffForm, hourlyRate: e.target.value })} />
+              </div>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setEditStaffDialog({ open: false, member: null })}>Cancelar</Button>
+            <Button onClick={saveEditStaff}>Salvar</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Edit Asset Dialog */}
+      <Dialog open={editAssetDialog.open} onOpenChange={open => setEditAssetDialog({ ...editAssetDialog, open })}>
+        <DialogContent className="bg-slate-900 border-slate-800">
+          <DialogHeader><DialogTitle className="text-white">Editar Ativo</DialogTitle></DialogHeader>
+          <div className="space-y-4 py-4">
+            <div className="space-y-2">
+              <Label>Nome do Ativo</Label>
+              <Input value={editAssetForm.name} onChange={e => setEditAssetForm({ ...editAssetForm, name: e.target.value })} />
+            </div>
+            <div className="space-y-2">
+              <Label>Categoria</Label>
+              <Input value={editAssetForm.category} onChange={e => setEditAssetForm({ ...editAssetForm, category: e.target.value })} />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setEditAssetDialog({ open: false, asset: null })}>Cancelar</Button>
+            <Button onClick={saveEditAsset}>Salvar</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
