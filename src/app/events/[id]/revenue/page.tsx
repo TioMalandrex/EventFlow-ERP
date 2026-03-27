@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/select"
 import { useToast } from "@/components/ui/use-toast"
 import { formatCurrency } from "@/lib/utils"
-import { Upload, Plus, TrendingUp } from "lucide-react"
+import { Upload, Plus, TrendingUp, Trash2, ChevronDown, ChevronRight } from "lucide-react"
 import Papa from "papaparse"
 
 interface Sale {
@@ -141,6 +141,28 @@ export default function RevenuePage() {
       },
     })
     e.target.value = ""
+  }
+
+  const [expandedLots, setExpandedLots] = useState<Set<string>>(new Set())
+
+  const toggleLot = (lotId: string) => {
+    setExpandedLots(prev => {
+      const next = new Set(prev)
+      if (next.has(lotId)) next.delete(lotId)
+      else next.add(lotId)
+      return next
+    })
+  }
+
+  const cancelSale = async (saleId: string) => {
+    try {
+      const res = await fetch(`/api/events/${params.id}/sales/${saleId}`, { method: "DELETE" })
+      if (!res.ok) throw new Error()
+      toast({ title: "Venda estornada" })
+      fetchData()
+    } catch {
+      toast({ title: "Erro ao estornar venda", variant: "destructive" })
+    }
   }
 
   if (loading) return <div className="flex items-center justify-center h-64 text-slate-400">Carregando...</div>

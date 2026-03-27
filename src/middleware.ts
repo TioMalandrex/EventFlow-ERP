@@ -10,6 +10,6 @@ export const config = {
      * - /api/auth/register (registration endpoint)
      * - /_next/*, /favicon.ico (static files)
      */
-    "/((?!login|register|supplier|api/auth|_next|favicon.ico).*)",
+    "/((?!login|register|supplier|api/supplier|api/auth|_next|favicon.ico).*)",
   ],
 }

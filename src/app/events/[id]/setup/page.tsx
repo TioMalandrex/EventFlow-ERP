@@ -311,16 +311,14 @@ export default function SetupPage() {
                               </td>
                               <td className="py-3 px-3 text-right">
                                 <div className="flex items-center justify-end gap-1">
-                                  {lot.sold === 0 && (
-                                    <Button
-                                      size="sm"
-                                      variant="ghost"
-                                      className="h-6 w-6 p-0 text-slate-400 hover:text-white"
-                                      onClick={() => openEditLot(sector.id, lot)}
-                                    >
-                                      <Pencil className="w-3 h-3" />
-                                    </Button>
-                                  )}
+                                  <Button
+                                    size="sm"
+                                    variant="ghost"
+                                    className="h-6 w-6 p-0 text-slate-400 hover:text-white"
+                                    onClick={() => openEditLot(sector.id, lot)}
+                                  >
+                                    <Pencil className="w-3 h-3" />
+                                  </Button>
                                   {lot.sold === 0 && (
                                     <Button
                                       size="sm"

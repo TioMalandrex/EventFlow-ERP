@@ -46,10 +46,11 @@ export async function PUT(
     }
 
     const body = await request.json()
-    const data: { name?: string; role?: string; hourlyRate?: number } = {}
+    const data: { name?: string; role?: string; hourlyRate?: number; hoursWorked?: number } = {}
     if (typeof body.name === 'string' && body.name.trim()) data.name = body.name.trim()
     if (typeof body.role === 'string' && body.role.trim()) data.role = body.role.trim()
     if (typeof body.hourlyRate === 'number' && body.hourlyRate >= 0) data.hourlyRate = body.hourlyRate
+    if (typeof body.hoursWorked === 'number' && body.hoursWorked >= 0) data.hoursWorked = body.hoursWorked
 
     if (Object.keys(data).length === 0) {
       return NextResponse.json({ error: 'Nenhum campo válido para atualizar' }, { status: 400 })

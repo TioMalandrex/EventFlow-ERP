@@ -14,10 +14,15 @@ export async function PUT(
 
   try {
     const body = await request.json()
-    const data: { name?: string; category?: string } = {}
+    const data: { name?: string; category?: string; assignedTo?: string | null } = {}
 
     if (typeof body.name === 'string' && body.name.trim()) data.name = body.name.trim()
     if (typeof body.category === 'string' && body.category.trim()) data.category = body.category.trim()
+    if (Object.prototype.hasOwnProperty.call(body, 'assignedTo')) {
+      data.assignedTo = typeof body.assignedTo === 'string' && body.assignedTo.trim()
+        ? body.assignedTo.trim()
+        : null
+    }
 
     if (Object.keys(data).length === 0) {
       return NextResponse.json({ error: 'Nenhum campo válido para atualizar' }, { status: 400 })

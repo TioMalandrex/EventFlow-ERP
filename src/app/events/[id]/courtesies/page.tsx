@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/select"
 import { useToast } from "@/components/ui/use-toast"
 import { formatCurrency } from "@/lib/utils"
-import { Plus, Gift, Users } from "lucide-react"
+import { Plus, Gift, Users, Trash2 } from "lucide-react"
 
 interface Courtesy {
   id: string
@@ -99,6 +99,17 @@ export default function CourtesiesPage() {
       fetchData()
     } catch {
       toast({ title: "Erro", variant: "destructive" })
+    }
+  }
+
+  const removeCourtesy = async (courtesyId: string) => {
+    try {
+      const res = await fetch(`/api/events/${params.id}/courtesies/${courtesyId}`, { method: "DELETE" })
+      if (!res.ok) throw new Error()
+      toast({ title: "Cortesia removida" })
+      fetchData()
+    } catch {
+      toast({ title: "Erro ao remover cortesia", variant: "destructive" })
     }
   }
 
@@ -273,7 +284,17 @@ export default function CourtesiesPage() {
                       {quota.courtesies.map(c => (
                         <div key={c.id} className="flex justify-between items-center py-1.5 px-3 rounded bg-slate-800/50 text-sm">
                           <span className="text-white">{c.name}</span>
-                          <span className="text-slate-400">{formatCurrency(c.overhead)}</span>
+                          <div className="flex items-center gap-3">
+                            <span className="text-slate-400">{formatCurrency(c.overhead)}</span>
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              className="h-6 w-6 p-0 text-slate-500 hover:text-red-400"
+                              onClick={() => removeCourtesy(c.id)}
+                            >
+                              <Trash2 className="w-3 h-3" />
+                            </Button>
+                          </div>
                         </div>
                       ))}
                     </div>
