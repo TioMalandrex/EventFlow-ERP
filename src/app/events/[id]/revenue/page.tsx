@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/select"
 import { useToast } from "@/components/ui/use-toast"
 import { formatCurrency } from "@/lib/utils"
-import { Upload, Plus, TrendingUp, Trash2, ChevronDown, ChevronRight } from "lucide-react"
+import { Upload, Plus, Trash2, ChevronDown, ChevronRight, Download } from "lucide-react"
 import Papa from "papaparse"
 
 interface Sale {
@@ -165,6 +165,22 @@ export default function RevenuePage() {
     }
   }
 
+  const downloadExampleCSV = () => {
+    const headers = ["lotId", "quantity", "grossValue", "platformFee", "netValue"]
+    const exampleRows = [
+      ["id-do-lote-aqui", "10", "500.00", "25.00", "475.00"],
+      ["id-do-lote-aqui", "5", "250.00", "12.50", "237.50"],
+    ]
+    const csv = [headers, ...exampleRows].map(row => row.join(",")).join("\n")
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement("a")
+    a.href = url
+    a.download = "modelo-importacao.csv"
+    a.click()
+    URL.revokeObjectURL(url)
+  }
+
   if (loading) return <div className="flex items-center justify-center h-64 text-slate-400">Carregando...</div>
 
   return (
@@ -182,6 +198,10 @@ export default function RevenuePage() {
             className="hidden"
             onChange={handleCSVImport}
           />
+          <Button variant="outline" className="gap-2" onClick={downloadExampleCSV}>
+            <Download className="w-4 h-4" />
+            Planilha Modelo
+          </Button>
           <Button variant="outline" className="gap-2" onClick={() => fileInputRef.current?.click()}>
             <Upload className="w-4 h-4" />
             Importar CSV
@@ -338,10 +358,7 @@ export default function RevenuePage() {
                           {lot.sales.map(sale => (
                             <div key={sale.id} className="flex items-center gap-3 px-4 py-3 border-b border-slate-700/50 last:border-b-0">
                               <div className="flex-1 min-w-0">
-                                <div className="flex items-center gap-2">
-                                  <Badge variant="outline" className="text-xs">{sale.source}</Badge>
-                                  <span className="text-sm text-white">{sale.quantity}x ingresso(s)</span>
-                                </div>
+                                <div className="text-sm text-white">{sale.quantity}x ingresso(s)</div>
                                 <div className="text-xs text-slate-400 mt-0.5">
                                   {new Date(sale.importedAt).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
                                 </div>
