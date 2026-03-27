@@ -10,6 +10,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) conv
 
 ---
 
+## [0.2.2] — 2026-03-27
+
+### Fixed — Menu Lateral (Sidebar)
+
+- **Menu lateral oculto em páginas públicas**: o menu lateral não aparece mais nas telas de login (`/login`), registro (`/register`) e portal do fornecedor (`/supplier/*`). Foi criado o componente `AppShell` que verifica o pathname atual e omite a sidebar nessas rotas, exibindo o conteúdo em tela cheia.
+- **Atualização imediata dos eventos após login**: os eventos listados no menu lateral agora são carregados automaticamente assim que a sessão é autenticada, sem necessidade de pressionar F5. O `useEffect` que busca os eventos passou a depender de `status` (fornecido pelo NextAuth) em vez de executar uma única vez na montagem do componente — quando `status` muda para `"authenticated"`, a busca é disparada imediatamente.
+- **Limpeza do menu lateral ao sair**: ao fazer logout, a lista de eventos no menu lateral é limpa automaticamente (quando `status` passa para `"unauthenticated"`).
+
+---
+
 ## [0.2.1] — 2026-03-27
 
 ### Changed — Módulo Receitas
@@ -122,7 +132,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) conv
 
 ---
 
-[Unreleased]: https://github.com/TioMalandrex/EventFlow-ERP/compare/v0.2.1...HEAD
+[Unreleased]: https://github.com/TioMalandrex/EventFlow-ERP/compare/v0.2.2...HEAD
+[0.2.2]: https://github.com/TioMalandrex/EventFlow-ERP/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/TioMalandrex/EventFlow-ERP/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/TioMalandrex/EventFlow-ERP/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/TioMalandrex/EventFlow-ERP/releases/tag/v0.1.0
