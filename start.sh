@@ -16,5 +16,8 @@ until npx prisma migrate deploy 2>&1; do
   sleep "$RETRY_INTERVAL"
 done
 
-echo "Database migrations applied. Starting application..."
+echo "Database migrations applied. Running seed..."
+npx prisma db seed || echo "Seed skipped (already applied or not configured)."
+
+echo "Starting application..."
 exec npm start

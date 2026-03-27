@@ -4,25 +4,36 @@ import bcrypt from 'bcryptjs'
 const prisma = new PrismaClient()
 
 async function main() {
-  // Upsert guard: skip if inauguration event already exists
-  const existing = await prisma.event.findFirst({
-    where: { name: 'Evento de Inauguração' },
+  // Upsert guard: skip if both seed events already exist
+  const existingCount = await prisma.event.count({
+    where: { name: { in: ['Evento de Inauguração', 'Festival de Verão 2026'] } },
   })
-  if (existing) {
-    console.log('Seed already applied – "Evento de Inauguração" already exists.')
+  if (existingCount >= 2) {
+    console.log('Seed already applied – demo events already exist.')
     return
   }
 
   // ─────────────────────────────────────────────
-  // 0. DEMO USER
+  // 0. USERS  (demo + admin)
   // ─────────────────────────────────────────────
   const demoUser = await prisma.user.upsert({
     where: { email: 'demo@eventflow.app' },
-    update: { role: 'ADMIN' },
+    update: { role: 'USER', name: 'Usuário Demo' },
     create: {
-      name: 'Demo Admin',
+      name: 'Usuário Demo',
       email: 'demo@eventflow.app',
       passwordHash: await bcrypt.hash('demo1234', 10),
+      role: 'USER',
+    },
+  })
+
+  await prisma.user.upsert({
+    where: { email: 'admin@eventflow.app' },
+    update: { role: 'ADMIN', name: 'Administrador' },
+    create: {
+      name: 'Administrador',
+      email: 'admin@eventflow.app',
+      passwordHash: await bcrypt.hash('admin1234', 10),
       role: 'ADMIN',
     },
   })
@@ -573,6 +584,243 @@ async function main() {
   })
 
   console.log(`✅ Seed concluído! Evento criado: "${event.name}" (id: ${event.id})`)
+
+  // ═════════════════════════════════════════════
+  // ── SECOND EVENT: Festival de Verão 2026 ─────
+  // ═════════════════════════════════════════════
+
+  const event2 = await prisma.event.create({
+    data: {
+      name: 'Festival de Verão 2026',
+      date: new Date('2026-01-25T20:00:00-03:00'),
+      venue: 'Praia de Copacabana – Rio de Janeiro, RJ',
+      anchorCapacity: 5000,
+      status: 'CLOSED',
+      budgetCeiling: 500000,
+      user: { connect: { id: demoUser.id } },
+    },
+  })
+
+  // Budget categories
+  await prisma.budgetCategory.createMany({
+    data: [
+      { eventId: event2.id, name: 'Marketing',    ceiling: 80000 },
+      { eventId: event2.id, name: 'Estrutura',    ceiling: 120000 },
+      { eventId: event2.id, name: 'Artístico',    ceiling: 200000 },
+      { eventId: event2.id, name: 'Operação',     ceiling: 100000 },
+    ],
+  })
+
+  // Sectors & Lots
+  const sec2Pista = await prisma.sector.create({ data: { eventId: event2.id, name: 'Pista' } })
+  const sec2Vip   = await prisma.sector.create({ data: { eventId: event2.id, name: 'Área VIP' } })
+  const sec2Front = await prisma.sector.create({ data: { eventId: event2.id, name: 'Front Stage' } })
+
+  const lot2P1 = await prisma.lot.create({ data: { sectorId: sec2Pista.id, name: 'Lote Promo', price: 60,  quantity: 800,  sold: 800,  status: LotStatus.SOLD_OUT, order: 1 } })
+  const lot2P2 = await prisma.lot.create({ data: { sectorId: sec2Pista.id, name: 'Lote 1',    price: 80,  quantity: 1500, sold: 1500, status: LotStatus.SOLD_OUT, order: 2 } })
+  const lot2P3 = await prisma.lot.create({ data: { sectorId: sec2Pista.id, name: 'Lote 2',    price: 100, quantity: 1200, sold: 1200, status: LotStatus.SOLD_OUT, order: 3 } })
+
+  const lot2V1 = await prisma.lot.create({ data: { sectorId: sec2Vip.id,   name: 'Lote Único', price: 250, quantity: 600,  sold: 600,  status: LotStatus.SOLD_OUT, order: 1 } })
+
+  const lot2F1 = await prisma.lot.create({ data: { sectorId: sec2Front.id, name: 'Lote Único', price: 500, quantity: 300,  sold: 285,  status: LotStatus.SOLD_OUT, order: 1 } })
+
+  // Sales
+  const feeRate2 = 0.07
+  const sales2: Array<{ lotId: string; quantity: number; grossValue: number; source: SaleSource }> = [
+    { lotId: lot2P1.id, quantity: 500,  grossValue: 500  * 60,  source: SaleSource.CSV_IMPORT },
+    { lotId: lot2P1.id, quantity: 300,  grossValue: 300  * 60,  source: SaleSource.MANUAL },
+    { lotId: lot2P2.id, quantity: 1000, grossValue: 1000 * 80,  source: SaleSource.CSV_IMPORT },
+    { lotId: lot2P2.id, quantity: 300,  grossValue: 300  * 80,  source: SaleSource.PIX },
+    { lotId: lot2P2.id, quantity: 200,  grossValue: 200  * 80,  source: SaleSource.MANUAL },
+    { lotId: lot2P3.id, quantity: 900,  grossValue: 900  * 100, source: SaleSource.CSV_IMPORT },
+    { lotId: lot2P3.id, quantity: 300,  grossValue: 300  * 100, source: SaleSource.PIX },
+    { lotId: lot2V1.id, quantity: 400,  grossValue: 400  * 250, source: SaleSource.CSV_IMPORT },
+    { lotId: lot2V1.id, quantity: 200,  grossValue: 200  * 250, source: SaleSource.MANUAL },
+    { lotId: lot2F1.id, quantity: 200,  grossValue: 200  * 500, source: SaleSource.CSV_IMPORT },
+    { lotId: lot2F1.id, quantity: 85,   grossValue: 85   * 500, source: SaleSource.MANUAL },
+  ]
+
+  for (const s of sales2) {
+    const fee = s.source === SaleSource.CSV_IMPORT ? s.grossValue * feeRate2 : 0
+    await prisma.sale.create({
+      data: {
+        lotId: s.lotId,
+        quantity: s.quantity,
+        grossValue: s.grossValue,
+        platformFee: fee,
+        netValue: s.grossValue - fee,
+        source: s.source,
+      },
+    })
+  }
+
+  // Costs
+  await prisma.cost.createMany({
+    data: [
+      { eventId: event2.id, description: 'Cachê Artista Principal',   vendor: 'Agência Star',     forecast: 120000, provisioned: 125000, paid: 125000, status: CostStatus.PAID,        dueDate: new Date('2026-01-24'), paymentDate: new Date('2026-01-24') },
+      { eventId: event2.id, description: 'Sistema de Som Praia',       vendor: 'SoundWave RJ',     forecast: 55000,  provisioned: 55000,  paid: 55000,  status: CostStatus.PAID,        dueDate: new Date('2026-01-23'), paymentDate: new Date('2026-01-23') },
+      { eventId: event2.id, description: 'Estrutura de Palco',         vendor: 'EstruturaRJ',      forecast: 70000,  provisioned: 72000,  paid: 72000,  status: CostStatus.PAID,        dueDate: new Date('2026-01-22'), paymentDate: new Date('2026-01-22') },
+      { eventId: event2.id, description: 'Segurança e Brigadistas',    vendor: 'SecurEvent RJ',    forecast: 40000,  provisioned: 42000,  paid: 42000,  status: CostStatus.PAID,        dueDate: new Date('2026-01-25'), paymentDate: new Date('2026-01-26') },
+      { eventId: event2.id, description: 'Marketing Digital',          vendor: 'AgênciaClick',     forecast: 35000,  provisioned: 33000,  paid: 33000,  status: CostStatus.PAID,        dueDate: new Date('2025-12-30'), paymentDate: new Date('2025-12-28') },
+      { eventId: event2.id, description: 'Limpeza Pós-Evento',         vendor: 'LimpaFest',        forecast: 10000,  provisioned: 9500,   paid: 9500,   status: CostStatus.PAID,        dueDate: new Date('2026-01-26'), paymentDate: new Date('2026-01-27') },
+      { eventId: event2.id, description: 'Artistas de Abertura',       vendor: null,               forecast: 25000,  provisioned: null,   paid: null,   status: CostStatus.FORECAST,    dueDate: new Date('2026-01-20') },
+    ],
+  })
+
+  // Cash flow
+  await prisma.cashFlowEntry.createMany({
+    data: [
+      { eventId: event2.id, type: CashFlowType.INFLOW,  description: 'Repasse Sympla – Pista',       amount: 280000, dueDate: new Date('2026-01-28'), isPaid: true },
+      { eventId: event2.id, type: CashFlowType.INFLOW,  description: 'Repasse Sympla – VIP + Front', amount: 220000, dueDate: new Date('2026-01-30'), isPaid: true },
+      { eventId: event2.id, type: CashFlowType.OUTFLOW, description: 'Pgto. Agência Star',            amount: 125000, dueDate: new Date('2026-01-24'), isPaid: true },
+      { eventId: event2.id, type: CashFlowType.OUTFLOW, description: 'Pgto. SoundWave RJ',            amount: 55000,  dueDate: new Date('2026-01-23'), isPaid: true },
+      { eventId: event2.id, type: CashFlowType.OUTFLOW, description: 'Pgto. EstruturaRJ',             amount: 72000,  dueDate: new Date('2026-01-22'), isPaid: true },
+      { eventId: event2.id, type: CashFlowType.OUTFLOW, description: 'Pgto. SecurEvent RJ',           amount: 42000,  dueDate: new Date('2026-01-25'), isPaid: true },
+      { eventId: event2.id, type: CashFlowType.OUTFLOW, description: 'Pgto. AgênciaClick',            amount: 33000,  dueDate: new Date('2025-12-30'), isPaid: true },
+      { eventId: event2.id, type: CashFlowType.OUTFLOW, description: 'Pgto. LimpaFest',               amount: 9500,   dueDate: new Date('2026-01-26'), isPaid: true },
+    ],
+  })
+
+  // Bar items
+  await prisma.barItem.createMany({
+    data: [
+      { eventId: event2.id, name: 'Cerveja Long Neck (cx 24un)', purchasedQty: 500,  purchasedCost: 25000, soldQty: 498,  soldRevenue: 49800 },
+      { eventId: event2.id, name: 'Água de Coco (un)',            purchasedQty: 1000, purchasedCost: 5000,  soldQty: 980,  soldRevenue: 19600 },
+      { eventId: event2.id, name: 'Vodka (garrafa 1L)',           purchasedQty: 120,  purchasedCost: 9600,  soldQty: 118,  soldRevenue: 35400 },
+      { eventId: event2.id, name: 'Água Mineral (cx 24un)',       purchasedQty: 150,  purchasedCost: 2250,  soldQty: 149,  soldRevenue: 7450  },
+      { eventId: event2.id, name: 'Energético (cx 24un)',         purchasedQty: 80,   purchasedCost: 4800,  soldQty: 79,   soldRevenue: 11850 },
+    ],
+  })
+
+  // Courtesy quotas
+  const quota2Patrocinador = await prisma.courtesyQuota.create({
+    data: { eventId: event2.id, name: 'Patrocinador Master', totalSlots: 100, usedSlots: 100, overheadPerHead: 80 },
+  })
+  const quota2Promoter = await prisma.courtesyQuota.create({
+    data: { eventId: event2.id, name: 'Lista Promoter', totalSlots: 150, usedSlots: 148, overheadPerHead: 50 },
+  })
+
+  const names2Pat = [
+    'Alessandro Ferrari', 'Bruna Silveira', 'Cauê Monteiro', 'Débora Leal',
+    'Emerson Queiroz', 'Fabiana Corrêa', 'Gerson Alves', 'Heloísa Barros',
+    'Ivan Fonseca', 'Jacqueline Prado', 'Kelvin Batista', 'Lorena Dias',
+    'Márcio Cunha', 'Nádia Freitas', 'Octávio Lima', 'Priscila Mota',
+    'Quintino Rosa', 'Renata Borges', 'Sandro Viana', 'Tatiana Azevedo',
+    'Ulisses Soares', 'Vanessa Teles', 'Wellington Campos', 'Xênia Gomes',
+    'Yasmin Cavalcante', 'Zacarias Neto', 'Artur Costa', 'Bianca Ribeiro',
+    'César Moraes', 'Dalila Pereira', 'Éder Macedo', 'Fabíola Ferreira',
+    'Gilson Carvalho', 'Hortência Vieira', 'Ígor Rodrigues', 'Jade Santana',
+    'Kleber Mendes', 'Luísa Nunes', 'Moisés Andrade', 'Noemi Pinheiro',
+    'Omar Nascimento', 'Patrícia Sousa', 'Quésia Rocha', 'Raquel Torres',
+    'Sérgio Guimarães', 'Tabata Melo', 'Uiran Faria', 'Verônica Cardoso',
+    'Wagner Machado', 'Xandra Bento', 'Yago Oliveira', 'Zelda Aguiar',
+    'Adriano Neves', 'Bárbara Lopes', 'Ciro Batista', 'Dayana Moreira',
+    'Edgar Cruz', 'Fátima Rezende', 'Geraldo Pinto', 'Heitor Gomes',
+    'Inês Castro', 'Jefferson Ramos', 'Katia Martins', 'Lindomar Silva',
+    'Manuel Araujo', 'Noely Lima', 'Osmar Braga', 'Pâmela Teixeira',
+    'Quirino Bastos', 'Roseli Coelho', 'Silvana Moura', 'Tibério Figueiredo',
+    'Umberto Camargo', 'Vivaldo Lacerda', 'Wilma Santos', 'Xisto Fontana',
+    'Yolanda Portela', 'Zelmo Siqueira', 'Ana Lúcia Braga', 'Beto Carvalho',
+    'Cibele Duarte', 'Darcy Nogueira', 'Elza Barbosa', 'Flávio Coutinho',
+    'Graça Pacheco', 'Hélio Queirós', 'Iraci Dantas', 'Jofre Bernardes',
+    'Keli Esteves', 'Lorival Matos', 'Mirtes Vargas', 'Natalino Campos',
+    'Odete Sabino', 'Perpétua Maia', 'Quirino Távora', 'Rossana Vilaça',
+    'Sinval Amaral', 'Telma Barros', 'Ubiracy Pires', 'Valdirene Roque',
+  ]
+
+  for (const name of names2Pat) {
+    await prisma.courtesy.create({ data: { quotaId: quota2Patrocinador.id, name, overhead: 80 } })
+  }
+
+  const names2Pro = [
+    'Abel Mota', 'Beatriz Cunha', 'Cláudio Vasconcelos', 'Denise Ferraz',
+    'Elmo Magalhães', 'Francisca Lima', 'Genivaldo Sousa', 'Hildete Torres',
+    'Iracema Furtado', 'Jerônimo Medeiros', 'Katarine Belo', 'Leandro Moraes',
+    'Madalena Cruz', 'Neide Silveira', 'Onofre Bastos', 'Pompílio Ramos',
+    'Quelbe Gomes', 'Rosane Rocha', 'Severino Alencar', 'Terezinha Pires',
+    'Ulisses Tavares', 'Valdir Azevedo', 'Wilsinho Nunes', 'Xenófanes Lima',
+    'Yêda Carneiro', 'Zuza Coelho', 'Adauto Figueiredo', 'Belina Monteiro',
+    'Cicinho Brandão', 'Dalva Leal', 'Edgard Freitas', 'Fioravante Rêgo',
+    'Gumercindo Melo', 'Hosana Barros', 'Iraê Ferreira', 'Julieta Corrêa',
+    'Kátia Nogueira', 'Laudelino Dias', 'Morena Brito', 'Neusa Albuquerque',
+    'Osmundo Cavalcanti', 'Perciliana Matos', 'Quitéria Vieira', 'Romero Diniz',
+    'Suelane Braga', 'Tânia Lúcia Araújo', 'Urânio Carvalho', 'Verinha Maciel',
+    'Wanderley Pontes', 'Xifóforos Neto', 'Yêuda Borges', 'Zina Teles',
+    'Adalgiza Fonseca', 'Balbino Leite', 'Camargo Júnior', 'Dicinha Marques',
+    'Eudes Santana', 'Fausto Lins', 'Glorinha Andrade', 'Hermínio Viana',
+    'Ivone Batista', 'Jarbas Sá', 'Kléber Moreira', 'Leni Souto',
+    'Margarida Bessa', 'Nilo Suassuna', 'Otília Pimentel', 'Primavera Matos',
+    'Quincas Borba', 'Roque Santeiro', 'Sinhazinha Lima', 'Tiburtino Cruz',
+    'Umas Farias', 'Valentim Serra', 'Wandinha Lacerda', 'Xandão Pires',
+    'Yolanda Sena', 'Zorro Braga', 'Abigail Tosta', 'Bartolomeu Lira',
+    'Ceição Fontes', 'Dalmo Simões', 'Efigênia Ramos', 'Filomena Vaz',
+    'Genoveva Fiuza', 'Herculano Rêgo', 'Idalina Diniz', 'Josafá Bom',
+    'Kiriaque Lima', 'Louzeiro Moura', 'Mundoca Freire', 'Neném Daltro',
+    'Ocília Mota', 'Pastora Brito', 'Quintiliano Neres', 'Rosalvo Dantas',
+    'Servilha Melo', 'Toinha Barros', 'Umbelino Leite', 'Viriato Nunes',
+    'Wagna Costa', 'Xodó Filho', 'Yêda Gonçalves', 'Zaqueu Teles',
+    'Adão Ferreira', 'Bento Soares', 'Chica Machado', 'Donaldo Pereira',
+    'Eufrásio Lopes', 'Flavinha Ribeiro', 'Geninha Dias', 'Haidê Campos',
+    'Iraídes Braga', 'Joãozinho Santos', 'Kirlando Gomes', 'Lindalva Pires',
+    'Mariângela Viana', 'Neuraci Batista', 'Ovídio Galvão', 'Penha Salustiano',
+    'Quemel Branco', 'Ricardão Leal', 'Severinha Caju', 'Tiolanço Braga',
+    'Umberlandro Lima', 'Vitório Moreira', 'Wandercléo Farias', 'Xica Batista',
+    'Ynaiá Costa', 'Zacão Tôrres', 'Ambrósio Corrêa', 'Bernadina Couto',
+    'Chiquinho Mota', 'Diolinda Vaz', 'Eliezer Pontes', 'Francalina Lima',
+    'Gersonino Veras', 'Harolda Fonseca', 'Isaurinha Matos', 'Jesulino Ramos',
+    'Kátinha Braga', 'Lorival Pessoa', 'Mocinha Ferreira', 'Nicácia Teles',
+    'Onorina Gomes', 'Piçarreira Lima', 'Queridinha Melo', 'Rosaura Batista',
+  ]
+
+  // Only use first 148 names for usedSlots count
+  for (const name of names2Pro.slice(0, 148)) {
+    await prisma.courtesy.create({ data: { quotaId: quota2Promoter.id, name, overhead: 50 } })
+  }
+
+  // Staff
+  await prisma.staffMember.createMany({
+    data: [
+      { eventId: event2.id, name: 'Adalberto Segurança', role: 'Segurança',    hourlyRate: 38, hoursWorked: 12, checkedIn: false },
+      { eventId: event2.id, name: 'Berenice Segurança',  role: 'Segurança',    hourlyRate: 38, hoursWorked: 12, checkedIn: false },
+      { eventId: event2.id, name: 'Cirano Segurança',    role: 'Segurança',    hourlyRate: 38, hoursWorked: 12, checkedIn: false },
+      { eventId: event2.id, name: 'Donato Segurança',    role: 'Segurança',    hourlyRate: 38, hoursWorked: 12, checkedIn: false },
+      { eventId: event2.id, name: 'Eleonor Bartender',   role: 'Bartender',    hourlyRate: 50, hoursWorked: 10, checkedIn: false },
+      { eventId: event2.id, name: 'Fiorela Bartender',   role: 'Bartender',    hourlyRate: 50, hoursWorked: 10, checkedIn: false },
+      { eventId: event2.id, name: 'Garibaldi Técnico',   role: 'Técnico de Som', hourlyRate: 85, hoursWorked: 12, checkedIn: false },
+      { eventId: event2.id, name: 'Heloísa Produção',    role: 'Produção',     hourlyRate: 75, hoursWorked: 16, checkedIn: false },
+    ],
+  })
+
+  // Assets
+  await prisma.asset.createMany({
+    data: [
+      { eventId: event2.id, name: 'Rádio HT #01', category: 'Comunicação', checkedOut: false },
+      { eventId: event2.id, name: 'Rádio HT #02', category: 'Comunicação', checkedOut: false },
+      { eventId: event2.id, name: 'Maquininha #01', category: 'Pagamento', checkedOut: false },
+      { eventId: event2.id, name: 'Maquininha #02', category: 'Pagamento', checkedOut: false },
+      { eventId: event2.id, name: 'Notebook Produção', category: 'TI',     checkedOut: false },
+      { eventId: event2.id, name: 'Tablet Credenciamento', category: 'TI', checkedOut: false },
+    ],
+  })
+
+  // Supplier token
+  await prisma.supplierToken.create({
+    data: {
+      eventId: event2.id,
+      token: 'verao-soundwave-demo-token',
+      vendorName: 'SoundWave RJ',
+      vendorEmail: 'contato@soundwaverj.com.br',
+      status: SupplierSubmissionStatus.APPROVED,
+      proposalUrl: 'https://example.com/proposta-soundwave.pdf',
+      nfeUrl: 'https://example.com/nfe-soundwave.xml',
+      pixKey: 'financeiro@soundwaverj.com.br',
+      submittedAt: new Date('2025-12-10'),
+    },
+  })
+
+  console.log(`✅ Seed concluído! Eventos criados: "${event.name}" e "${event2.name}"`)
+  console.log('👤 Usuário demo:          demo@eventflow.app  / demo1234  (role: USER)')
+  console.log('👑 Administrador:         admin@eventflow.app / admin1234 (role: ADMIN)')
 }
 
 main()
