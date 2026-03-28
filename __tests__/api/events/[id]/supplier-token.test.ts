@@ -1,0 +1,71 @@
+/**
+ * Tests for POST /api/events/[id]/costs/[costId]/supplier-token
+ */
+
+const mockGetUserId = jest.fn()
+const mockGetOwnedEvent = jest.fn()
+jest.mock('@/lib/api-auth', () => ({
+  getUserId: (...a: unknown[]) => mockGetUserId(...a),
+  getOwnedEvent: (...a: unknown[]) => mockGetOwnedEvent(...a),
+  requireAdmin: jest.fn(),
+}))
+
+const mockPrisma = {
+  supplierToken: { create: jest.fn() },
+}
+jest.mock('@/lib/prisma', () => ({ prisma: mockPrisma }))
+
+import { POST } from '@/app/api/events/[id]/costs/[costId]/supplier-token/route'
+import { NextRequest } from 'next/server'
+
+const AUTH_OK = { userId: 'user-1' }
+const AUTH_FAIL = { response: new Response('', { status: 401 }) }
+const OWNED = { event: { id: 'event-1' } }
+const rp = { params: Promise.resolve({ id: 'event-1', costId: 'cost-1' }) }
+
+function makeReq(body: Record<string, unknown>) {
+  return new NextRequest('http://localhost', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  })
+}
+
+describe('POST /api/events/[id]/costs/[costId]/supplier-token', () => {
+  it('returns 401 when unauthenticated', async () => {
+    mockGetUserId.mockResolvedValueOnce(AUTH_FAIL)
+    const res = await POST(makeReq({}), rp)
+    expect(res.status).toBe(401)
+  })
+
+  it('creates a supplier token', async () => {
+    mockGetUserId.mockResolvedValueOnce(AUTH_OK)
+    mockGetOwnedEvent.mockResolvedValueOnce(OWNED)
+    mockPrisma.supplierToken.create.mockResolvedValueOnce({
+      id: 'tok-1',
+      eventId: 'event-1',
+      costId: 'cost-1',
+      token: 'abc123',
+      vendorName: 'AudioPro LTDA',
+      vendorEmail: 'contato@audiopro.com',
+      status: 'PENDING',
+      createdAt: new Date(),
+    })
+
+    const res = await POST(makeReq({ vendorName: 'AudioPro LTDA', vendorEmail: 'contato@audiopro.com' }), rp)
+    expect(res.status).toBe(200)
+    const body = await res.json()
+    expect(body.vendorName).toBe('AudioPro LTDA')
+    expect(body.status).toBe('PENDING')
+    expect(body.token).toBeTruthy()
+    expect(mockPrisma.supplierToken.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          eventId: 'event-1',
+          costId: 'cost-1',
+          vendorName: 'AudioPro LTDA',
+        }),
+      })
+    )
+  })
+})

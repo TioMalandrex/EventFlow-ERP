@@ -1,0 +1,104 @@
+/**
+ * Tests for GET/POST /api/supplier/[token]
+ * Covers: supplier portal – retrieve token info and submit supplier data
+ */
+
+const mockPrisma = {
+  supplierToken: { findUnique: jest.fn(), update: jest.fn() },
+}
+jest.mock('@/lib/prisma', () => ({ prisma: mockPrisma }))
+
+import { GET, POST } from '@/app/api/supplier/[token]/route'
+import { NextRequest } from 'next/server'
+import { d } from '../../helpers/mocks'
+
+const rp = { params: Promise.resolve({ token: 'abc-token-123' }) }
+
+function makeReq(method: string, body?: Record<string, unknown>) {
+  return new NextRequest('http://localhost/api/supplier/abc-token-123', {
+    method,
+    headers: { 'Content-Type': 'application/json' },
+    ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
+  })
+}
+
+const tokenRecord = {
+  id: 'tok-1',
+  token: 'abc-token-123',
+  eventId: 'event-1',
+  costId: 'cost-1',
+  vendorName: 'AudioPro',
+  vendorEmail: 'a@audiopro.com',
+  status: 'PENDING',
+  proposalUrl: null,
+  nfeUrl: null,
+  pixKey: null,
+  submittedAt: null,
+  createdAt: new Date(),
+  event: {
+    id: 'event-1',
+    name: 'Test Event',
+    budgetCeiling: d(50000),
+    date: new Date('2026-06-01'),
+    venue: 'Arena',
+    anchorCapacity: 1000,
+    status: 'SETUP',
+    userId: 'user-1',
+    createdAt: new Date(),
+    updatedAt: new Date(),
+  },
+}
+
+describe('GET /api/supplier/[token]', () => {
+  it('returns 404 for unknown token', async () => {
+    mockPrisma.supplierToken.findUnique.mockResolvedValueOnce(null)
+    const res = await GET(makeReq('GET'), rp)
+    expect(res.status).toBe(404)
+    const body = await res.json()
+    expect(body.error).toBeTruthy()
+  })
+
+  it('returns token data with event (budgetCeiling serialized)', async () => {
+    mockPrisma.supplierToken.findUnique.mockResolvedValueOnce(tokenRecord)
+    const res = await GET(makeReq('GET'), rp)
+    expect(res.status).toBe(200)
+    const body = await res.json()
+    expect(body.token).toBe('abc-token-123')
+    expect(body.vendorName).toBe('AudioPro')
+    expect(typeof body.event.budgetCeiling).toBe('number')
+    expect(body.event.budgetCeiling).toBe(50000)
+  })
+})
+
+describe('POST /api/supplier/[token]', () => {
+  it('submits supplier data and marks token as SUBMITTED', async () => {
+    mockPrisma.supplierToken.update.mockResolvedValueOnce({
+      ...tokenRecord,
+      status: 'SUBMITTED',
+      proposalUrl: 'https://drive.google.com/prop.pdf',
+      nfeUrl: 'https://nfe.example.com/123',
+      pixKey: '99.999.999/0001-99',
+      submittedAt: new Date(),
+    })
+
+    const res = await POST(
+      makeReq('POST', {
+        proposalUrl: 'https://drive.google.com/prop.pdf',
+        nfeUrl: 'https://nfe.example.com/123',
+        pixKey: '99.999.999/0001-99',
+      }),
+      rp,
+    )
+
+    expect(res.status).toBe(200)
+    const body = await res.json()
+    expect(body.status).toBe('SUBMITTED')
+    expect(body.proposalUrl).toBeTruthy()
+    expect(mockPrisma.supplierToken.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { token: 'abc-token-123' },
+        data: expect.objectContaining({ status: 'SUBMITTED' }),
+      })
+    )
+  })
+})

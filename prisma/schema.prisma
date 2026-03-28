@@ -1,0 +1,243 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  USER
+  ADMIN
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         UserRole @default(USER)
+  createdAt    DateTime @default(now())
+
+  events       Event[]
+}
+
+model Event {
+  id              String   @id @default(cuid())
+  userId          String
+  name            String
+  date            DateTime
+  venue           String
+  anchorCapacity  Int
+  status          EventStatus @default(SETUP)
+  budgetCeiling   Decimal  @db.Decimal(12, 2)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  user            User     @relation(fields: [userId], references: [id])
+  sectors         Sector[]
+  budgetCategories BudgetCategory[]
+  courtesyQuotas  CourtesyQuota[]
+  costs           Cost[]
+  cashFlowEntries CashFlowEntry[]
+  barItems        BarItem[]
+  staffMembers    StaffMember[]
+  assets          Asset[]
+  supplierTokens  SupplierToken[]
+}
+
+enum EventStatus {
+  SETUP
+  SELLING
+  DAY_OF
+  CLOSED
+}
+
+model Sector {
+  id        String   @id @default(cuid())
+  eventId   String
+  name      String
+  event     Event    @relation(fields: [eventId], references: [id])
+  lots      Lot[]
+}
+
+model Lot {
+  id           String   @id @default(cuid())
+  sectorId     String
+  name         String
+  price        Decimal  @db.Decimal(10, 2)
+  quantity     Int
+  sold         Int      @default(0)
+  status       LotStatus @default(ACTIVE)
+  order        Int
+  sector       Sector   @relation(fields: [sectorId], references: [id])
+  sales        Sale[]
+}
+
+enum LotStatus {
+  ACTIVE
+  SOLD_OUT
+  LOCKED
+}
+
+model Sale {
+  id          String   @id @default(cuid())
+  lotId       String
+  quantity    Int
+  grossValue  Decimal  @db.Decimal(10, 2)
+  platformFee Decimal  @db.Decimal(10, 2) @default(0)
+  netValue    Decimal  @db.Decimal(10, 2)
+  source      SaleSource
+  importedAt  DateTime @default(now())
+  lot         Lot      @relation(fields: [lotId], references: [id])
+}
+
+enum SaleSource {
+  CSV_IMPORT
+  MANUAL
+  PIX
+}
+
+model BudgetCategory {
+  id        String   @id @default(cuid())
+  eventId   String
+  name      String
+  ceiling   Decimal  @db.Decimal(12, 2)
+  event     Event    @relation(fields: [eventId], references: [id])
+}
+
+model CourtesyQuota {
+  id            String   @id @default(cuid())
+  eventId       String
+  name          String
+  totalSlots    Int
+  usedSlots     Int      @default(0)
+  overheadPerHead Decimal @db.Decimal(10, 2)
+  event         Event    @relation(fields: [eventId], references: [id])
+  courtesies    Courtesy[]
+}
+
+model Courtesy {
+  id          String   @id @default(cuid())
+  quotaId     String
+  name        String
+  overhead    Decimal  @db.Decimal(10, 2)
+  issuedAt    DateTime @default(now())
+  quota       CourtesyQuota @relation(fields: [quotaId], references: [id])
+}
+
+model Cost {
+  id           String      @id @default(cuid())
+  eventId      String
+  categoryId   String?
+  description  String
+  vendor       String?
+  forecast     Decimal     @db.Decimal(12, 2)
+  provisioned  Decimal?    @db.Decimal(12, 2)
+  paid         Decimal?    @db.Decimal(12, 2)
+  status       CostStatus  @default(FORECAST)
+  dueDate      DateTime?
+  paymentDate  DateTime?
+  receiptUrl   String?
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  event        Event       @relation(fields: [eventId], references: [id])
+}
+
+enum CostStatus {
+  FORECAST
+  PROVISIONED
+  PAID
+}
+
+model CashFlowEntry {
+  id          String          @id @default(cuid())
+  eventId     String
+  type        CashFlowType
+  description String
+  amount      Decimal         @db.Decimal(12, 2)
+  dueDate     DateTime
+  isPaid      Boolean         @default(false)
+  event       Event           @relation(fields: [eventId], references: [id])
+}
+
+enum CashFlowType {
+  INFLOW
+  OUTFLOW
+}
+
+model BarItem {
+  id            String   @id @default(cuid())
+  eventId       String
+  name          String
+  purchasedQty  Int
+  purchasedCost Decimal  @db.Decimal(10, 2)
+  soldQty       Int      @default(0)
+  soldRevenue   Decimal  @db.Decimal(10, 2) @default(0)
+  event         Event    @relation(fields: [eventId], references: [id])
+}
+
+model StaffMember {
+  id          String      @id @default(cuid())
+  eventId     String
+  name        String
+  role        String
+  hourlyRate  Decimal     @db.Decimal(10, 2)
+  hoursWorked Decimal?    @db.Decimal(5, 2)
+  checkedIn   Boolean     @default(false)
+  checkInAt   DateTime?
+  checkOutAt  DateTime?
+  event       Event       @relation(fields: [eventId], references: [id])
+}
+
+model Asset {
+  id          String      @id @default(cuid())
+  eventId     String
+  name        String
+  category    String
+  checkedOut  Boolean     @default(false)
+  assignedTo  String?
+  checkOutAt  DateTime?
+  checkInAt   DateTime?
+  event       Event       @relation(fields: [eventId], references: [id])
+}
+
+model SupplierToken {
+  id          String      @id @default(cuid())
+  eventId     String
+  costId      String?
+  token       String      @unique @default(cuid())
+  vendorName  String
+  vendorEmail String?
+  status      SupplierSubmissionStatus @default(PENDING)
+  proposalUrl String?
+  nfeUrl      String?
+  pixKey      String?
+  submittedAt DateTime?
+  createdAt   DateTime    @default(now())
+  event       Event       @relation(fields: [eventId], references: [id])
+}
+
+enum SupplierSubmissionStatus {
+  PENDING
+  SUBMITTED
+  APPROVED
+  REJECTED
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  eventId   String?
+  model     String
+  modelId   String
+  action    String
+  field     String?
+  oldValue  String?
+  newValue  String?
+  changedBy String
+  changedAt DateTime @default(now())
+
+  @@index([eventId])
+  @@index([model, modelId])
+}
