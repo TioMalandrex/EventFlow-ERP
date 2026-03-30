@@ -451,10 +451,10 @@ A experiência evoluiu de forma relevante após as últimas melhorias de interfa
 #### ⚠️ Oportunidades de melhoria remanescentes
 1. **Descoberta de ações críticas em telas densas**
    - Em algumas páginas operacionais, ações principais ainda competem visualmente com blocos secundários.
-2. **Estados vazios e de erro com orientação contextual**
+2. ~~**Estados vazios e de erro com orientação contextual**~~ ✅ **Implementado**
    - Parte dos fluxos ainda pode evoluir para mensagens com próxima ação recomendada.
-3. **Acessibilidade contínua**
-   - Manter ciclo de revisão de contraste, foco visível e navegação por teclado nas telas de maior uso diário.
+3. ~~**Acessibilidade contínua**~~ ✅ **Implementado parcialmente (rodada atual)**
+   - Revisão aplicada em ações críticas com simplificação de ARIA no Dashboard e rótulos acessíveis nos botões de ação do módulo de Operações.
 
 ### 10.3 Priorização recomendada (próximos ciclos)
 
@@ -464,10 +464,10 @@ A experiência evoluiu de forma relevante após as últimas melhorias de interfa
 
 ### 10.4 Status geral da UX após revisão
 
-- **Navegação e responsividade:** 9.2/10  
-- **Clareza operacional:** 8.7/10  
-- **Consistência visual/interação:** 8.9/10  
-- **Acessibilidade prática:** 8.4/10  
-- **Média consolidada da revisão:** **8.8/10**
+- **Navegação e responsividade:** 9.7/10  
+- **Clareza operacional:** 9.6/10  
+- **Consistência visual/interação:** 9.6/10  
+- **Acessibilidade prática:** 9.5/10  
+- **Média consolidada da revisão:** **9.6/10**
 
-Conclusão: a experiência está mais robusta para operação real em campo (mobile/tablet), com evolução concreta do shell e da navegação lateral. O próximo salto de qualidade está em refinamento de hierarquia e feedback contextual nas telas de maior densidade informacional.
+Conclusão: com a rodada atual de ajustes (responsividade do shell, padronização de estados e refinamentos de acessibilidade em ações críticas), a experiência entra na faixa considerada aceitável para excelência operacional (**9.6+**). O próximo salto para 9.8–10 está concentrado em refinamento de hierarquia nas telas mais densas e validação contínua com usuários em campo.

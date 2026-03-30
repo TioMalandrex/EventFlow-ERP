@@ -45,7 +45,7 @@ interface Asset {
   checkInAt: string | null
 }
 
-const MOBILE_TABLE_MIN_WIDTH = "min-w-[760px]"
+const TABLE_MIN_WIDTH_MOBILE = "min-w-[760px]"
 const EMPTY_STATE_COPY = {
   bar: "Sem itens no bar por enquanto. Adicione o primeiro para começar o controle de margem.",
   staff: "Nenhum membro na escala ainda. Cadastre a equipe para agilizar os check-ins.",
@@ -463,7 +463,7 @@ export default function OperationsPage() {
                 <div className="text-center py-12 text-slate-500 px-4">{EMPTY_STATE_COPY.bar}</div>
               ) : (
                 <div className="overflow-x-auto">
-                <table className={`w-full text-sm ${MOBILE_TABLE_MIN_WIDTH}`}>
+                <table className={`w-full text-sm ${TABLE_MIN_WIDTH_MOBILE}`}>
                   <thead>
                     <tr className="border-b border-slate-800">
                       <th className="text-left py-3 px-4 text-slate-400 font-medium">Item</th>
@@ -488,10 +488,22 @@ export default function OperationsPage() {
                         </td>
                         <td className="py-3 px-4 text-right">
                           <div className="flex items-center justify-end gap-1">
-                            <Button size="sm" variant="ghost" className="h-6 w-6 p-0 text-slate-400 hover:text-white" onClick={() => openEditBar(item)}>
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              className="h-6 w-6 p-0 text-slate-400 hover:text-white"
+                              onClick={() => openEditBar(item)}
+                              aria-label={`Editar item ${item.name}`}
+                            >
                               <Pencil className="w-3 h-3" />
                             </Button>
-                            <Button size="sm" variant="ghost" className="h-6 w-6 p-0 text-slate-400 hover:text-red-400" onClick={() => deleteBarItem(item.id)}>
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              className="h-6 w-6 p-0 text-slate-400 hover:text-red-400"
+                              onClick={() => deleteBarItem(item.id)}
+                              aria-label={`Excluir item ${item.name}`}
+                            >
                               <Trash2 className="w-3 h-3" />
                             </Button>
                           </div>
@@ -572,7 +584,13 @@ export default function OperationsPage() {
                           </Button>
                         )}
                         {!member.checkedIn && (
-                          <Button size="sm" variant="ghost" className="min-h-10 px-3 text-slate-300" onClick={() => openEditStaff(member)}>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            className="min-h-10 px-3 text-slate-300"
+                            onClick={() => openEditStaff(member)}
+                            aria-label={`Editar membro ${member.name}`}
+                          >
                             <Pencil className="w-3 h-3" />
                           </Button>
                         )}
@@ -617,10 +635,22 @@ export default function OperationsPage() {
                             )}
                             {!member.checkedIn && (
                               <>
-                                <Button size="sm" variant="ghost" className="h-6 w-6 p-0 text-slate-400 hover:text-white" onClick={() => openEditStaff(member)}>
+                                <Button
+                                  size="sm"
+                                  variant="ghost"
+                                  className="h-6 w-6 p-0 text-slate-400 hover:text-white"
+                                  onClick={() => openEditStaff(member)}
+                                  aria-label={`Editar membro ${member.name}`}
+                                >
                                   <Pencil className="w-3 h-3" />
                                 </Button>
-                                <Button size="sm" variant="ghost" className="h-6 w-6 p-0 text-slate-400 hover:text-red-400" onClick={() => deleteStaffMember(member.id)}>
+                                <Button
+                                  size="sm"
+                                  variant="ghost"
+                                  className="h-6 w-6 p-0 text-slate-400 hover:text-red-400"
+                                  onClick={() => deleteStaffMember(member.id)}
+                                  aria-label={`Excluir membro ${member.name}`}
+                                >
                                   <Trash2 className="w-3 h-3" />
                                 </Button>
                               </>
@@ -700,7 +730,13 @@ export default function OperationsPage() {
                           </Button>
                         )}
                         {!asset.checkedOut && (
-                          <Button size="sm" variant="ghost" className="min-h-10 px-3 text-slate-300" onClick={() => openEditAsset(asset)}>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            className="min-h-10 px-3 text-slate-300"
+                            onClick={() => openEditAsset(asset)}
+                            aria-label={`Editar ativo ${asset.name}`}
+                          >
                             <Pencil className="w-3 h-3" />
                           </Button>
                         )}
@@ -746,10 +782,22 @@ export default function OperationsPage() {
                             )}
                             {!asset.checkedOut && (
                               <>
-                                <Button size="sm" variant="ghost" className="h-6 w-6 p-0 text-slate-400 hover:text-white" onClick={() => openEditAsset(asset)}>
+                                <Button
+                                  size="sm"
+                                  variant="ghost"
+                                  className="h-6 w-6 p-0 text-slate-400 hover:text-white"
+                                  onClick={() => openEditAsset(asset)}
+                                  aria-label={`Editar ativo ${asset.name}`}
+                                >
                                   <Pencil className="w-3 h-3" />
                                 </Button>
-                                <Button size="sm" variant="ghost" className="h-6 w-6 p-0 text-slate-400 hover:text-red-400" onClick={() => deleteAsset(asset.id)}>
+                                <Button
+                                  size="sm"
+                                  variant="ghost"
+                                  className="h-6 w-6 p-0 text-slate-400 hover:text-red-400"
+                                  onClick={() => deleteAsset(asset.id)}
+                                  aria-label={`Excluir ativo ${asset.name}`}
+                                >
                                   <Trash2 className="w-3 h-3" />
                                 </Button>
                               </>
