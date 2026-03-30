@@ -479,7 +479,7 @@ Conclusão: com a rodada atual de ajustes (responsividade do shell, padronizaç�
 
 ## 11. Guia de Alinhamento Visual com a Referência
 
-**Objetivo:** aproximar a experiência do EventFlow ao estilo da referência visual (tema escuro premium, foco em dashboard executivo, identidade forte da marca e sensação de produto SaaS de alto padrão).  
+**Objetivo:** aproximar a experiência do Eventflow ao estilo da referência visual (tema escuro premium, foco em dashboard executivo, identidade forte da marca e sensação de produto SaaS de alto padrão).  
 **Imagem de referência:** https://github.com/user-attachments/assets/ebf5cfc1-10a7-43d3-80db-9b21c9c308fc
 
 ### 11.1 O que precisa fazer

@@ -10,28 +10,34 @@ const FONT_SPACE_GROTESK = "[font-family:'Space_Grotesk',sans-serif]"
 const FONT_IBM_PLEX_MONO = "[font-family:'IBM_Plex_Mono',monospace]"
 const FONT_INTER = "[font-family:Inter,sans-serif]"
 const MOCK_EVENT_ROWS = ["Festival Aurora 2026", "Summit de Marketing 2026", "Show Eletrônico Centro", "Feira Inova Brasil"]
+const HERO_DECOR_ACCENT =
+  "pointer-events-none absolute -bottom-5 right-6 h-12 w-12 rotate-12 rounded-[30%] border border-[#A39BFF]/40 bg-[radial-gradient(circle,#8C80FF_0%,#5950CB_45%,transparent_70%)] opacity-70 blur-[0.5px] md:h-14 md:w-14"
+const HERO_BRAND_ICON_SHELL =
+  "absolute inset-0 rounded-2xl border border-[#7C74FF]/40 bg-[radial-gradient(circle_at_35%_30%,#202E5B_0%,#0B1430_70%)] shadow-[0_0_38px_rgba(109,94,248,0.28)]"
+const HERO_BRAND_WORDMARK =
+  "bg-[linear-gradient(180deg,#F7FAFF_0%,#D8DFEE_58%,#9AA9C4_100%)] bg-clip-text text-transparent drop-shadow-[0_6px_18px_rgba(22,28,49,0.55)]"
+const HERO_MOCK_TOPBAR = "bg-[linear-gradient(180deg,#131D37_0%,#101A31_100%)]"
+const HERO_MOCK_PANEL_SHADOW = "shadow-[0_0_0_1px_rgba(125,105,255,0.12),0_24px_50px_rgba(6,10,22,0.7)]"
 
 export default function Home() {
   return (
     <div className="relative min-h-screen overflow-hidden bg-[#050B1D] text-white">
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_20%_0%,rgba(109,94,248,0.25),transparent_35%),radial-gradient(circle_at_80%_25%,rgba(38,106,255,0.16),transparent_30%),linear-gradient(180deg,#040916_0%,#0A1226_50%,#060B1B_100%)]" />
       <div className="pointer-events-none absolute inset-x-0 top-[-140px] mx-auto h-[320px] w-[320px] rounded-full bg-[#6D5EF8]/20 blur-3xl md:h-[420px] md:w-[420px]" />
-      <div className="pointer-events-none absolute -bottom-5 right-6 h-12 w-12 rotate-12 rounded-[30%] border border-[#A39BFF]/40 bg-[radial-gradient(circle,#8C80FF_0%,#5950CB_45%,transparent_70%)] opacity-70 blur-[0.5px] md:h-14 md:w-14" />
+      <div aria-hidden="true" className={HERO_DECOR_ACCENT} />
 
       <section className="relative mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 py-8 md:px-8 md:py-10">
         <header className="space-y-5 pt-2 text-center md:space-y-6 md:pt-6">
           <div className="mx-auto inline-flex items-center gap-4 md:gap-5">
             <div className="relative h-12 w-12 md:h-14 md:w-14">
-              <span className="absolute inset-0 rounded-2xl border border-[#7C74FF]/40 bg-[radial-gradient(circle_at_35%_30%,#202E5B_0%,#0B1430_70%)] shadow-[0_0_38px_rgba(109,94,248,0.28)]" />
+              <span className={HERO_BRAND_ICON_SHELL} />
               <span className="absolute left-1.5 top-1/2 h-6 w-6 -translate-y-1/2 rounded-full border border-[#6D5EF8]/80" />
               <span className="absolute right-1.5 top-1/2 h-6 w-6 -translate-y-1/2 rounded-full border border-[#5F9BFF]/70" />
               <span className="absolute left-1/2 top-1/2 h-1.5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#6D5EF8]" />
               <span className="absolute left-2 top-2 h-1.5 w-1.5 rounded-full bg-[#6D5EF8] shadow-[0_0_10px_rgba(109,94,248,1)]" />
               <span className="absolute bottom-2 right-2 h-1.5 w-1.5 rounded-full bg-[#3F8CFF] shadow-[0_0_10px_rgba(63,140,255,1)]" />
             </div>
-            <h1
-              className={`bg-[linear-gradient(180deg,#F7FAFF_0%,#D8DFEE_58%,#9AA9C4_100%)] bg-clip-text text-5xl font-semibold tracking-tight text-transparent drop-shadow-[0_6px_18px_rgba(22,28,49,0.55)] md:text-7xl ${FONT_SPACE_GROTESK}`}
-            >
+            <h1 className={`text-5xl font-semibold tracking-tight md:text-7xl ${HERO_BRAND_WORDMARK} ${FONT_SPACE_GROTESK}`}>
               Eventflow
             </h1>
           </div>
@@ -43,8 +49,8 @@ export default function Home() {
         </header>
 
         <section className={`mx-auto w-full max-w-5xl rounded-2xl border ${PANEL_BORDER} bg-[#090F22]/90 p-3 shadow-[0_24px_90px_rgba(5,10,25,0.95)] backdrop-blur`}>
-          <div className="overflow-hidden rounded-xl border border-[#22304E] bg-[#0B1226] shadow-[0_0_0_1px_rgba(125,105,255,0.12),0_24px_50px_rgba(6,10,22,0.7)]">
-            <div className="flex items-center justify-between border-b border-[#1B2741] bg-[linear-gradient(180deg,#131D37_0%,#101A31_100%)] px-3 py-2 text-xs text-slate-300">
+          <div className={`overflow-hidden rounded-xl border border-[#22304E] bg-[#0B1226] ${HERO_MOCK_PANEL_SHADOW}`}>
+            <div className={`flex items-center justify-between border-b border-[#1B2741] px-3 py-2 text-xs text-slate-300 ${HERO_MOCK_TOPBAR}`}>
               <div className="flex items-center gap-3">
                 <p className="font-semibold text-slate-100">Eventflow</p>
                 <span className="text-slate-400">Dashboard</span>
