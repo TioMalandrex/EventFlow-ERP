@@ -3,14 +3,13 @@
 import { useEffect, useState } from "react"
 import { usePathname } from "next/navigation"
 import { Sidebar } from "@/components/layout/sidebar"
+import { shouldHideSidebar } from "@/components/layout/sidebar-visibility"
 import { Menu } from "lucide-react"
-
-const NO_SIDEBAR_PREFIXES = ["/login", "/register", "/supplier"]
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
   const [isSidebarOpen, setIsSidebarOpen] = useState(false)
-  const hideSidebar = NO_SIDEBAR_PREFIXES.some((prefix) => pathname.startsWith(prefix))
+  const hideSidebar = shouldHideSidebar(pathname)
 
   useEffect(() => {
     setIsSidebarOpen(false)
