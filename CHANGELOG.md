@@ -19,6 +19,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) conv
 - Evoluída a tela de **Operações** com foco mobile-first em campo: tabs em grade responsiva com alvos maiores, ações críticas mais acessíveis e fallback horizontal para tabelas densas.
 - Criadas visões em cards para mobile nos módulos de **Equipe** e **Ativos**, priorizando check-in/check-out e retirada/devolução com fluxo reduzido.
 - Revisada microcopy de estados vazios, cabeçalho operacional e toasts de sucesso/erro para tom mais direto, contextual e orientado à próxima ação.
+- Ajustado o gatilho de status no Dashboard para rótulo acessível objetivo (`aria-label="Alterar status"`), removendo redundância de leitura para tecnologias assistivas.
+- Removidos atributos ARIA redundantes dos componentes de progresso do Dashboard (ocupação e orçamento), preservando semântica consistente com o componente base.
+- Adicionados rótulos acessíveis descritivos (`aria-label`) em botões de ícone de editar/excluir no módulo **Operações** (bar, equipe e ativos).
+- Renomeada a constante de largura mínima de tabela para `TABLE_MIN_WIDTH_SCROLLABLE`, alinhando nomenclatura ao comportamento real de scroll horizontal.
+
+### Changed — Documentação de Auditoria UI/UX
+
+- Atualizado `docs/auditoria-sistema.md` (seção **10. Nova Auditoria UI/UX**) com status pós-implementação, marcando itens entregues e refinando conclusão executiva.
+- Revisado o quadro de pontuação da UX para a nova faixa consolidada de **9.6/10** (aceitável no alvo definido), com detalhamento por eixo: navegação, clareza operacional, consistência e acessibilidade prática.
 
 ---
 
