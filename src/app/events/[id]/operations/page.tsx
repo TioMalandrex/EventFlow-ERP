@@ -45,6 +45,13 @@ interface Asset {
   checkInAt: string | null
 }
 
+const TABLE_MIN_WIDTH_SCROLLABLE = "min-w-[760px]"
+const EMPTY_STATE_COPY = {
+  bar: "Sem itens no bar por enquanto. Adicione o primeiro para começar o controle de margem.",
+  staff: "Nenhum membro na escala ainda. Cadastre a equipe para agilizar os check-ins.",
+  assets: "Nenhum ativo cadastrado. Inclua equipamentos para controlar retiradas e devoluções.",
+}
+
 export default function OperationsPage() {
   const params = useParams()
   const { toast } = useToast()
@@ -97,12 +104,19 @@ export default function OperationsPage() {
           purchasedCost: parseFloat(barForm.purchasedCost),
         }),
       })
-      toast({ title: "Item do bar adicionado" })
+      toast({
+        title: "Item do bar registrado",
+        description: "Próximo passo: confira estoque e vendas para manter a margem saudável.",
+      })
       setBarForm({ name: "", purchasedQty: "", purchasedCost: "" })
       setBarDialog(false)
       fetchAll()
     } catch {
-      toast({ title: "Erro", variant: "destructive" })
+      toast({
+        title: "Não foi possível registrar o item",
+        description: "Revise nome, quantidade e custo antes de tentar novamente.",
+        variant: "destructive",
+      })
     }
   }
 
@@ -117,12 +131,19 @@ export default function OperationsPage() {
           hourlyRate: parseFloat(staffForm.hourlyRate),
         }),
       })
-      toast({ title: "Membro da equipe adicionado" })
+      toast({
+        title: "Equipe atualizada",
+        description: "Próximo passo: faça o check-in no início do turno.",
+      })
       setStaffForm({ name: "", role: "", hourlyRate: "" })
       setStaffDialog(false)
       fetchAll()
     } catch {
-      toast({ title: "Erro", variant: "destructive" })
+      toast({
+        title: "Não foi possível adicionar o membro",
+        description: "Verifique função e taxa horária para continuar.",
+        variant: "destructive",
+      })
     }
   }
 
@@ -136,12 +157,19 @@ export default function OperationsPage() {
           category: assetForm.category,
         }),
       })
-      toast({ title: "Ativo adicionado" })
+      toast({
+        title: "Ativo registrado",
+        description: "Próximo passo: retire o ativo e informe o responsável.",
+      })
       setAssetForm({ name: "", category: "" })
       setAssetDialog(false)
       fetchAll()
     } catch {
-      toast({ title: "Erro", variant: "destructive" })
+      toast({
+        title: "Não foi possível adicionar o ativo",
+        description: "Revise nome e categoria para tentar novamente.",
+        variant: "destructive",
+      })
     }
   }
 
@@ -152,9 +180,19 @@ export default function OperationsPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action, id }),
       })
+      toast({
+        title: action === "checkin" ? "Check-in realizado" : "Check-out realizado",
+        description: action === "checkin"
+          ? "Profissional pronto para operação."
+          : "Turno encerrado e horas consolidadas.",
+      })
       fetchAll()
     } catch {
-      toast({ title: "Erro", variant: "destructive" })
+      toast({
+        title: "Falha no registro de presença",
+        description: "Tente novamente para manter o controle do turno atualizado.",
+        variant: "destructive",
+      })
     }
   }
 
@@ -165,9 +203,19 @@ export default function OperationsPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action, id, assignedTo: assignee }),
       })
+      toast({
+        title: action === "checkout" ? "Ativo retirado" : "Ativo devolvido",
+        description: action === "checkout"
+          ? "Responsável registrado para rastreabilidade."
+          : "Ativo disponível novamente para operação.",
+      })
       fetchAll()
     } catch {
-      toast({ title: "Erro", variant: "destructive" })
+      toast({
+        title: "Falha no controle de ativo",
+        description: "Verifique o responsável informado e tente novamente.",
+        variant: "destructive",
+      })
     }
   }
 
@@ -197,11 +245,15 @@ export default function OperationsPage() {
         }),
       })
       if (!res.ok) throw new Error()
-      toast({ title: "Item atualizado" })
+      toast({ title: "Item atualizado", description: "Dados de compra e venda sincronizados." })
       setEditBarDialog({ open: false, item: null })
       fetchAll()
     } catch {
-      toast({ title: "Erro ao atualizar item", variant: "destructive" })
+      toast({
+        title: "Erro ao atualizar item",
+        description: "Confira os valores informados e tente novamente.",
+        variant: "destructive",
+      })
     }
   }
 
@@ -209,10 +261,14 @@ export default function OperationsPage() {
     try {
       const res = await fetch(`/api/events/${params.id}/bar/${id}`, { method: "DELETE" })
       if (!res.ok) throw new Error()
-      toast({ title: "Item excluído" })
+      toast({ title: "Item removido", description: "Inventário do bar atualizado com sucesso." })
       fetchAll()
     } catch {
-      toast({ title: "Erro ao excluir item", variant: "destructive" })
+      toast({
+        title: "Erro ao excluir item",
+        description: "Tente novamente para concluir a remoção.",
+        variant: "destructive",
+      })
     }
   }
 
@@ -237,11 +293,15 @@ export default function OperationsPage() {
         const err = await res.json()
         throw new Error(err.error)
       }
-      toast({ title: "Membro atualizado" })
+      toast({ title: "Membro atualizado", description: "Cadastro pronto para a operação." })
       setEditStaffDialog({ open: false, member: null })
       fetchAll()
     } catch (e: any) {
-      toast({ title: "Erro", description: e.message || "Falha ao atualizar membro", variant: "destructive" })
+      toast({
+        title: "Erro ao atualizar membro",
+        description: e.message || "Revise os dados e tente novamente.",
+        variant: "destructive",
+      })
     }
   }
 
@@ -252,10 +312,14 @@ export default function OperationsPage() {
         const err = await res.json()
         throw new Error(err.error)
       }
-      toast({ title: "Membro excluído" })
+      toast({ title: "Membro removido", description: "Equipe atualizada para o turno atual." })
       fetchAll()
     } catch (e: any) {
-      toast({ title: "Erro", description: e.message || "Falha ao excluir membro", variant: "destructive" })
+      toast({
+        title: "Erro ao excluir membro",
+        description: e.message || "Tente novamente para concluir a exclusão.",
+        variant: "destructive",
+      })
     }
   }
 
@@ -273,11 +337,15 @@ export default function OperationsPage() {
         body: JSON.stringify({ name: editAssetForm.name, category: editAssetForm.category }),
       })
       if (!res.ok) throw new Error()
-      toast({ title: "Ativo atualizado" })
+      toast({ title: "Ativo atualizado", description: "Cadastro sincronizado com sucesso." })
       setEditAssetDialog({ open: false, asset: null })
       fetchAll()
     } catch {
-      toast({ title: "Erro ao atualizar ativo", variant: "destructive" })
+      toast({
+        title: "Erro ao atualizar ativo",
+        description: "Confira os dados e tente novamente.",
+        variant: "destructive",
+      })
     }
   }
 
@@ -288,10 +356,14 @@ export default function OperationsPage() {
         const err = await res.json()
         throw new Error(err.error)
       }
-      toast({ title: "Ativo excluído" })
+      toast({ title: "Ativo removido", description: "Inventário operacional atualizado." })
       fetchAll()
     } catch (e: any) {
-      toast({ title: "Erro", description: e.message || "Falha ao excluir ativo", variant: "destructive" })
+      toast({
+        title: "Erro ao excluir ativo",
+        description: e.message || "Tente novamente para concluir a exclusão.",
+        variant: "destructive",
+      })
     }
   }
 
@@ -303,7 +375,7 @@ export default function OperationsPage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-3xl font-bold text-white">Operações</h1>
-        <p className="text-slate-400">Gerencie bar, equipe e ativos no dia do evento</p>
+        <p className="text-slate-400">Dia corrido? Execute check-ins e controle ativos com fluxo rápido em campo.</p>
       </div>
 
       {/* Summary */}
@@ -346,19 +418,19 @@ export default function OperationsPage() {
       </div>
 
       <Tabs defaultValue="bar">
-        <TabsList className="bg-slate-900 border border-slate-800">
-          <TabsTrigger value="bar">Bar</TabsTrigger>
-          <TabsTrigger value="staff">Equipe</TabsTrigger>
-          <TabsTrigger value="assets">Ativos</TabsTrigger>
+        <TabsList className="grid w-full grid-cols-3 bg-slate-900 border border-slate-800">
+          <TabsTrigger value="bar" className="min-h-10 text-xs sm:text-sm">Bar</TabsTrigger>
+          <TabsTrigger value="staff" className="min-h-10 text-xs sm:text-sm">Equipe</TabsTrigger>
+          <TabsTrigger value="assets" className="min-h-10 text-xs sm:text-sm">Ativos</TabsTrigger>
         </TabsList>
 
         {/* Bar Tab */}
         <TabsContent value="bar" className="mt-4">
-          <div className="flex justify-between items-center mb-4">
+          <div className="flex flex-col gap-3 sm:flex-row sm:justify-between sm:items-center mb-4">
             <h2 className="text-lg font-semibold text-white">Inventário do Bar</h2>
             <Dialog open={barDialog} onOpenChange={setBarDialog}>
               <DialogTrigger asChild>
-                <Button size="sm" className="gap-1"><Plus className="w-3 h-3" />Adicionar Item</Button>
+                <Button size="sm" className="gap-1 min-h-10"><Plus className="w-3 h-3" />Adicionar Item</Button>
               </DialogTrigger>
               <DialogContent className="bg-slate-900 border-slate-800">
                 <DialogHeader><DialogTitle className="text-white">Adicionar Item do Bar</DialogTitle></DialogHeader>
@@ -388,9 +460,10 @@ export default function OperationsPage() {
           <Card className="bg-slate-900 border-slate-800">
             <CardContent className="p-0">
               {barItems.length === 0 ? (
-                <div className="text-center py-12 text-slate-500">Nenhum item do bar adicionado ainda</div>
+                <div className="text-center py-12 text-slate-500 px-4">{EMPTY_STATE_COPY.bar}</div>
               ) : (
-                <table className="w-full text-sm">
+                <div className="overflow-x-auto">
+                <table className={`w-full text-sm ${TABLE_MIN_WIDTH_SCROLLABLE}`}>
                   <thead>
                     <tr className="border-b border-slate-800">
                       <th className="text-left py-3 px-4 text-slate-400 font-medium">Item</th>
@@ -415,10 +488,22 @@ export default function OperationsPage() {
                         </td>
                         <td className="py-3 px-4 text-right">
                           <div className="flex items-center justify-end gap-1">
-                            <Button size="sm" variant="ghost" className="h-6 w-6 p-0 text-slate-400 hover:text-white" onClick={() => openEditBar(item)}>
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              className="h-6 w-6 p-0 text-slate-400 hover:text-white"
+                              onClick={() => openEditBar(item)}
+                              aria-label={`Editar item ${item.name}`}
+                            >
                               <Pencil className="w-3 h-3" />
                             </Button>
-                            <Button size="sm" variant="ghost" className="h-6 w-6 p-0 text-slate-400 hover:text-red-400" onClick={() => deleteBarItem(item.id)}>
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              className="h-6 w-6 p-0 text-slate-400 hover:text-red-400"
+                              onClick={() => deleteBarItem(item.id)}
+                              aria-label={`Excluir item ${item.name}`}
+                            >
                               <Trash2 className="w-3 h-3" />
                             </Button>
                           </div>
@@ -427,6 +512,7 @@ export default function OperationsPage() {
                     ))}
                   </tbody>
                 </table>
+                </div>
               )}
             </CardContent>
           </Card>
@@ -434,11 +520,11 @@ export default function OperationsPage() {
 
         {/* Staff Tab */}
         <TabsContent value="staff" className="mt-4">
-          <div className="flex justify-between items-center mb-4">
+          <div className="flex flex-col gap-3 sm:flex-row sm:justify-between sm:items-center mb-4">
             <h2 className="text-lg font-semibold text-white">Gerenciamento de Equipe</h2>
             <Dialog open={staffDialog} onOpenChange={setStaffDialog}>
               <DialogTrigger asChild>
-                <Button size="sm" className="gap-1"><Plus className="w-3 h-3" />Adicionar Equipe</Button>
+                <Button size="sm" className="gap-1 min-h-10"><Plus className="w-3 h-3" />Adicionar Equipe</Button>
               </DialogTrigger>
               <DialogContent className="bg-slate-900 border-slate-800">
                 <DialogHeader><DialogTitle className="text-white">Adicionar Membro da Equipe</DialogTitle></DialogHeader>
@@ -468,8 +554,51 @@ export default function OperationsPage() {
           <Card className="bg-slate-900 border-slate-800">
             <CardContent className="p-0">
               {staffMembers.length === 0 ? (
-                <div className="text-center py-12 text-slate-500">Nenhum membro da equipe adicionado ainda</div>
+                <div className="text-center py-12 text-slate-500 px-4">{EMPTY_STATE_COPY.staff}</div>
               ) : (
+                <>
+                <div className="md:hidden space-y-3 p-3">
+                  {staffMembers.map(member => (
+                    <div key={member.id} className="rounded-md border border-slate-800 bg-slate-900/80 p-3 space-y-3">
+                      <div className="flex items-start justify-between gap-3">
+                        <div>
+                          <p className="text-white font-medium">{member.name}</p>
+                          <p className="text-xs text-slate-400">{member.role}</p>
+                        </div>
+                        <Badge variant={member.checkedIn ? "default" : "outline"}>
+                          {member.checkedIn ? "Presente" : "Ausente"}
+                        </Badge>
+                      </div>
+                      <div className="text-xs text-slate-300 flex justify-between">
+                        <span>{formatCurrency(member.hourlyRate)}/h</span>
+                        <span>{member.hoursWorked ? `${member.hoursWorked.toFixed(1)} h` : "Sem horas lançadas"}</span>
+                      </div>
+                      <div className="flex gap-2">
+                        {member.checkedIn ? (
+                          <Button size="sm" variant="outline" className="flex-1 min-h-10 gap-1" onClick={() => staffCheckIn(member.id, "checkout")}>
+                            <LogOut className="w-3 h-3" />Registrar saída
+                          </Button>
+                        ) : (
+                          <Button size="sm" variant="outline" className="flex-1 min-h-10 gap-1" onClick={() => staffCheckIn(member.id, "checkin")}>
+                            <LogIn className="w-3 h-3" />Registrar entrada
+                          </Button>
+                        )}
+                        {!member.checkedIn && (
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            className="min-h-10 px-3 text-slate-300"
+                            onClick={() => openEditStaff(member)}
+                            aria-label={`Editar membro ${member.name}`}
+                          >
+                            <Pencil className="w-3 h-3" />
+                          </Button>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <div className="hidden md:block overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="border-b border-slate-800">
@@ -506,10 +635,22 @@ export default function OperationsPage() {
                             )}
                             {!member.checkedIn && (
                               <>
-                                <Button size="sm" variant="ghost" className="h-6 w-6 p-0 text-slate-400 hover:text-white" onClick={() => openEditStaff(member)}>
+                                <Button
+                                  size="sm"
+                                  variant="ghost"
+                                  className="h-6 w-6 p-0 text-slate-400 hover:text-white"
+                                  onClick={() => openEditStaff(member)}
+                                  aria-label={`Editar membro ${member.name}`}
+                                >
                                   <Pencil className="w-3 h-3" />
                                 </Button>
-                                <Button size="sm" variant="ghost" className="h-6 w-6 p-0 text-slate-400 hover:text-red-400" onClick={() => deleteStaffMember(member.id)}>
+                                <Button
+                                  size="sm"
+                                  variant="ghost"
+                                  className="h-6 w-6 p-0 text-slate-400 hover:text-red-400"
+                                  onClick={() => deleteStaffMember(member.id)}
+                                  aria-label={`Excluir membro ${member.name}`}
+                                >
                                   <Trash2 className="w-3 h-3" />
                                 </Button>
                               </>
@@ -520,6 +661,8 @@ export default function OperationsPage() {
                     ))}
                   </tbody>
                 </table>
+                </div>
+                </>
               )}
             </CardContent>
           </Card>
@@ -527,11 +670,11 @@ export default function OperationsPage() {
 
         {/* Assets Tab */}
         <TabsContent value="assets" className="mt-4">
-          <div className="flex justify-between items-center mb-4">
+          <div className="flex flex-col gap-3 sm:flex-row sm:justify-between sm:items-center mb-4">
             <h2 className="text-lg font-semibold text-white">Rastreamento de Ativos</h2>
             <Dialog open={assetDialog} onOpenChange={setAssetDialog}>
               <DialogTrigger asChild>
-                <Button size="sm" className="gap-1"><Plus className="w-3 h-3" />Adicionar Ativo</Button>
+                <Button size="sm" className="gap-1 min-h-10"><Plus className="w-3 h-3" />Adicionar Ativo</Button>
               </DialogTrigger>
               <DialogContent className="bg-slate-900 border-slate-800">
                 <DialogHeader><DialogTitle className="text-white">Adicionar Ativo</DialogTitle></DialogHeader>
@@ -555,8 +698,53 @@ export default function OperationsPage() {
           <Card className="bg-slate-900 border-slate-800">
             <CardContent className="p-0">
               {assets.length === 0 ? (
-                <div className="text-center py-12 text-slate-500">Nenhum ativo adicionado ainda</div>
+                <div className="text-center py-12 text-slate-500 px-4">{EMPTY_STATE_COPY.assets}</div>
               ) : (
+                <>
+                <div className="md:hidden space-y-3 p-3">
+                  {assets.map(asset => (
+                    <div key={asset.id} className="rounded-md border border-slate-800 bg-slate-900/80 p-3 space-y-3">
+                      <div className="flex items-start justify-between gap-3">
+                        <div>
+                          <p className="text-white font-medium">{asset.name}</p>
+                          <p className="text-xs text-slate-400">{asset.category}</p>
+                        </div>
+                        <Badge variant={asset.checkedOut ? "destructive" : "default"}>
+                          {asset.checkedOut ? "Retirado" : "Disponível"}
+                        </Badge>
+                      </div>
+                      <p className="text-xs text-slate-300">
+                        {asset.assignedTo ? `Responsável: ${asset.assignedTo}` : "Sem responsável atribuído"}
+                      </p>
+                      <div className="flex gap-2">
+                        {asset.checkedOut ? (
+                          <Button size="sm" variant="outline" className="flex-1 min-h-10" onClick={() => assetCheckout(asset.id, "checkin")}>
+                            Devolver agora
+                          </Button>
+                        ) : (
+                          <Button size="sm" variant="outline" className="flex-1 min-h-10" onClick={() => {
+                            setCheckoutDialog({ open: true, assetId: asset.id })
+                            setAssignedTo("")
+                          }}>
+                            Retirar e atribuir
+                          </Button>
+                        )}
+                        {!asset.checkedOut && (
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            className="min-h-10 px-3 text-slate-300"
+                            onClick={() => openEditAsset(asset)}
+                            aria-label={`Editar ativo ${asset.name}`}
+                          >
+                            <Pencil className="w-3 h-3" />
+                          </Button>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <div className="hidden md:block overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="border-b border-slate-800">
@@ -594,10 +782,22 @@ export default function OperationsPage() {
                             )}
                             {!asset.checkedOut && (
                               <>
-                                <Button size="sm" variant="ghost" className="h-6 w-6 p-0 text-slate-400 hover:text-white" onClick={() => openEditAsset(asset)}>
+                                <Button
+                                  size="sm"
+                                  variant="ghost"
+                                  className="h-6 w-6 p-0 text-slate-400 hover:text-white"
+                                  onClick={() => openEditAsset(asset)}
+                                  aria-label={`Editar ativo ${asset.name}`}
+                                >
                                   <Pencil className="w-3 h-3" />
                                 </Button>
-                                <Button size="sm" variant="ghost" className="h-6 w-6 p-0 text-slate-400 hover:text-red-400" onClick={() => deleteAsset(asset.id)}>
+                                <Button
+                                  size="sm"
+                                  variant="ghost"
+                                  className="h-6 w-6 p-0 text-slate-400 hover:text-red-400"
+                                  onClick={() => deleteAsset(asset.id)}
+                                  aria-label={`Excluir ativo ${asset.name}`}
+                                >
                                   <Trash2 className="w-3 h-3" />
                                 </Button>
                               </>
@@ -608,6 +808,8 @@ export default function OperationsPage() {
                     ))}
                   </tbody>
                 </table>
+                </div>
+                </>
               )}
             </CardContent>
           </Card>

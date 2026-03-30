@@ -20,6 +20,7 @@ import {
   LogOut,
   User,
   ShieldCheck,
+  X,
 } from "lucide-react"
 
 interface Event {
@@ -38,7 +39,13 @@ const eventNavItems = [
   { label: "Operações", href: "operations", icon: Wrench },
 ]
 
-export function Sidebar() {
+interface SidebarProps {
+  className?: string
+  onNavigate?: () => void
+  onClose?: () => void
+}
+
+export function Sidebar({ className, onNavigate, onClose }: SidebarProps) {
   const pathname = usePathname()
   const { data: session, status } = useSession()
   const [events, setEvents] = useState<Event[]>([])
@@ -72,15 +79,24 @@ export function Sidebar() {
   const isAdmin = session?.user?.role === "ADMIN"
 
   return (
-    <aside className="w-64 bg-slate-900 border-r border-slate-800 flex flex-col h-full">
+    <aside className={cn("w-64 bg-slate-900 border-r border-slate-800 flex flex-col h-full", className)}>
       {/* Brand */}
-      <div className="p-4 border-b border-slate-800">
-        <Link href="/events" className="flex items-center gap-2">
+      <div className="p-4 border-b border-slate-800 flex items-center justify-between gap-2">
+        <Link href="/events" className="flex items-center gap-2" onClick={onNavigate}>
           <div className="w-8 h-8 rounded-lg bg-violet-600 flex items-center justify-center">
             <Zap className="w-4 h-4 text-white" />
           </div>
           <span className="font-bold text-white text-lg">EventFlow</span>
         </Link>
+        {onClose && (
+          <button
+            onClick={onClose}
+            className="lg:hidden text-slate-400 hover:text-white transition-colors"
+            aria-label="Fechar menu lateral"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        )}
       </div>
 
       {/* Navigation */}
@@ -89,6 +105,7 @@ export function Sidebar() {
           <div className="mb-3">
             <Link
               href="/admin"
+              onClick={onNavigate}
               className={cn(
                 "flex items-center gap-2 px-3 py-2 rounded-md text-sm transition-colors",
                 pathname.startsWith("/admin")
@@ -105,6 +122,7 @@ export function Sidebar() {
         <div className="mb-2">
           <Link
             href="/events"
+            onClick={onNavigate}
             className={cn(
               "flex items-center gap-2 px-3 py-2 rounded-md text-sm transition-colors",
               pathname === "/events"
@@ -150,6 +168,7 @@ export function Sidebar() {
                       <Link
                         key={item.href}
                         href={href}
+                        onClick={onNavigate}
                         className={cn(
                           "flex items-center gap-2 px-3 py-1.5 rounded-md text-xs transition-colors",
                           isActive
@@ -173,6 +192,7 @@ export function Sidebar() {
       <div className="p-4 border-t border-slate-800 space-y-2">
         <Link
           href="/events/new"
+          onClick={onNavigate}
           className="w-full flex items-center justify-center gap-2 px-3 py-2 bg-violet-600 hover:bg-violet-700 text-white rounded-md text-sm transition-colors"
         >
           + Novo Evento
