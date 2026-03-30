@@ -15,6 +15,7 @@ import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger
 } from "@/components/ui/dropdown-menu"
 import { useToast } from "@/components/ui/use-toast"
+import { StateEmpty, StateError, StateLoading, StateSuccess } from "@/components/ui/state-feedback"
 import { formatCurrency, formatPercent } from "@/lib/utils"
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
@@ -83,18 +84,26 @@ export default function DashboardPage() {
   const [metrics, setMetrics] = useState<Metrics | null>(null)
   const [event, setEvent] = useState<Event | null>(null)
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState(false)
+  const [lastUpdatedAt, setLastUpdatedAt] = useState<string | null>(null)
   const [editDialog, setEditDialog] = useState(false)
   const [editForm, setEditForm] = useState({ name: "", date: "", venue: "", anchorCapacity: "", budgetCeiling: "" })
 
   const fetchData = () => {
+    setLoading(true)
+    setLoadError(false)
     Promise.all([
       fetch(`/api/events/${params.id}`).then(r => r.json()),
       fetch(`/api/events/${params.id}/metrics`).then(r => r.json()),
     ]).then(([ev, m]) => {
       setEvent(ev)
       setMetrics(m)
+      setLastUpdatedAt(new Date().toLocaleTimeString("pt-BR"))
       setLoading(false)
-    }).catch(() => setLoading(false))
+    }).catch(() => {
+      setLoadError(true)
+      setLoading(false)
+    })
   }
 
   useEffect(() => { fetchData() }, [params.id])
@@ -150,11 +159,34 @@ export default function DashboardPage() {
   }
 
   if (loading) {
-    return <div className="flex items-center justify-center h-64 text-slate-400">Carregando painel...</div>
+    return (
+      <StateLoading
+        title="Carregando painel do evento"
+        description="Estamos consolidando métricas de receita, custos e operação."
+      />
+    )
+  }
+
+  if (loadError) {
+    return (
+      <StateError
+        title="Não foi possível carregar o dashboard"
+        description="Verifique sua conexão e tente novamente para atualizar os indicadores."
+        actionLabel="Tentar novamente"
+        onAction={fetchData}
+      />
+    )
   }
 
   if (!metrics || !event) {
-    return <div className="flex items-center justify-center h-64 text-slate-400">Nenhum dado disponível</div>
+    return (
+      <StateEmpty
+        title="Nenhum dado disponível para este evento"
+        description="Cadastre vendas, custos e operações para visualizar indicadores executivos."
+        actionLabel="Recarregar dados"
+        onAction={fetchData}
+      />
+    )
   }
 
   const budgetUsedPct = metrics.summary.budgetCeiling > 0
@@ -186,15 +218,19 @@ export default function DashboardPage() {
         <div>
           <div className="flex items-center gap-3">
             <h1 className="text-3xl font-bold text-white">{event.name}</h1>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <button className="flex items-center gap-1 focus:outline-none">
-                  <Badge variant={status.variant} className="cursor-pointer hover:opacity-80 transition-opacity">
-                    {status.label}
-                  </Badge>
-                  <ChevronDown className="w-3 h-3 text-slate-400" />
-                </button>
-              </DropdownMenuTrigger>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <button
+                    type="button"
+                    aria-label={`Status atual: ${status.label}. Alterar status do evento`}
+                    className="flex items-center gap-1 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
+                  >
+                    <Badge variant={status.variant} className="cursor-pointer hover:opacity-80 transition-opacity">
+                      {status.label}
+                    </Badge>
+                    <ChevronDown className="w-3 h-3 text-slate-300" />
+                  </button>
+                </DropdownMenuTrigger>
               <DropdownMenuContent className="bg-slate-900 border-slate-700">
                 {STATUS_OPTIONS.map(opt => (
                   <DropdownMenuItem
@@ -209,13 +245,16 @@ export default function DashboardPage() {
               </DropdownMenuContent>
             </DropdownMenu>
           </div>
-          <p className="text-slate-400 mt-1">{event.venue}</p>
+          <p className="text-slate-300 mt-1">{event.venue}</p>
         </div>
         <Button variant="outline" size="sm" className="gap-2" onClick={openEditDialog}>
           <Pencil className="w-3.5 h-3.5" />
           Editar Evento
         </Button>
       </div>
+      {lastUpdatedAt && (
+        <StateSuccess title="Painel atualizado" description={`Última sincronização às ${lastUpdatedAt}.`} />
+      )}
 
       {/* Edit Event Dialog */}
       <Dialog open={editDialog} onOpenChange={setEditDialog}>
@@ -225,16 +264,25 @@ export default function DashboardPage() {
           </DialogHeader>
           <div className="space-y-4 py-4">
             <div className="space-y-2">
-              <Label>Nome do Evento</Label>
-              <Input value={editForm.name} onChange={e => setEditForm({ ...editForm, name: e.target.value })} />
-            </div>
-            <div className="space-y-2">
-              <Label>Local / Venue</Label>
-              <Input value={editForm.venue} onChange={e => setEditForm({ ...editForm, venue: e.target.value })} />
-            </div>
-            <div className="space-y-2">
-              <Label>Data e Hora</Label>
+              <Label htmlFor="event-name">Nome do Evento</Label>
               <Input
+                id="event-name"
+                value={editForm.name}
+                onChange={e => setEditForm({ ...editForm, name: e.target.value })}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="event-venue">Local / Venue</Label>
+              <Input
+                id="event-venue"
+                value={editForm.venue}
+                onChange={e => setEditForm({ ...editForm, venue: e.target.value })}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="event-date">Data e Hora</Label>
+              <Input
+                id="event-date"
                 type="datetime-local"
                 value={editForm.date}
                 onChange={e => setEditForm({ ...editForm, date: e.target.value })}
@@ -242,8 +290,9 @@ export default function DashboardPage() {
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label>Capacidade</Label>
+                <Label htmlFor="event-capacity">Capacidade</Label>
                 <Input
+                  id="event-capacity"
                   type="number"
                   min="1"
                   value={editForm.anchorCapacity}
@@ -251,8 +300,9 @@ export default function DashboardPage() {
                 />
               </div>
               <div className="space-y-2">
-                <Label>Teto Orçamentário (R$)</Label>
+                <Label htmlFor="event-budget">Teto Orçamentário (R$)</Label>
                 <Input
+                  id="event-budget"
                   type="number"
                   min="0"
                   step="0.01"
@@ -270,72 +320,90 @@ export default function DashboardPage() {
       </Dialog>
 
       {/* KPI Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        <Card className="bg-slate-900 border-slate-800">
+      <section aria-labelledby="primary-kpis" className="space-y-3">
+        <div>
+          <h2 id="primary-kpis" className="text-sm font-semibold text-slate-200">Indicadores primários</h2>
+          <p className="mt-1 text-xs text-slate-300">Visão executiva de receita, custo, margem e ocupação.</p>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <Card className="bg-slate-900 border-slate-700">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-slate-400">Receita Bruta</CardTitle>
+            <CardTitle className="text-sm font-medium text-slate-200">Receita</CardTitle>
             <TrendingUp className="w-4 h-4 text-violet-400" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-white">{formatCurrency(metrics.revenue.gross)}</div>
-            <p className="text-xs text-slate-400 mt-1">Líquida: {formatCurrency(metrics.revenue.net)}</p>
+            <p className="text-xs text-slate-300 mt-1">Líquida: {formatCurrency(metrics.revenue.net)}</p>
           </CardContent>
         </Card>
 
-        <Card className="bg-slate-900 border-slate-800">
+        <Card className="bg-slate-900 border-slate-700">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-slate-400">Ingressos Vendidos</CardTitle>
+            <CardTitle className="text-sm font-medium text-slate-200">Ocupação</CardTitle>
             <Users className="w-4 h-4 text-blue-400" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-white">{metrics.revenue.ticketsSold.toLocaleString()}</div>
-            <p className="text-xs text-slate-400 mt-1">de {metrics.revenue.capacity.toLocaleString()} vagas</p>
-            <Progress value={metrics.revenue.occupancyRate} className="mt-2 h-1.5" />
+            <div className="text-2xl font-bold text-white">{formatPercent(metrics.revenue.occupancyRate)}</div>
+            <p className="text-xs text-slate-300 mt-1">
+              {metrics.revenue.ticketsSold.toLocaleString()} de {metrics.revenue.capacity.toLocaleString()} ingressos
+            </p>
+            <Progress
+              value={metrics.revenue.occupancyRate}
+              className="mt-2 h-2"
+              aria-label={`Taxa de ocupação em ${formatPercent(metrics.revenue.occupancyRate)}`}
+            />
           </CardContent>
         </Card>
 
-        <Card className="bg-slate-900 border-slate-800">
+        <Card className="bg-slate-900 border-slate-700">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-slate-400">Custos Totais</CardTitle>
+            <CardTitle className="text-sm font-medium text-slate-200">Custos</CardTitle>
             <DollarSign className="w-4 h-4 text-red-400" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-white">{formatCurrency(metrics.costs.forecast)}</div>
-            <p className="text-xs text-slate-400 mt-1">Pago: {formatCurrency(metrics.costs.paid)}</p>
+            <p className="text-xs text-slate-300 mt-1">Pago: {formatCurrency(metrics.costs.paid)}</p>
           </CardContent>
         </Card>
 
-        <Card className="bg-slate-900 border-slate-800">
+        <Card className="bg-slate-900 border-slate-700">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-slate-400">Margem Bruta</CardTitle>
+            <CardTitle className="text-sm font-medium text-slate-200">Margem</CardTitle>
             <Target className="w-4 h-4 text-green-400" />
           </CardHeader>
           <CardContent>
             <div className={`text-2xl font-bold ${metrics.summary.grossMargin >= 0 ? 'text-green-400' : 'text-red-400'}`}>
               {formatCurrency(metrics.summary.grossMargin)}
             </div>
-            <p className="text-xs text-slate-400 mt-1">
+            <p className="text-xs text-slate-300 mt-1">
               {metrics.summary.breakEvenTickets > 0 && `Ponto de equilíbrio: ${metrics.summary.breakEvenTickets} ingressos`}
             </p>
           </CardContent>
         </Card>
-      </div>
+        </div>
+      </section>
 
       {/* Budget Progress */}
-      <Card className="bg-slate-900 border-slate-800">
+      <section aria-labelledby="secondary-kpis" className="space-y-3">
+        <div>
+          <h2 id="secondary-kpis" className="text-sm font-semibold text-slate-200">Indicadores secundários</h2>
+          <p className="mt-1 text-xs text-slate-300">Acompanhe orçamento e composição financeira para ajustes táticos.</p>
+        </div>
+        <Card className="bg-slate-900/70 border-slate-800">
         <CardHeader>
           <CardTitle className="text-white text-sm">Utilização do Orçamento</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
           <div className="flex justify-between text-sm">
-            <span className="text-slate-400">Utilizado: {formatCurrency(metrics.summary.budgetUsed)}</span>
-            <span className="text-slate-400">Teto: {formatCurrency(metrics.summary.budgetCeiling)}</span>
+            <span className="text-slate-300">Utilizado: {formatCurrency(metrics.summary.budgetUsed)}</span>
+            <span className="text-slate-300">Teto: {formatCurrency(metrics.summary.budgetCeiling)}</span>
           </div>
           <Progress
             value={Math.min(budgetUsedPct, 100)}
             className={`h-3 ${budgetUsedPct > 90 ? 'bg-red-900' : 'bg-slate-800'}`}
+            aria-label={`Utilização de orçamento em ${formatPercent(budgetUsedPct)}`}
           />
-          <div className="flex justify-between text-xs text-slate-400">
+          <div className="flex justify-between text-xs text-slate-300">
             <span>{formatPercent(budgetUsedPct)} utilizado</span>
             <span>Restante: {formatCurrency(metrics.summary.budgetRemaining)}</span>
           </div>
@@ -346,11 +414,17 @@ export default function DashboardPage() {
             </div>
           )}
         </CardContent>
-      </Card>
+        </Card>
+      </section>
 
       {/* Charts */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <Card className="bg-slate-900 border-slate-800">
+      <section aria-labelledby="detail-insights" className="space-y-3">
+        <div>
+          <h2 id="detail-insights" className="text-sm font-semibold text-slate-200">Detalhamento analítico</h2>
+          <p className="mt-1 text-xs text-slate-300">Visualizações para entender tendência e origem de receita/custo.</p>
+        </div>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <Card className="bg-slate-900/70 border-slate-800">
           <CardHeader>
             <CardTitle className="text-white text-sm">Receita vs Custos</CardTitle>
           </CardHeader>
@@ -362,8 +436,8 @@ export default function DashboardPage() {
                 { name: "Custos", value: metrics.costs.forecast, fill: "#ef4444" },
               ]}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#334155" />
-                <XAxis dataKey="name" tick={{ fill: '#94a3b8', fontSize: 12 }} />
-                <YAxis tick={{ fill: '#94a3b8', fontSize: 12 }} />
+                <XAxis dataKey="name" tick={{ fill: '#cbd5e1', fontSize: 12 }} />
+                <YAxis tick={{ fill: '#cbd5e1', fontSize: 12 }} />
                 <Tooltip
                   contentStyle={{ backgroundColor: '#1e293b', border: '1px solid #334155', borderRadius: '8px' }}
                   formatter={(value: number) => formatCurrency(value)}
@@ -382,7 +456,7 @@ export default function DashboardPage() {
           </CardContent>
         </Card>
 
-        <Card className="bg-slate-900 border-slate-800">
+        <Card className="bg-slate-900/70 border-slate-800">
           <CardHeader>
             <CardTitle className="text-white text-sm">Divisão de Receita</CardTitle>
           </CardHeader>
@@ -411,13 +485,14 @@ export default function DashboardPage() {
             </ResponsiveContainer>
           </CardContent>
         </Card>
-      </div>
+        </div>
+      </section>
 
       {/* Secondary Stats */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <Card className="bg-slate-900 border-slate-800">
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm text-slate-400">Taxa de Ocupação</CardTitle>
+            <CardTitle className="text-sm text-slate-300">Taxa de Ocupação</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-white">{formatPercent(metrics.revenue.occupancyRate)}</div>
@@ -426,7 +501,7 @@ export default function DashboardPage() {
 
         <Card className="bg-slate-900 border-slate-800">
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm text-slate-400">Margem do Bar</CardTitle>
+            <CardTitle className="text-sm text-slate-300">Margem do Bar</CardTitle>
           </CardHeader>
           <CardContent>
             <div className={`text-2xl font-bold ${metrics.bar.margin >= 0 ? 'text-green-400' : 'text-red-400'}`}>
@@ -437,11 +512,11 @@ export default function DashboardPage() {
 
         <Card className="bg-slate-900 border-slate-800">
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm text-slate-400">Cortesias Emitidas</CardTitle>
+            <CardTitle className="text-sm text-slate-300">Cortesias Emitidas</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-white">{metrics.courtesies.total}</div>
-            <p className="text-xs text-slate-400 mt-1">Overhead: {formatCurrency(metrics.courtesies.overhead)}</p>
+            <p className="text-xs text-slate-300 mt-1">Overhead: {formatCurrency(metrics.courtesies.overhead)}</p>
           </CardContent>
         </Card>
       </div>
