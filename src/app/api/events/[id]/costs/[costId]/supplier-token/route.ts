@@ -3,6 +3,44 @@ import { prisma } from '@/lib/prisma'
 import { getUserId, getOwnedEvent } from '@/lib/api-auth'
 import { sendSupplierTokenEmail } from '@/lib/email'
 
+export async function GET(
+  _request: NextRequest,
+  { params }: { params: Promise<{ id: string; costId: string }> }
+) {
+  const auth = await getUserId()
+  if ('response' in auth) return auth.response
+  const { id, costId } = await params
+  const owned = await getOwnedEvent(id, auth.userId)
+  if ('response' in owned) return owned.response
+
+  try {
+    const token = await prisma.supplierToken.findFirst({
+      where: { eventId: id, costId },
+      orderBy: { createdAt: 'desc' },
+      select: {
+        id: true,
+        token: true,
+        vendorName: true,
+        vendorEmail: true,
+        status: true,
+        proposalUrl: true,
+        nfeUrl: true,
+        pixKey: true,
+        submittedAt: true,
+        createdAt: true,
+      },
+    })
+
+    if (!token) {
+      return NextResponse.json({ error: 'Token do fornecedor não encontrado' }, { status: 404 })
+    }
+
+    return NextResponse.json(token)
+  } catch {
+    return NextResponse.json({ error: 'Falha ao buscar dados do fornecedor' }, { status: 500 })
+  }
+}
+
 export async function POST(
   request: NextRequest,
   { params }: { params: Promise<{ id: string; costId: string }> }

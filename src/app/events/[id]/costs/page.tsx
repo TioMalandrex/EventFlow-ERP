@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogTrigger
 } from "@/components/ui/dialog"
@@ -31,6 +32,18 @@ interface Cost {
   createdAt: string
 }
 
+interface SupplierSubmission {
+  id: string
+  token: string
+  vendorName: string
+  vendorEmail: string | null
+  status: "PENDING" | "SUBMITTED" | "APPROVED" | "REJECTED"
+  proposalUrl: string | null
+  nfeUrl: string | null
+  pixKey: string | null
+  submittedAt: string | null
+}
+
 const STATUS_COLUMNS = [
   { key: "FORECAST", label: "Previsto", color: "text-yellow-400" },
   { key: "PROVISIONED", label: "Provisionado", color: "text-blue-400" },
@@ -52,6 +65,8 @@ export default function CostsPage() {
   const [tokenDialog, setTokenDialog] = useState<{ open: boolean; costId: string; costDesc: string }>({ open: false, costId: "", costDesc: "" })
   const [generatedToken, setGeneratedToken] = useState<string | null>(null)
   const [tokenForm, setTokenForm] = useState({ vendorName: "", vendorEmail: "" })
+  const [supplierSubmission, setSupplierSubmission] = useState<SupplierSubmission | null>(null)
+  const [loadingSupplierSubmission, setLoadingSupplierSubmission] = useState(false)
   const [form, setForm] = useState({
     description: "",
     vendor: "",
@@ -142,8 +157,26 @@ export default function CostsPage() {
       })
       const data = await res.json()
       setGeneratedToken(data.token)
+      fetchSupplierSubmission(tokenDialog.costId)
     } catch {
       toast({ title: "Erro ao gerar token", variant: "destructive" })
+    }
+  }
+
+  const fetchSupplierSubmission = async (costId: string) => {
+    setLoadingSupplierSubmission(true)
+    try {
+      const res = await fetch(`/api/events/${params.id}/costs/${costId}/supplier-token`)
+      if (!res.ok) {
+        setSupplierSubmission(null)
+        return
+      }
+      const data = await res.json()
+      setSupplierSubmission(data)
+    } catch {
+      setSupplierSubmission(null)
+    } finally {
+      setLoadingSupplierSubmission(false)
     }
   }
 
@@ -346,6 +379,7 @@ export default function CostsPage() {
                           setTokenDialog({ open: true, costId: cost.id, costDesc: cost.description })
                           setTokenForm({ vendorName: cost.vendor || "", vendorEmail: "" })
                           setGeneratedToken(null)
+                          fetchSupplierSubmission(cost.id)
                         }}
                       >
                         <LinkIcon className="h-2.5 w-2.5 mr-1" />
@@ -429,56 +463,112 @@ export default function CostsPage() {
 
       {/* Supplier Token Dialog */}
       <Dialog open={tokenDialog.open} onOpenChange={(open) => {
-        if (!open) { setGeneratedToken(null); setTokenForm({ vendorName: "", vendorEmail: "" }) }
+        if (!open) {
+          setGeneratedToken(null)
+          setTokenForm({ vendorName: "", vendorEmail: "" })
+          setSupplierSubmission(null)
+          setLoadingSupplierSubmission(false)
+        }
         setTokenDialog({ ...tokenDialog, open })
       }}>
         <DialogContent className="bg-slate-900 border-slate-800">
           <DialogHeader>
             <DialogTitle className="text-white">Gerar Link do Fornecedor</DialogTitle>
           </DialogHeader>
-          {!generatedToken ? (
-            <>
-              <div className="space-y-4 py-4">
-                <p className="text-sm text-slate-400">Custo: {tokenDialog.costDesc}</p>
-                <div className="space-y-2">
-                  <Label>Nome do Fornecedor</Label>
-                  <Input
-                    value={tokenForm.vendorName}
-                    onChange={e => setTokenForm({ ...tokenForm, vendorName: e.target.value })}
-                  />
+          <Tabs defaultValue="link" className="py-4">
+            <TabsList className="grid w-full grid-cols-2 bg-slate-800/70">
+              <TabsTrigger value="link">Link do fornecedor</TabsTrigger>
+              <TabsTrigger value="dados">Dados enviados</TabsTrigger>
+            </TabsList>
+            <TabsContent value="link" className="space-y-4">
+              {!generatedToken ? (
+                <>
+                  <p className="text-sm text-slate-400">Custo: {tokenDialog.costDesc}</p>
+                  <div className="space-y-2">
+                    <Label>Nome do Fornecedor</Label>
+                    <Input
+                      value={tokenForm.vendorName}
+                      onChange={e => setTokenForm({ ...tokenForm, vendorName: e.target.value })}
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Email do Fornecedor (opcional)</Label>
+                    <Input
+                      type="email"
+                      value={tokenForm.vendorEmail}
+                      onChange={e => setTokenForm({ ...tokenForm, vendorEmail: e.target.value })}
+                    />
+                  </div>
+                </>
+              ) : (
+                <div className="space-y-4">
+                  <p className="text-sm text-slate-400">Compartilhe este link com seu fornecedor:</p>
+                  <div className="p-3 bg-slate-800 rounded-md font-mono text-sm text-violet-400 break-all">
+                    {process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/supplier/{generatedToken}
+                  </div>
+                  <Button
+                    className="w-full"
+                    onClick={() => {
+                      const base = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'
+                      navigator.clipboard.writeText(`${base}/supplier/${generatedToken}`)
+                      toast({ title: "Link copiado!" })
+                    }}
+                  >
+                    Copiar Link
+                  </Button>
                 </div>
-                <div className="space-y-2">
-                  <Label>Email do Fornecedor (opcional)</Label>
-                  <Input
-                    type="email"
-                    value={tokenForm.vendorEmail}
-                    onChange={e => setTokenForm({ ...tokenForm, vendorEmail: e.target.value })}
-                  />
-                </div>
-              </div>
+              )}
               <DialogFooter>
                 <Button variant="outline" onClick={() => setTokenDialog({ ...tokenDialog, open: false })}>Cancelar</Button>
                 <Button onClick={generateToken}>Gerar Link</Button>
               </DialogFooter>
-            </>
-          ) : (
-            <div className="py-4 space-y-4">
-              <p className="text-sm text-slate-400">Compartilhe este link com seu fornecedor:</p>
-              <div className="p-3 bg-slate-800 rounded-md font-mono text-sm text-violet-400 break-all">
-                {process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/supplier/{generatedToken}
-              </div>
-              <Button
-                className="w-full"
-                onClick={() => {
-                  const base = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'
-                  navigator.clipboard.writeText(`${base}/supplier/${generatedToken}`)
-                  toast({ title: "Link copiado!" })
-                }}
-              >
-                Copiar Link
-              </Button>
-            </div>
-          )}
+            </TabsContent>
+            <TabsContent value="dados" className="space-y-4">
+              {loadingSupplierSubmission ? (
+                <p className="text-sm text-slate-400">Carregando dados do fornecedor...</p>
+              ) : !supplierSubmission ? (
+                <p className="text-sm text-slate-400">Nenhum dado enviado para este custo até o momento.</p>
+              ) : (
+                <div className="space-y-3 rounded-md border border-slate-800 bg-slate-950/60 p-3">
+                  <div className="flex items-center justify-between">
+                    <p className="text-sm text-slate-300">{supplierSubmission.vendorName}</p>
+                    <Badge variant={supplierSubmission.status === "APPROVED" ? "default" : supplierSubmission.status === "SUBMITTED" ? "outline" : "secondary"}>
+                      {supplierSubmission.status === "APPROVED" ? "APROVADO" : supplierSubmission.status === "SUBMITTED" ? "ENVIADO" : supplierSubmission.status}
+                    </Badge>
+                  </div>
+                  {supplierSubmission.vendorEmail && (
+                    <p className="text-xs text-slate-500">{supplierSubmission.vendorEmail}</p>
+                  )}
+                  {supplierSubmission.submittedAt && (
+                    <p className="text-xs text-slate-500">
+                      Enviado em {new Date(supplierSubmission.submittedAt).toLocaleString("pt-BR")}
+                    </p>
+                  )}
+                  <div className="space-y-2 text-sm">
+                    <p className="text-slate-300">
+                      Proposta:{" "}
+                      {supplierSubmission.proposalUrl ? (
+                        <a className="text-violet-400 underline" href={supplierSubmission.proposalUrl} target="_blank" rel="noopener noreferrer">
+                          abrir link
+                        </a>
+                      ) : "não enviado"}
+                    </p>
+                    <p className="text-slate-300">
+                      NF-e:{" "}
+                      {supplierSubmission.nfeUrl ? (
+                        <a className="text-violet-400 underline" href={supplierSubmission.nfeUrl} target="_blank" rel="noopener noreferrer">
+                          abrir link
+                        </a>
+                      ) : "não enviado"}
+                    </p>
+                    <p className="text-slate-300">
+                      Chave PIX: {supplierSubmission.pixKey || "não enviada"}
+                    </p>
+                  </div>
+                </div>
+              )}
+            </TabsContent>
+          </Tabs>
         </DialogContent>
       </Dialog>
     </div>
