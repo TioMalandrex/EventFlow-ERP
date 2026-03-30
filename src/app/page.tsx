@@ -9,6 +9,7 @@ const PANEL_BG = "bg-[#151C31]"
 const FONT_SPACE_GROTESK = "[font-family:'Space_Grotesk',sans-serif]"
 const FONT_IBM_PLEX_MONO = "[font-family:'IBM_Plex_Mono',monospace]"
 const FONT_INTER = "[font-family:Inter,sans-serif]"
+const MOCK_EVENT_ROWS = ["Festival Aurora 2026", "Summit de Marketing 2026", "Show Eletrônico Centro", "Feira Inova Brasil"]
 
 export default function Home() {
   return (
@@ -38,8 +39,8 @@ export default function Home() {
               <div className="flex items-center gap-3">
                 <p className="font-semibold text-slate-100">Eventflow</p>
                 <span className="text-slate-400">Dashboard</span>
-                <span className="hidden text-slate-500 md:inline">Municípios</span>
-                <span className="hidden text-slate-500 md:inline">Contratos</span>
+                <span className="hidden text-slate-500 md:inline">Receita</span>
+                <span className="hidden text-slate-500 md:inline">Custos</span>
               </div>
               <div className="flex items-center gap-2">
                 <span className="rounded bg-[#0D1428] px-2 py-1 text-[10px] text-slate-300">Beta dashboard</span>
@@ -51,7 +52,7 @@ export default function Home() {
                 <div className="rounded-lg border border-[#22304E] bg-[#111A2F] p-3">
                   <p className="text-xs text-slate-400">Projetos Ativos</p>
                   <div className="mt-2 space-y-2 text-xs">
-                    {["Events Nitrogen 1", "Events Manager 2", "Custom Compositor 3", "Event Compositor 4"].map((item, index) => (
+                    {MOCK_EVENT_ROWS.map((item, index) => (
                       <div key={item} className="flex items-center justify-between rounded border border-[#20304f] bg-[#0E162C] px-2 py-1.5">
                         <span className="text-slate-200">{item}</span>
                         <span className={index < 2 ? "text-[#00D084]" : "text-[#F2C94C]"}>{index < 2 ? "Success" : "Warning"}</span>
@@ -136,8 +137,8 @@ export default function Home() {
                     <p className="mt-2 text-sm text-slate-300">{act.detail}</p>
                     {index === 1 && (
                       <div className={`mt-3 rounded-md border ${PANEL_BORDER} bg-[#0D1428] p-3 text-xs`}>
-                        <p className="font-medium text-[#00D084]">WhatsApp Bot</p>
-                        <p className="mt-1 text-slate-300">“Registrar custo de bar em R$ 2.450,00 no setor pista.”</p>
+                        <p className="font-medium text-[#00D084]">Operações em tempo real</p>
+                        <p className="mt-1 text-slate-300">“Check-in da equipe registrado e consumo de bar atualizado no evento.”</p>
                         <p className={`mt-2 text-slate-400 ${FONT_IBM_PLEX_MONO}`}>
                           EVT-OPS-2291 • impacto refletido no KPI de margem.
                         </p>

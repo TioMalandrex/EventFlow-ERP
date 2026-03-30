@@ -21,13 +21,13 @@ export const lifecycleActs = [
     step: "02. Executar",
     focus: "UX de Movimento",
     message: "Cada decisão operacional refletida no financeiro.",
-    detail: "Mock de chatbot WhatsApp atualizando operação e impacto financeiro em tempo real.",
+    detail: "Operações de bar, equipe e ativos em tempo real, com check-in/check-out e impacto no resultado.",
   },
   {
     step: "03. Fechar",
     focus: "UX de Conclusão",
     message: "Fechamento sem retrabalho.",
-    detail: "Borderô final automatizado, com rastreabilidade para auditoria e decisão estratégica.",
+    detail: "Tesouraria, custos e fluxo de caixa consolidados com rastreabilidade para auditoria e decisão estratégica.",
   },
 ] as const
 
@@ -45,6 +45,6 @@ export const comparisonRows = [
   {
     criteria: "Fechamento e borderô",
     fragmented: "Conciliação manual, suscetível a erro e perda de histórico.",
-    eventFlow: "Borderô automatizado, auditável e pronto para governança pós-evento.",
+    eventFlow: "Fechamento com tesouraria, custos e trilha de auditoria no mesmo sistema.",
   },
 ] as const

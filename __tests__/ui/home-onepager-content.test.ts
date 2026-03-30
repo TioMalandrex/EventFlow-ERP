@@ -15,4 +15,11 @@ describe("home one-pager content", () => {
     expect(dashboardKpis.map((kpi) => kpi.label)).toEqual(["Receita", "Break-even", "Margem Líquida"])
     expect(comparisonRows.length).toBeGreaterThan(0)
   })
+
+  it("keeps claims aligned with implemented modules (without whatsapp chatbot promise)", () => {
+    expect(lifecycleActs[1].detail).not.toMatch(/whatsapp/i)
+    expect(lifecycleActs[1].detail).toMatch(/bar/i)
+    expect(lifecycleActs[1].detail).toMatch(/equipe/i)
+    expect(lifecycleActs[2].detail).toMatch(/tesouraria/i)
+  })
 })
