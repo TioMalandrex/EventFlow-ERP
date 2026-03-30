@@ -350,7 +350,10 @@ export default function DashboardPage() {
             <Progress
               value={metrics.revenue.occupancyRate}
               className="mt-2 h-2"
-              aria-label={`Taxa de ocupação em ${formatPercent(metrics.revenue.occupancyRate)}`}
+              role="progressbar"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={Math.round(metrics.revenue.occupancyRate)}
             />
           </CardContent>
         </Card>
@@ -401,7 +404,10 @@ export default function DashboardPage() {
           <Progress
             value={Math.min(budgetUsedPct, 100)}
             className={`h-3 ${budgetUsedPct > 90 ? 'bg-red-900' : 'bg-slate-800'}`}
-            aria-label={`Utilização de orçamento em ${formatPercent(budgetUsedPct)}`}
+            role="progressbar"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={Math.round(Math.min(budgetUsedPct, 100))}
           />
           <div className="flex justify-between text-xs text-slate-300">
             <span>{formatPercent(budgetUsedPct)} utilizado</span>
