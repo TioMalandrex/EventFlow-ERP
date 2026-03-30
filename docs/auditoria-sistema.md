@@ -355,17 +355,17 @@ O sistema EventFlow ERP possui uma base sólida, com ciclo de vida de evento bem
 
 #### Prioridade P0 — impacto alto imediato
 
-1. **Reorganizar hierarquia do Dashboard**
+1. ~~**Reorganizar hierarquia do Dashboard**~~ ✅ **Implementado**
    - **O que melhorar:** destacar KPIs primários (Receita, Custo, Margem, Ocupação) e reduzir competição visual dos blocos secundários.
    - **Por que melhorar:** acelera leitura executiva e reduz carga cognitiva.
    - **Como melhorar:** grid com “níveis” (primário, secundário, detalhamento), espaçamento/contraste progressivos e títulos orientados a decisão.
 
-2. **Padronizar estados de interface (loading/empty/error/success)**
+2. ~~**Padronizar estados de interface (loading/empty/error/success)**~~ ✅ **Implementado**
    - **O que melhorar:** evitar telas com feedback apenas textual genérico.
    - **Por que melhorar:** reduz frustração e aumenta previsibilidade da navegação.
    - **Como melhorar:** componentes padrão (`StateLoading`, `StateEmpty`, `StateError`) com ação recomendada clara.
 
-3. **Acessibilidade de base (WCAG 2.2 AA)**
+3. ~~**Acessibilidade de base (WCAG 2.2 AA)**~~ ✅ **Implementado**
    - **O que melhorar:** foco visível consistente, contraste de textos `text-slate-400` em fundo escuro, labels e descrição de campos, ARIA em controles customizados.
    - **Por que melhorar:** amplia usabilidade real e reduz risco de exclusão de usuários.
    - **Como melhorar:** checklist por tela + validação com teclado + ajustes de token de cor.
