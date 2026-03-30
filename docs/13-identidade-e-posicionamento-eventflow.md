@@ -18,7 +18,7 @@ Hoje, o produto centraliza:
 - Cortesias com overhead;
 - Tesouraria (fluxo de caixa);
 - Operações (bar, staff, ativos);
-- Painel Admin e portal tokenizado de fornecedor.
+- Portal tokenizado de fornecedor.
 
 Esse documento descreve **como comunicar e apresentar essa realidade** com uma narrativa de marca forte, coerente e replicável.
 
@@ -105,10 +105,11 @@ Esse documento descreve **como comunicar e apresentar essa realidade** com uma n
 - projeção de entradas/saídas para prevenir insolvência;
 - controle de ponta a ponta em ambiente de alta pressão.
 
-### 5.4 Governança e escala (Admin + Auditoria + Portal Fornecedor)
-- administração global de usuários e eventos;
+### 5.4 Governança e confiança (Auditoria + Portal Fornecedor)
 - trilha de auditoria para ações sensíveis;
 - coleta estruturada de documentos de fornecedor por token.
+
+> **Escopo comercial:** funcionalidades administrativas internas da plataforma (ex.: gestão global de usuários/eventos) são exclusivas da staff do EventFlow ERP e não fazem parte do pacote vendido para produtores/consumidores.
 
 ---
 
@@ -238,4 +239,3 @@ Representar visualmente que várias frentes (vendas, custos, tesouraria, operaç
 **Posicionamento:** um único fluxo para planejar, vender, operar e fechar eventos.  
 **Promessa:** menos fragmentação, mais decisão em tempo real.  
 **Direção visual:** tecnologia sóbria, contraste funcional e foco em clareza operacional.
-
