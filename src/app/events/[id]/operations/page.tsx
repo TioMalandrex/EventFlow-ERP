@@ -45,7 +45,7 @@ interface Asset {
   checkInAt: string | null
 }
 
-const TABLE_MIN_WIDTH_MOBILE = "min-w-[760px]"
+const TABLE_MIN_WIDTH_SCROLLABLE = "min-w-[760px]"
 const EMPTY_STATE_COPY = {
   bar: "Sem itens no bar por enquanto. Adicione o primeiro para começar o controle de margem.",
   staff: "Nenhum membro na escala ainda. Cadastre a equipe para agilizar os check-ins.",
@@ -463,7 +463,7 @@ export default function OperationsPage() {
                 <div className="text-center py-12 text-slate-500 px-4">{EMPTY_STATE_COPY.bar}</div>
               ) : (
                 <div className="overflow-x-auto">
-                <table className={`w-full text-sm ${TABLE_MIN_WIDTH_MOBILE}`}>
+                <table className={`w-full text-sm ${TABLE_MIN_WIDTH_SCROLLABLE}`}>
                   <thead>
                     <tr className="border-b border-slate-800">
                       <th className="text-left py-3 px-4 text-slate-400 font-medium">Item</th>

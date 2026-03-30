@@ -240,7 +240,7 @@ export default function DashboardPage() {
                 <DropdownMenuTrigger asChild>
                   <button
                     type="button"
-                    aria-label={`Status atual: ${status.label}`}
+                    aria-label="Alterar status"
                     className="flex items-center gap-1 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
                   >
                     <Badge variant={status.variant} className="cursor-pointer hover:opacity-80 transition-opacity">
@@ -369,10 +369,6 @@ export default function DashboardPage() {
               value={metrics.revenue.occupancyRate}
               className="mt-2 h-2"
               aria-label="Taxa de ocupação"
-              role="progressbar"
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-valuenow={Math.round(metrics.revenue.occupancyRate)}
             />
           </CardContent>
         </Card>
@@ -424,10 +420,6 @@ export default function DashboardPage() {
             value={Math.min(budgetUsedPct, 100)}
             className={`h-3 ${budgetUsedPct > 90 ? 'bg-red-900' : 'bg-slate-800'}`}
             aria-label="Utilização do orçamento"
-            role="progressbar"
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={Math.round(Math.min(budgetUsedPct, 100))}
           />
           <div className="flex justify-between text-xs text-slate-300">
             <span>{formatPercent(budgetUsedPct)} utilizado</span>
