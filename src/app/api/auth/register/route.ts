@@ -20,10 +20,18 @@ export async function POST(request: NextRequest) {
 
     const passwordHash = await bcrypt.hash(password, 10)
     const user = await prisma.user.create({
-      data: { name, email: email.toLowerCase(), passwordHash },
+      data: { name, email: email.toLowerCase(), passwordHash, approved: false },
     })
 
-    return NextResponse.json({ id: user.id, name: user.name, email: user.email }, { status: 201 })
+    return NextResponse.json(
+      {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        message: "Conta criada com sucesso. Aguarde aprovação de um administrador para acessar a plataforma.",
+      },
+      { status: 201 }
+    )
   } catch {
     return NextResponse.json({ error: "Falha ao criar conta" }, { status: 500 })
   }

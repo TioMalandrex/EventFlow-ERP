@@ -5,6 +5,7 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useSession, signOut } from "next-auth/react"
 import { cn } from "@/lib/utils"
+import { SIDEBAR_COLLAPSE_STORAGE_KEY } from "@/components/layout/sidebar-collapse"
 import {
   Calendar,
   LayoutDashboard,
@@ -55,7 +56,7 @@ export function Sidebar({ className, onNavigate, onClose }: SidebarProps) {
   const [expandedEvent, setExpandedEvent] = useState<string | null>(null)
   const [isCollapsed, setIsCollapsed] = useState(false)
   const isDesktopSidebar = !onClose
-  const collapsedActive = isDesktopSidebar && isCollapsed
+  const collapsedActive = isCollapsed
 
   useEffect(() => {
     if (status === "authenticated") {
@@ -76,15 +77,13 @@ export function Sidebar({ className, onNavigate, onClose }: SidebarProps) {
   }, [pathname])
 
   useEffect(() => {
-    if (!isDesktopSidebar) return
-    const storedValue = window.localStorage.getItem("eventflow.sidebar.collapsed")
+    const storedValue = window.localStorage.getItem(SIDEBAR_COLLAPSE_STORAGE_KEY)
     setIsCollapsed(storedValue === "true")
-  }, [isDesktopSidebar])
+  }, [])
 
   useEffect(() => {
-    if (!isDesktopSidebar) return
-    window.localStorage.setItem("eventflow.sidebar.collapsed", String(isCollapsed))
-  }, [isCollapsed, isDesktopSidebar])
+    window.localStorage.setItem(SIDEBAR_COLLAPSE_STORAGE_KEY, String(isCollapsed))
+  }, [isCollapsed])
 
   const statusColor: Record<string, string> = {
     SETUP: "bg-yellow-500",
@@ -130,13 +129,24 @@ export function Sidebar({ className, onNavigate, onClose }: SidebarProps) {
           </button>
         )}
         {onClose && !isDesktopSidebar && (
-          <button
-            onClick={onClose}
-            className="lg:hidden text-slate-400 hover:text-white transition-colors"
-            aria-label="Fechar menu lateral"
-          >
-            <X className="w-5 h-5" />
-          </button>
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() => setIsCollapsed((value) => !value)}
+              className="rounded-md p-1.5 text-slate-400 transition-colors hover:bg-slate-800 hover:text-slate-100"
+              aria-label={collapsedActive ? "Expandir menu lateral" : "Reduzir menu lateral"}
+              title={collapsedActive ? "Expandir menu lateral" : "Reduzir menu lateral"}
+            >
+              {collapsedActive ? <ChevronsRight className="h-4 w-4" /> : <ChevronsLeft className="h-4 w-4" />}
+            </button>
+            <button
+              onClick={onClose}
+              className="lg:hidden text-slate-400 transition-colors hover:text-white"
+              aria-label="Fechar menu lateral"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
         )}
       </div>
 

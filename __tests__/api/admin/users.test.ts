@@ -42,6 +42,7 @@ function mockUser(role: 'USER' | 'ADMIN' = 'USER', id = 'user-1') {
     name: 'Alice',
     email: 'alice@test.com',
     role,
+    approved: true,
     createdAt: new Date(),
     _count: { events: 3 },
   }
@@ -65,6 +66,7 @@ describe('GET /api/admin/users', () => {
     expect(body).toHaveLength(2)
     expect(body[0].role).toBe('USER')
     expect(body[1].role).toBe('ADMIN')
+    expect(body[0].approved).toBe(true)
     expect(body[0]._count.events).toBe(3)
     // Passwords must NOT be exposed
     expect(body[0].passwordHash).toBeUndefined()
@@ -81,12 +83,33 @@ describe('PATCH /api/admin/users/[id]', () => {
 
   it('promotes a user to ADMIN', async () => {
     mockRequireAdmin.mockResolvedValueOnce(ADMIN_OK)
-    mockPrisma.user.update.mockResolvedValueOnce({ id: 'user-1', name: 'Alice', email: 'alice@test.com', role: 'ADMIN' })
+    mockPrisma.user.update.mockResolvedValueOnce({ id: 'user-1', name: 'Alice', email: 'alice@test.com', role: 'ADMIN', approved: true })
 
     const res = await PATCH(makeReq('PATCH', { role: 'ADMIN' }), rp('user-1'))
     expect(res.status).toBe(200)
     const body = await res.json()
     expect(body.role).toBe('ADMIN')
+  })
+
+  it('approves a user account', async () => {
+    mockRequireAdmin.mockResolvedValueOnce(ADMIN_OK)
+    mockPrisma.user.update.mockResolvedValueOnce({
+      id: 'user-1',
+      name: 'Alice',
+      email: 'alice@test.com',
+      role: 'USER',
+      approved: true,
+    })
+
+    const res = await PATCH(makeReq('PATCH', { approved: true }), rp('user-1'))
+    expect(res.status).toBe(200)
+    expect(mockPrisma.user.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ approved: true }),
+      })
+    )
+    const body = await res.json()
+    expect(body.approved).toBe(true)
   })
 
   it('prevents demoting the last admin', async () => {

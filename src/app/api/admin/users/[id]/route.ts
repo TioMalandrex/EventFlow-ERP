@@ -9,10 +9,11 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
   const { id } = await params
   const body = await request.json()
 
-  // Only allow updating role and name
-  const data: { role?: 'USER' | 'ADMIN'; name?: string } = {}
+  // Only allow updating role, name and approval status
+  const data: { role?: 'USER' | 'ADMIN'; name?: string; approved?: boolean } = {}
   if (body.role === 'USER' || body.role === 'ADMIN') data.role = body.role
   if (typeof body.name === 'string' && body.name.trim()) data.name = body.name.trim()
+  if (typeof body.approved === 'boolean') data.approved = body.approved
 
   if (Object.keys(data).length === 0) {
     return NextResponse.json({ error: 'Nenhum campo válido para atualizar' }, { status: 400 })
@@ -28,7 +29,11 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
   }
 
   try {
-    const user = await prisma.user.update({ where: { id }, data, select: { id: true, name: true, email: true, role: true } })
+    const user = await prisma.user.update({
+      where: { id },
+      data,
+      select: { id: true, name: true, email: true, role: true, approved: true },
+    })
     return NextResponse.json(user)
   } catch {
     return NextResponse.json({ error: 'Usuário não encontrado' }, { status: 404 })

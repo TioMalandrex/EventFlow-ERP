@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Zap } from "lucide-react"
+import { ACCOUNT_NOT_APPROVED_ERROR } from "@/lib/auth-errors"
 
 export default function LoginPage() {
   const router = useRouter()
@@ -27,7 +28,11 @@ export default function LoginPage() {
     })
     setLoading(false)
     if (result?.error) {
-      setError("E-mail ou senha inválidos")
+      if (result.error === ACCOUNT_NOT_APPROVED_ERROR) {
+        setError("Conta aguardando aprovação de um administrador.")
+      } else {
+        setError("E-mail ou senha inválidos")
+      }
     } else {
       router.push("/events")
       router.refresh()

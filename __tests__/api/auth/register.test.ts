@@ -60,8 +60,16 @@ describe('POST /api/auth/register', () => {
     const body = await res.json()
     expect(body.email).toBe('alice@test.com')
     expect(body.id).toBe('u1')
+    expect(body.message).toMatch(/aguarde aprovação/i)
     // password hash must NOT be exposed
     expect(body.passwordHash).toBeUndefined()
+    expect(mockPrisma.user.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          approved: false,
+        }),
+      })
+    )
   })
 
   it('lowercases the email', async () => {
