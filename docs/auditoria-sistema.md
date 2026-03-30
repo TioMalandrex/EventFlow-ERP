@@ -351,22 +351,7 @@ O sistema EventFlow ERP possui uma base sólida, com ciclo de vida de evento bem
 
 ---
 
-### 9.2 Dashboards: migrar para React?
-
-**Recomendação objetiva: NÃO migrar dashboards para React**, porque o sistema **já está em React** (`src/app/events/[id]/dashboard/page.tsx` é um componente client-side React dentro de Next.js).
-
-#### O que é recomendado em vez de migração
-- Evoluir a arquitetura do dashboard com:
-  - componentização por blocos (KPI card, bloco de orçamento, gráficos, alertas),
-  - estados de carregamento/erro padronizados,
-  - melhorias de acessibilidade e responsividade,
-  - otimização de leitura visual e tomada de decisão.
-
-**Por quê:** troca de framework não traz ganho real aqui; o ganho está na qualidade da experiência, consistência e performance percebida.
-
----
-
-### 9.3 Plano de melhoria (o que, por que, como)
+### 9.2 Plano de melhoria (o que, por que, como)
 
 #### Prioridade P0 — impacto alto imediato
 
@@ -416,7 +401,7 @@ O sistema EventFlow ERP possui uma base sólida, com ciclo de vida de evento bem
 
 ---
 
-### 9.4 Critérios para “UI/UX quase invisível”
+### 9.3 Critérios para “UI/UX quase invisível”
 
 Para aproximar o ideal de “interface invisível”, usar metas objetivas:
 
@@ -428,7 +413,7 @@ Para aproximar o ideal de “interface invisível”, usar metas objetivas:
 
 ---
 
-### 9.5 Roadmap recomendado (90 dias)
+### 9.4 Roadmap recomendado (90 dias)
 
 - **Semanas 1–2:** baseline de UX (mapa de jornadas + auditoria de acessibilidade + inventário de componentes).
 - **Semanas 3–6:** implementação P0 (hierarquia dashboard, estados padrão, acessibilidade base).
