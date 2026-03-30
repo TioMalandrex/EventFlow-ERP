@@ -17,6 +17,7 @@
 7. [Segurança e Controle de Acesso](#7-segurança-e-controle-de-acesso)
 8. [Resumo Executivo](#8-resumo-executivo)
 9. [Auditoria Completa UI/UX](#9-auditoria-completa-uiux)
+10. [Nova Auditoria UI/UX (Revisão)](#10-nova-auditoria-uiux-revisão)
 
 ---
 
@@ -421,3 +422,52 @@ Para aproximar o ideal de “interface invisível”, usar metas objetivas:
 - **Semanas 11–12:** validação com usuários reais + refinamento P2.
 
 **Resultado esperado:** evolução consistente para uma experiência altamente intuitiva, estética e empática, sem necessidade de migração de framework.
+
+---
+
+## 10. Nova Auditoria UI/UX (Revisão)
+
+**Data da revisão:** Março de 2026 (atualização)  
+**Escopo:** Reauditoria focada em navegação, responsividade, clareza operacional e acessibilidade prática em telas críticas.
+
+### 10.1 Resumo executivo da revisão
+
+A experiência evoluiu de forma relevante após as últimas melhorias de interface, principalmente no uso em dispositivos móveis e tablets:
+
+- ✅ Navegação lateral agora funciona como **painel ocultável** em telas menores, com abertura por botão de menu, fechamento por overlay e fechamento automático ao navegar.
+- ✅ Layout principal recebeu **espaçamento responsivo**, reduzindo compressão visual em resoluções menores.
+- ✅ Fluxo desktop foi preservado (sidebar fixa em telas grandes), mantendo produtividade para operação administrativa.
+
+### 10.2 Achados atuais (nova rodada)
+
+#### ✅ Pontos fortes observados
+1. **Responsividade funcional nas áreas autenticadas**
+   - O shell global se adapta por breakpoint e evita sobrecarga visual no mobile.
+2. **Navegação mais previsível em contexto móvel**
+   - O usuário consegue abrir/fechar o menu de forma explícita, sem perder contexto da tela atual.
+3. **Consistência de comportamento**
+   - Padrão de navegação lateral permanece consistente entre telas e módulos.
+
+#### ⚠️ Oportunidades de melhoria remanescentes
+1. **Descoberta de ações críticas em telas densas**
+   - Em algumas páginas operacionais, ações principais ainda competem visualmente com blocos secundários.
+2. **Estados vazios e de erro com orientação contextual**
+   - Parte dos fluxos ainda pode evoluir para mensagens com próxima ação recomendada.
+3. **Acessibilidade contínua**
+   - Manter ciclo de revisão de contraste, foco visível e navegação por teclado nas telas de maior uso diário.
+
+### 10.3 Priorização recomendada (próximos ciclos)
+
+- **P0 (curto prazo):** reforçar hierarquia visual de telas mais densas (Dashboard/Operations).  
+- **P1 (médio prazo):** padronizar estados vazios/erro com CTA contextual.  
+- **P2 (contínuo):** auditoria de acessibilidade recorrente por jornada crítica.
+
+### 10.4 Status geral da UX após revisão
+
+- **Navegação e responsividade:** 9.2/10  
+- **Clareza operacional:** 8.7/10  
+- **Consistência visual/interação:** 8.9/10  
+- **Acessibilidade prática:** 8.4/10  
+- **Média consolidada da revisão:** **8.8/10**
+
+Conclusão: a experiência está mais robusta para operação real em campo (mobile/tablet), com evolução concreta do shell e da navegação lateral. O próximo salto de qualidade está em refinamento de hierarquia e feedback contextual nas telas de maior densidade informacional.
