@@ -15,33 +15,44 @@ export async function POST(
 
   try {
     const body = await request.json()
+    const hasVendorNameInput = body.vendorName !== undefined
+    const vendorName =
+      typeof body.vendorName === 'string' ? body.vendorName.trim() : undefined
+    const vendorEmail =
+      typeof body.vendorEmail === 'string' ? body.vendorEmail.trim() : undefined
+
     const existingToken = await prisma.supplierToken.findFirst({
       where: { eventId: id, costId },
       orderBy: { createdAt: 'desc' },
     })
 
+    const persistedVendorName = hasVendorNameInput ? vendorName : existingToken?.vendorName
+    if (!persistedVendorName) {
+      return NextResponse.json({ error: 'Nome do fornecedor é obrigatório' }, { status: 400 })
+    }
+
     const token = existingToken
       ? await prisma.supplierToken.update({
           where: { id: existingToken.id },
           data: {
-            ...(body.vendorName !== undefined && { vendorName: body.vendorName }),
-            ...(body.vendorEmail !== undefined && { vendorEmail: body.vendorEmail }),
+            ...(hasVendorNameInput && { vendorName: persistedVendorName }),
+            ...(body.vendorEmail !== undefined && { vendorEmail: vendorEmail || null }),
           },
         })
       : await prisma.supplierToken.create({
           data: {
             eventId: id,
             costId: costId,
-            vendorName: body.vendorName,
-            vendorEmail: body.vendorEmail,
+            vendorName: persistedVendorName,
+            vendorEmail: vendorEmail || null,
           },
         })
 
     // Fire-and-forget: send email to supplier (Gap 5.12)
-    if (body.vendorEmail) {
+    if (vendorEmail) {
       sendSupplierTokenEmail({
         vendorName: token.vendorName,
-        vendorEmail: body.vendorEmail,
+        vendorEmail,
         token: token.token,
         eventName: (owned as any).event?.name ?? '',
       }).catch(() => {
