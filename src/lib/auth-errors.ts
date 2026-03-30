@@ -1,0 +1,1 @@
+export const ACCOUNT_NOT_APPROVED_ERROR = "ACCOUNT_NOT_APPROVED" as const

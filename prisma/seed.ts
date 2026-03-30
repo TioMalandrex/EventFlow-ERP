@@ -18,23 +18,25 @@ async function main() {
   // ─────────────────────────────────────────────
   const demoUser = await prisma.user.upsert({
     where: { email: 'demo@eventflow.app' },
-    update: { role: 'USER', name: 'Usuário Demo' },
+    update: { role: 'USER', name: 'Usuário Demo', approved: true },
     create: {
       name: 'Usuário Demo',
       email: 'demo@eventflow.app',
       passwordHash: await bcrypt.hash('demo1234', 10),
       role: 'USER',
+      approved: true,
     },
   })
 
   await prisma.user.upsert({
     where: { email: 'admin@eventflow.app' },
-    update: { role: 'ADMIN', name: 'Administrador' },
+    update: { role: 'ADMIN', name: 'Administrador', approved: true },
     create: {
       name: 'Administrador',
       email: 'admin@eventflow.app',
       passwordHash: await bcrypt.hash('admin1234', 10),
       role: 'ADMIN',
+      approved: true,
     },
   })
 
