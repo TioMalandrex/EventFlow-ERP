@@ -146,6 +146,7 @@ export default function AdminUsersPage() {
                           size="sm"
                           onClick={() => toggleApproval(user)}
                           title={user.approved ? "Bloquear acesso" : "Aprovar acesso"}
+                          aria-label={user.approved ? "Bloquear acesso do usuário" : "Aprovar acesso do usuário"}
                           className={user.approved ? "text-slate-400 hover:text-red-400" : "text-slate-400 hover:text-emerald-400"}
                         >
                           {user.approved ? <ShieldOff className="w-4 h-4" /> : <ShieldCheck className="w-4 h-4" />}

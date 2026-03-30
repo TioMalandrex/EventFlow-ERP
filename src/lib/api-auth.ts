@@ -9,6 +9,18 @@ export async function getUserId(): Promise<{ userId: string } | { response: Next
   if (!session?.user?.id) {
     return { response: NextResponse.json({ error: "Não autorizado" }, { status: 401 }) }
   }
+
+  const user = await prisma.user.findUnique({
+    where: { id: session.user.id },
+    select: { id: true, approved: true },
+  })
+  if (!user) {
+    return { response: NextResponse.json({ error: "Não autorizado" }, { status: 401 }) }
+  }
+  if (!user.approved) {
+    return { response: NextResponse.json({ error: "Acesso bloqueado por administrador" }, { status: 403 }) }
+  }
+
   return { userId: session.user.id }
 }
 
@@ -30,7 +42,18 @@ export async function requireAdmin(): Promise<{ userId: string } | { response: N
   if (!session?.user?.id) {
     return { response: NextResponse.json({ error: "Não autorizado" }, { status: 401 }) }
   }
-  if (session.user.role !== "ADMIN") {
+
+  const user = await prisma.user.findUnique({
+    where: { id: session.user.id },
+    select: { id: true, role: true, approved: true },
+  })
+  if (!user) {
+    return { response: NextResponse.json({ error: "Não autorizado" }, { status: 401 }) }
+  }
+  if (!user.approved) {
+    return { response: NextResponse.json({ error: "Acesso bloqueado por administrador" }, { status: 403 }) }
+  }
+  if (user.role !== "ADMIN") {
     return { response: NextResponse.json({ error: "Acesso restrito a administradores" }, { status: 403 }) }
   }
   return { userId: session.user.id }
