@@ -15,14 +15,27 @@ export async function POST(
 
   try {
     const body = await request.json()
-    const token = await prisma.supplierToken.create({
-      data: {
-        eventId: id,
-        costId: costId,
-        vendorName: body.vendorName,
-        vendorEmail: body.vendorEmail,
-      },
+    const existingToken = await prisma.supplierToken.findFirst({
+      where: { eventId: id, costId },
+      orderBy: { createdAt: 'desc' },
     })
+
+    const token = existingToken
+      ? await prisma.supplierToken.update({
+          where: { id: existingToken.id },
+          data: {
+            ...(body.vendorName !== undefined && { vendorName: body.vendorName }),
+            ...(body.vendorEmail !== undefined && { vendorEmail: body.vendorEmail }),
+          },
+        })
+      : await prisma.supplierToken.create({
+          data: {
+            eventId: id,
+            costId: costId,
+            vendorName: body.vendorName,
+            vendorEmail: body.vendorEmail,
+          },
+        })
 
     // Fire-and-forget: send email to supplier (Gap 5.12)
     if (body.vendorEmail) {
@@ -41,4 +54,3 @@ export async function POST(
     return NextResponse.json({ error: 'Falha ao criar token do fornecedor' }, { status: 500 })
   }
 }
-
