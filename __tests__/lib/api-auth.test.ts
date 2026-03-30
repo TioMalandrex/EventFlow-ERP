@@ -5,6 +5,9 @@
 
 // ── Prisma mock ────────────────────────────────────────────────────────────────
 const mockPrisma = {
+  user: {
+    findUnique: jest.fn(),
+  },
   event: {
     findUnique: jest.fn(),
   },
@@ -39,9 +42,18 @@ describe('getUserId', () => {
 
   it('returns userId when session is present', async () => {
     mockGetServerSession.mockResolvedValueOnce(session())
+    mockPrisma.user.findUnique.mockResolvedValueOnce({ id: 'user-1', approved: true })
     const result = await getUserId()
     expect('userId' in result).toBe(true)
     expect((result as any).userId).toBe('user-1')
+  })
+
+  it('returns 403 when session user is blocked', async () => {
+    mockGetServerSession.mockResolvedValueOnce(session())
+    mockPrisma.user.findUnique.mockResolvedValueOnce({ id: 'user-1', approved: false })
+    const result = await getUserId()
+    expect('response' in result).toBe(true)
+    expect(await status(result as any)).toBe(403)
   })
 })
 
@@ -78,14 +90,23 @@ describe('requireAdmin', () => {
 
   it('returns 403 when user is not ADMIN', async () => {
     mockGetServerSession.mockResolvedValueOnce(session('USER'))
+    mockPrisma.user.findUnique.mockResolvedValueOnce({ id: 'user-1', role: 'USER', approved: true })
     const result = await requireAdmin()
     expect(await status(result as any)).toBe(403)
   })
 
   it('returns userId when user is ADMIN', async () => {
     mockGetServerSession.mockResolvedValueOnce(session('ADMIN'))
+    mockPrisma.user.findUnique.mockResolvedValueOnce({ id: 'user-1', role: 'ADMIN', approved: true })
     const result = await requireAdmin()
     expect('userId' in result).toBe(true)
     expect((result as any).userId).toBe('user-1')
+  })
+
+  it('returns 403 when admin session user is blocked', async () => {
+    mockGetServerSession.mockResolvedValueOnce(session('ADMIN'))
+    mockPrisma.user.findUnique.mockResolvedValueOnce({ id: 'user-1', role: 'ADMIN', approved: false })
+    const result = await requireAdmin()
+    expect(await status(result as any)).toBe(403)
   })
 })

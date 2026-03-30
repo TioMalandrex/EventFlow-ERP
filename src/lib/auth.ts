@@ -2,6 +2,7 @@ import { NextAuthOptions } from "next-auth"
 import CredentialsProvider from "next-auth/providers/credentials"
 import { prisma } from "@/lib/prisma"
 import bcrypt from "bcryptjs"
+import { ACCOUNT_NOT_APPROVED_ERROR } from "@/lib/auth-errors"
 
 export const authOptions: NextAuthOptions = {
   session: {
@@ -27,6 +28,9 @@ export const authOptions: NextAuthOptions = {
 
         const valid = await bcrypt.compare(credentials.password, user.passwordHash)
         if (!valid) return null
+        if (!user.approved) {
+          throw new Error(ACCOUNT_NOT_APPROVED_ERROR)
+        }
 
         return { id: user.id, name: user.name, email: user.email, role: user.role }
       },

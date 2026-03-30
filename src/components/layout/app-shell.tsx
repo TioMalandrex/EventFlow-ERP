@@ -5,15 +5,81 @@ import { usePathname } from "next/navigation"
 import { Sidebar } from "@/components/layout/sidebar"
 import { shouldHideSidebar } from "@/components/layout/sidebar-visibility"
 import { Menu } from "lucide-react"
+import { signOut, useSession } from "next-auth/react"
+import {
+  ACCESS_BLOCKED_EVENT,
+  BLOCKED_BY_ADMIN_ERROR,
+  isBlockedByAdminResponse,
+  notifyAccessBlocked,
+} from "@/components/layout/access-guard"
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
   const [isSidebarOpen, setIsSidebarOpen] = useState(false)
+  const [isBlocked, setIsBlocked] = useState(false)
   const hideSidebar = shouldHideSidebar(pathname)
+  const { data: session } = useSession()
 
   useEffect(() => {
     setIsSidebarOpen(false)
   }, [pathname])
+
+  useEffect(() => {
+    if (!session?.user?.id || hideSidebar) return
+
+    const nativeFetch = window.fetch.bind(window)
+    window.fetch = async (...args) => {
+      const response = await nativeFetch(...args)
+
+      if (response.status === 403) {
+        try {
+          const payload = await response.clone().json()
+          if (isBlockedByAdminResponse(response.status, payload)) {
+            notifyAccessBlocked()
+            throw new Error(BLOCKED_BY_ADMIN_ERROR)
+          }
+        } catch (error) {
+          if (error instanceof Error && error.message === BLOCKED_BY_ADMIN_ERROR) {
+            throw error
+          }
+          // ignore non-json responses
+        }
+      }
+
+      return response
+    }
+
+    return () => {
+      window.fetch = nativeFetch
+    }
+  }, [session?.user?.id, hideSidebar])
+
+  useEffect(() => {
+    const onBlocked = () => setIsBlocked(true)
+    window.addEventListener(ACCESS_BLOCKED_EVENT, onBlocked)
+    return () => window.removeEventListener(ACCESS_BLOCKED_EVENT, onBlocked)
+  }, [])
+
+  useEffect(() => {
+    if (!isBlocked) return
+    signOut({ callbackUrl: "/login?error=ACCOUNT_NOT_APPROVED", redirect: false }).catch(error => {
+      console.warn("[auth] failed to sign out blocked user", error)
+    })
+  }, [isBlocked])
+
+  if (isBlocked) {
+    return (
+      <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/95 px-4 text-slate-100">
+        <div className="w-full max-w-md rounded-xl border border-red-900/60 bg-slate-950 p-6 text-center shadow-2xl">
+          <h1 className="text-xl font-semibold text-red-300">Acesso bloqueado</h1>
+          <p className="mt-3 text-sm text-slate-300">
+            Seu acesso foi bloqueado por um administrador. Você não pode continuar no sistema.
+          </p>
+          <p className="mt-3 text-xs text-slate-400">{BLOCKED_BY_ADMIN_ERROR}</p>
+        </div>
+      </div>
+    )
+  }
 
   if (hideSidebar) {
     return <>{children}</>
