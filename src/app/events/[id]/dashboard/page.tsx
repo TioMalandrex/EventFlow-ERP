@@ -442,7 +442,12 @@ export default function DashboardPage() {
               </div>
               <div className="flex flex-wrap gap-2">
                 <Button asChild size="sm" className="transition-all duration-200 hover:-translate-y-0.5">
-                  <Link href={`/events/${params.id}/costs`}>Revisar custos provisionados</Link>
+                  <Link
+                    href={`/events/${params.id}/costs`}
+                    aria-label="No alerta de risco financeiro, abrir custos para revisar provisionamentos"
+                  >
+                    Revisar custos provisionados
+                  </Link>
                 </Button>
                 <Button
                   asChild
@@ -450,7 +455,12 @@ export default function DashboardPage() {
                   variant="outline"
                   className="border-slate-700 text-slate-100 transition-all duration-200 hover:-translate-y-0.5 hover:bg-slate-800"
                 >
-                  <Link href={`/events/${params.id}/treasury`}>Abrir tesouraria</Link>
+                  <Link
+                    href={`/events/${params.id}/treasury`}
+                    aria-label="No alerta de risco financeiro, abrir tesouraria para análise de fluxo de caixa"
+                  >
+                    Abrir tesouraria
+                  </Link>
                 </Button>
               </div>
             </div>
