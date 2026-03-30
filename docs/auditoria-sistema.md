@@ -18,6 +18,7 @@
 8. [Resumo Executivo](#8-resumo-executivo)
 9. [Auditoria Completa UI/UX](#9-auditoria-completa-uiux)
 10. [Nova Auditoria UI/UX (Revisão)](#10-nova-auditoria-uiux-revisão)
+11. [Guia de Alinhamento Visual com a Referência](#11-guia-de-alinhamento-visual-com-a-referência)
 
 ---
 
@@ -473,3 +474,94 @@ A experiência evoluiu de forma relevante após as últimas melhorias de interfa
 > Nota metodológica: a média consolidada é apresentada com arredondamento para uma casa decimal (média aritmética simples dos quatro eixos).
 
 Conclusão: com a rodada atual de ajustes (responsividade do shell, padronização de estados e refinamentos de acessibilidade em ações críticas), a experiência entra na faixa considerada aceitável para excelência operacional (**9.6+**). O próximo salto para 9.8–10 está concentrado em refinamento de hierarquia nas telas mais densas e validação contínua com usuários em campo.
+
+---
+
+## 11. Guia de Alinhamento Visual com a Referência
+
+**Objetivo:** aproximar a experiência do Eventflow ao estilo da referência visual (tema escuro premium, foco em dashboard executivo, identidade forte da marca e sensação de produto SaaS de alto padrão).  
+**Imagem de referência:** https://github.com/user-attachments/assets/ebf5cfc1-10a7-43d3-80db-9b21c9c308fc
+
+### 11.1 O que precisa fazer
+
+1. **Reforçar identidade de marca no topo da experiência**
+   - Logotipo Eventflow mais protagonista em áreas-chave (home e cabeçalhos autenticados).
+   - Tipografia e peso visual mais próximos do mock da referência.
+
+2. **Padronizar o “dark premium”**
+   - Fundo com gradientes azul-escuro consistentes.
+   - Superfícies em camadas (cards/painéis) com contraste progressivo.
+   - Brilho sutil (glow) em elementos de destaque, sem poluição visual.
+
+3. **Aprimorar hierarquia do dashboard**
+   - KPIs primários em primeiro plano.
+   - Blocos de alerta/risco com semântica visual clara (erro/atenção/sucesso).
+   - Menos competição visual entre componentes secundários.
+
+4. **Unificar navegação e barra superior**
+   - Topbar com padrão único (ações globais, perfil, notificações).
+   - Sidebar com ícones e estados ativos mais legíveis no tema escuro.
+
+5. **Refinar microinterações**
+   - Hover/focus/active consistentes em botões, abas e cards.
+   - Transições curtas (150–220ms) para percepção de fluidez.
+
+### 11.2 Como fazer (passo a passo)
+
+#### Passo 1 — Definir tokens visuais oficiais
+- Consolidar tokens de cor para:
+  - `background` (níveis 0, 1, 2),
+  - `surface` (cards/painéis),
+  - `primary/accent` (roxo/azul da marca),
+  - `status` (sucesso, alerta, erro),
+  - `text` (alto/médio/baixo contraste).
+- Garantir contraste mínimo AA nos textos secundários.
+
+#### Passo 2 — Criar um kit de layout de referência
+- Estruturar um padrão para telas principais:
+  - **Hero/branding** (quando aplicável),
+  - **Topbar operacional**,
+  - **Grid de KPI**,
+  - **Área de gráficos/listas**,
+  - **Bloco de alertas/ações prioritárias**.
+- Reutilizar componentes já existentes (shadcn/Radix + componentes internos), evitando duplicação.
+
+#### Passo 3 — Aplicar primeiro nas telas de maior impacto
+- Prioridade de implementação:
+  1. `/` (one-pager pública),
+  2. `/events/[id]/dashboard`,
+  3. `/events/[id]/operations`.
+- Em cada tela, validar:
+  - clareza de leitura em 5 segundos,
+  - destaque correto da ação principal,
+  - legibilidade em desktop e mobile.
+
+#### Passo 4 — Revisar consistência visual
+- Rodar checklist de consistência:
+  - botões (tamanhos, variantes, estados),
+  - badges e chips de status,
+  - sombras, bordas e raio dos cards,
+  - espaçamentos entre seções.
+- Ajustar divergências até convergir para um único padrão visual.
+
+#### Passo 5 — Validar com critérios objetivos
+- Definir critérios de aceite por tela:
+  - KPI principal identificado em até 3–5 segundos.
+  - Ação principal visível sem rolagem em desktop.
+  - Estados de erro/vazio com CTA claro.
+  - Navegação por teclado preservada (foco visível).
+
+### 11.3 Backlog sugerido (o que fazer agora)
+
+- **Curto prazo (1–2 sprints):**
+  - fechamento de tokens dark premium,
+  - ajuste de topbar/sidebar,
+  - hierarquia visual do dashboard.
+
+- **Médio prazo (3–4 sprints):**
+  - refinamento de microinterações,
+  - padronização completa de cards/KPIs/alertas nas telas operacionais.
+
+- **Contínuo:**
+  - auditoria mensal de consistência e acessibilidade,
+  - validação com usuários reais em contexto de operação.

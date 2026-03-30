@@ -46,6 +46,7 @@ interface Asset {
 }
 
 const TABLE_MIN_WIDTH_SCROLLABLE = "min-w-[760px]"
+const SYSTEM_SECTION_CLASS = "rounded-xl border border-slate-800/80 bg-slate-950/40 p-4 shadow-[0_18px_40px_rgba(3,6,16,0.45)]"
 const EMPTY_STATE_COPY = {
   bar: "Sem itens no bar por enquanto. Adicione o primeiro para começar o controle de margem.",
   staff: "Nenhum membro na escala ainda. Cadastre a equipe para agilizar os check-ins.",
@@ -373,13 +374,13 @@ export default function OperationsPage() {
 
   return (
     <div className="space-y-6">
-      <div>
+      <div className={SYSTEM_SECTION_CLASS}>
         <h1 className="text-3xl font-bold text-white">Operações</h1>
         <p className="text-slate-400">Dia corrido? Execute check-ins e controle ativos com fluxo rápido em campo.</p>
       </div>
 
       {/* Summary */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className={`${SYSTEM_SECTION_CLASS} grid grid-cols-1 gap-4 md:grid-cols-3`}>
         <Card className="bg-slate-900 border-slate-800">
           <CardHeader className="pb-2">
             <CardTitle className="text-sm text-slate-400 flex items-center gap-2">
@@ -417,7 +418,7 @@ export default function OperationsPage() {
         </Card>
       </div>
 
-      <Tabs defaultValue="bar">
+      <Tabs defaultValue="bar" className={SYSTEM_SECTION_CLASS}>
         <TabsList className="grid w-full grid-cols-3 bg-slate-900 border border-slate-800">
           <TabsTrigger value="bar" className="min-h-10 text-xs sm:text-sm">Bar</TabsTrigger>
           <TabsTrigger value="staff" className="min-h-10 text-xs sm:text-sm">Equipe</TabsTrigger>

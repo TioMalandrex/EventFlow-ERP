@@ -20,7 +20,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="flex h-screen bg-slate-950 text-white">
+    <div className="flex h-screen bg-[radial-gradient(circle_at_18%_0%,rgba(109,94,248,0.14),transparent_35%),radial-gradient(circle_at_82%_20%,rgba(63,140,255,0.12),transparent_30%),linear-gradient(180deg,#040916_0%,#0A1224_60%,#050A17_100%)] text-white">
       <div className="hidden lg:block">
         <Sidebar />
       </div>
@@ -43,7 +43,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <div className="mb-3 lg:hidden">
           <button
             type="button"
-            className="inline-flex items-center gap-2 rounded-md border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-100 hover:bg-slate-800 transition-colors"
+            className="inline-flex items-center gap-2 rounded-md border border-slate-700/80 bg-slate-900/90 px-3 py-2 text-sm text-slate-100 transition-colors hover:bg-slate-800"
             onClick={() => setIsSidebarOpen(true)}
             aria-label="Abrir menu lateral"
           >
@@ -51,7 +51,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             Menu
           </button>
         </div>
-        {children}
+        <div className="rounded-xl border border-slate-800/80 bg-slate-950/35 p-3 shadow-[inset_0_1px_0_rgba(148,163,184,0.04)] sm:p-4">
+          {children}
+        </div>
       </main>
     </div>
   )

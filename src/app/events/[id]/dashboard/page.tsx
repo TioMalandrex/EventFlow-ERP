@@ -80,6 +80,7 @@ const STATUS_OPTIONS = [
 const COLORS = ["#7c3aed", "#3b82f6", "#10b981", "#f59e0b"]
 const CHART_TICK_COLOR = "hsl(var(--muted-foreground))"
 const CARD_CLASS = "bg-slate-900/70 border-slate-800 transition-all duration-200 hover:border-slate-700"
+const SYSTEM_SECTION_CLASS = "rounded-xl border border-slate-800/80 bg-slate-950/40 p-4 shadow-[0_18px_40px_rgba(3,6,16,0.45)]"
 
 export default function DashboardPage() {
   const params = useParams()
@@ -232,7 +233,7 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className={`${SYSTEM_SECTION_CLASS} flex items-center justify-between`}>
         <div>
           <div className="flex items-center gap-3">
             <h1 className="text-3xl font-bold text-white">{event.name}</h1>
@@ -338,7 +339,7 @@ export default function DashboardPage() {
       </Dialog>
 
       {/* KPI Cards */}
-      <section aria-labelledby="primary-kpis" className="space-y-3">
+      <section aria-labelledby="primary-kpis" className={`${SYSTEM_SECTION_CLASS} space-y-3`}>
         <div>
           <h2 id="primary-kpis" className="text-sm font-semibold text-slate-200">Indicadores primários</h2>
           <p className="mt-1 text-xs text-slate-300">Visão executiva de receita, custo, margem e ocupação.</p>
@@ -402,7 +403,7 @@ export default function DashboardPage() {
       </section>
 
       {/* Budget Progress */}
-      <section aria-labelledby="secondary-kpis" className="space-y-3">
+      <section aria-labelledby="secondary-kpis" className={`${SYSTEM_SECTION_CLASS} space-y-3`}>
         <div>
           <h2 id="secondary-kpis" className="text-sm font-semibold text-slate-200">Indicadores secundários</h2>
           <p className="mt-1 text-xs text-slate-300">Acompanhe orçamento e composição financeira para ajustes táticos.</p>
@@ -458,7 +459,7 @@ export default function DashboardPage() {
       </section>
 
       {/* Charts */}
-      <section aria-labelledby="detail-insights" className="space-y-3">
+      <section aria-labelledby="detail-insights" className={`${SYSTEM_SECTION_CLASS} space-y-3`}>
         <div>
           <h2 id="detail-insights" className="text-sm font-semibold text-slate-200">Detalhamento analítico</h2>
           <p className="mt-1 text-xs text-slate-300">Visualizações para entender tendência e origem de receita/custo.</p>
