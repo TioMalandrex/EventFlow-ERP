@@ -77,6 +77,7 @@ const STATUS_OPTIONS = [
 ]
 
 const COLORS = ["#7c3aed", "#3b82f6", "#10b981", "#f59e0b"]
+const CHART_TICK_COLOR = "hsl(var(--muted-foreground))"
 
 export default function DashboardPage() {
   const params = useParams()
@@ -442,8 +443,8 @@ export default function DashboardPage() {
                 { name: "Custos", value: metrics.costs.forecast, fill: "#ef4444" },
               ]}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#334155" />
-                <XAxis dataKey="name" tick={{ fill: '#cbd5e1', fontSize: 12 }} />
-                <YAxis tick={{ fill: '#cbd5e1', fontSize: 12 }} />
+                <XAxis dataKey="name" tick={{ fill: CHART_TICK_COLOR, fontSize: 12 }} />
+                <YAxis tick={{ fill: CHART_TICK_COLOR, fontSize: 12 }} />
                 <Tooltip
                   contentStyle={{ backgroundColor: '#1e293b', border: '1px solid #334155', borderRadius: '8px' }}
                   formatter={(value: number) => formatCurrency(value)}
