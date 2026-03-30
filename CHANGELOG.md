@@ -11,7 +11,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) conv
 ### Changed — Dashboard UI/UX
 
 - Reorganizada a hierarquia do Dashboard com níveis visuais de leitura (**Indicadores primários**, **Indicadores secundários** e **Detalhamento analítico**), destacando KPIs de Receita, Custo, Margem e Ocupação.
-- Padronizados estados de interface no Dashboard com componentes reutilizáveis de feedback: `StateLoading`, `StateEmpty`, `StateError` e `StateSuccess`.
+- Padronizados estados de interface com componentes globais de feedback (`src/components/ui/state-feedback.tsx`): `StateLoading`, `StateEmpty`, `StateError` e `StateSuccess`, aplicados no Dashboard e disponíveis para outros módulos.
 - Aplicadas melhorias de acessibilidade base (WCAG 2.2 AA) no Dashboard: foco visível consistente, contraste reforçado para textos secundários em fundo escuro, labels explícitas em campos do modal e atributos ARIA em controles customizados (status/progress).
 - Reforçada a consistência visual no Dashboard com padrão único para cards críticos e secundários, incluindo variantes de borda/interação.
 - Melhorado o feedback orientado à ação com toasts de sucesso/erro contendo próximo passo recomendado após editar evento e alterar status.

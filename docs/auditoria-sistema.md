@@ -470,4 +470,6 @@ A experiência evoluiu de forma relevante após as últimas melhorias de interfa
 - **Acessibilidade prática:** 9.5/10  
 - **Média consolidada da revisão:** **9.6/10**
 
+> Nota metodológica: a média consolidada é apresentada com arredondamento para uma casa decimal (média aritmética simples dos quatro eixos).
+
 Conclusão: com a rodada atual de ajustes (responsividade do shell, padronização de estados e refinamentos de acessibilidade em ações críticas), a experiência entra na faixa considerada aceitável para excelência operacional (**9.6+**). O próximo salto para 9.8–10 está concentrado em refinamento de hierarquia nas telas mais densas e validação contínua com usuários em campo.
