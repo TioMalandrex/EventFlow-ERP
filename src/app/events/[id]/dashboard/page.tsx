@@ -99,7 +99,7 @@ export default function DashboardPage() {
     ]).then(([ev, m]) => {
       setEvent(ev)
       setMetrics(m)
-      setLastUpdatedAt(new Date().toLocaleTimeString("pt-BR"))
+      setLastUpdatedAt(new Date().toLocaleTimeString())
       setLoading(false)
     }).catch(() => {
       setLoadError(true)
@@ -497,7 +497,7 @@ export default function DashboardPage() {
 
       {/* Secondary Stats */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Card className="bg-slate-900 border-slate-800">
+        <Card className="bg-slate-900/70 border-slate-800">
           <CardHeader className="pb-2">
             <CardTitle className="text-sm text-slate-300">Taxa de Ocupação</CardTitle>
           </CardHeader>
@@ -506,7 +506,7 @@ export default function DashboardPage() {
           </CardContent>
         </Card>
 
-        <Card className="bg-slate-900 border-slate-800">
+        <Card className="bg-slate-900/70 border-slate-800">
           <CardHeader className="pb-2">
             <CardTitle className="text-sm text-slate-300">Margem do Bar</CardTitle>
           </CardHeader>
@@ -517,7 +517,7 @@ export default function DashboardPage() {
           </CardContent>
         </Card>
 
-        <Card className="bg-slate-900 border-slate-800">
+        <Card className="bg-slate-900/70 border-slate-800">
           <CardHeader className="pb-2">
             <CardTitle className="text-sm text-slate-300">Cortesias Emitidas</CardTitle>
           </CardHeader>
