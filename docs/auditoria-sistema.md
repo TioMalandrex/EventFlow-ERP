@@ -16,6 +16,7 @@
 6. [Recomendações de Melhoria](#6-recomendações-de-melhoria)
 7. [Segurança e Controle de Acesso](#7-segurança-e-controle-de-acesso)
 8. [Resumo Executivo](#8-resumo-executivo)
+9. [Auditoria Completa UI/UX](#9-auditoria-completa-uiux)
 
 ---
 
@@ -326,3 +327,112 @@ O sistema EventFlow ERP possui uma base sólida, com ciclo de vida de evento bem
 ---
 
 *Documento gerado como parte da auditoria técnica do EventFlow ERP — Março/2026.*
+
+---
+
+## 9. Auditoria Completa UI/UX
+
+> Objetivo desta seção: consolidar um plano prático para evoluir o produto para um nível de excelência em UX (intuitividade, empatia, acessibilidade) e UI (clareza, consistência, microinterações), com foco em resultado operacional real para produtores de eventos.
+
+### 9.1 Diagnóstico Atual
+
+#### Pontos fortes já implementados
+- Base moderna já em **React 19 + Next.js App Router**.
+- Uso consistente de **Tailwind + shadcn/ui (Radix)**, com tokens de tema e componentes reutilizáveis.
+- Dashboard com métricas críticas, alertas visuais e gráficos.
+- Navegação lateral por evento com módulos bem segmentados.
+
+#### Principais lacunas de UI/UX observadas
+1. **Hierarquia de informação densa em telas críticas** (Dashboard/Operations), com muitos blocos no mesmo nível visual.  
+2. **Feedback de estado incompleto** em carregamento/erro/vazio em alguns fluxos (muito centrado em texto simples).  
+3. **Acessibilidade funcional, porém incompleta** (foco visível, contraste em elementos secundários, navegação por teclado e semântica ARIA podem evoluir).  
+4. **Consistência de padrões de interação** pode ser reforçada (mesma ação aparece em formatos diferentes entre módulos).  
+5. **Microcopy e orientação contextual** ainda tímidos para usuários menos experientes (ex.: ação recomendada quando orçamento > 90%).  
+
+---
+
+### 9.2 Dashboards: migrar para React?
+
+**Recomendação objetiva: NÃO migrar dashboards para React**, porque o sistema **já está em React** (`src/app/events/[id]/dashboard/page.tsx` é um componente client-side React dentro de Next.js).
+
+#### O que é recomendado em vez de migração
+- Evoluir a arquitetura do dashboard com:
+  - componentização por blocos (KPI card, bloco de orçamento, gráficos, alertas),
+  - estados de carregamento/erro padronizados,
+  - melhorias de acessibilidade e responsividade,
+  - otimização de leitura visual e tomada de decisão.
+
+**Por quê:** troca de framework não traz ganho real aqui; o ganho está na qualidade da experiência, consistência e performance percebida.
+
+---
+
+### 9.3 Plano de melhoria (o que, por que, como)
+
+#### Prioridade P0 — impacto alto imediato
+
+1. **Reorganizar hierarquia do Dashboard**
+   - **O que melhorar:** destacar KPIs primários (Receita, Custo, Margem, Ocupação) e reduzir competição visual dos blocos secundários.
+   - **Por que melhorar:** acelera leitura executiva e reduz carga cognitiva.
+   - **Como melhorar:** grid com “níveis” (primário, secundário, detalhamento), espaçamento/contraste progressivos e títulos orientados a decisão.
+
+2. **Padronizar estados de interface (loading/empty/error/success)**
+   - **O que melhorar:** evitar telas com feedback apenas textual genérico.
+   - **Por que melhorar:** reduz frustração e aumenta previsibilidade da navegação.
+   - **Como melhorar:** componentes padrão (`StateLoading`, `StateEmpty`, `StateError`) com ação recomendada clara.
+
+3. **Acessibilidade de base (WCAG 2.2 AA)**
+   - **O que melhorar:** foco visível consistente, contraste de textos `text-slate-400` em fundo escuro, labels e descrição de campos, ARIA em controles customizados.
+   - **Por que melhorar:** amplia usabilidade real e reduz risco de exclusão de usuários.
+   - **Como melhorar:** checklist por tela + validação com teclado + ajustes de token de cor.
+
+#### Prioridade P1 — consistência e confiança
+
+4. **Sistema de design operacional**
+   - **O que melhorar:** reduzir variações de botão, badge, mensagens e cards entre módulos.
+   - **Por que melhorar:** consistência aumenta velocidade de aprendizagem e confiança.
+   - **Como melhorar:** catálogo de padrões com variantes oficiais (ação primária, destrutiva, neutra, status).
+
+5. **Microinterações e feedback orientado à ação**
+   - **O que melhorar:** feedbacks de sucesso/erro e mudanças de status mais claros.
+   - **Por que melhorar:** melhora sensação de controle e reduz retrabalho.
+   - **Como melhorar:** animações sutis (150–220ms), toasts com próximo passo e indicadores de progresso contextual.
+
+6. **UX de decisão para risco financeiro**
+   - **O que melhorar:** quando orçamento aproxima teto, oferecer ação concreta.
+   - **Por que melhorar:** transforma alerta passivo em decisão assistida.
+   - **Como melhorar:** CTA contextual (“Revisar custos provisionados”, “Abrir tesouraria”), com prioridade visual.
+
+#### Prioridade P2 — excelência contínua
+
+7. **Responsividade avançada para operação em campo**
+   - **O que melhorar:** uso em tablet/celular no dia do evento (Operations).
+   - **Por que melhorar:** parte crítica do uso é móvel e sob pressão.
+   - **Como melhorar:** layouts mobile-first por tarefa, botões maiores, ações de check-in/check-out com fluxo reduzido.
+
+8. **Linguagem e empatia no conteúdo**
+   - **O que melhorar:** textos de sistema mais orientados ao contexto do produtor.
+   - **Por que melhorar:** clareza reduz erro e aumenta confiança.
+   - **Como melhorar:** revisão de microcopy (erro, confirmação, vazio) com tom direto e orientado a resultado.
+
+---
+
+### 9.4 Critérios para “UI/UX quase invisível”
+
+Para aproximar o ideal de “interface invisível”, usar metas objetivas:
+
+- **Eficiência:** tempo para tarefa-chave (ex.: lançar custo, editar status, validar margem) reduzido em ≥ 30%.
+- **Erro:** queda de erros operacionais em formulários e transições.
+- **Acessibilidade:** conformidade WCAG AA nas telas principais.
+- **Satisfação:** feedback qualitativo positivo de usuários operacionais e financeiros.
+- **Consistência:** 100% das ações críticas usando padrões visuais e de interação unificados.
+
+---
+
+### 9.5 Roadmap recomendado (90 dias)
+
+- **Semanas 1–2:** baseline de UX (mapa de jornadas + auditoria de acessibilidade + inventário de componentes).
+- **Semanas 3–6:** implementação P0 (hierarquia dashboard, estados padrão, acessibilidade base).
+- **Semanas 7–10:** implementação P1 (design operacional, microinterações, CTA contextual em riscos).
+- **Semanas 11–12:** validação com usuários reais + refinamento P2.
+
+**Resultado esperado:** evolução consistente para uma experiência altamente intuitiva, estética e empática, sem necessidade de migração de framework.
