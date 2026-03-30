@@ -45,6 +45,13 @@ interface Asset {
   checkInAt: string | null
 }
 
+const MOBILE_TABLE_MIN_WIDTH = "min-w-[760px]"
+const EMPTY_STATE_COPY = {
+  bar: "Sem itens no bar por enquanto. Adicione o primeiro para começar o controle de margem.",
+  staff: "Nenhum membro na escala ainda. Cadastre a equipe para agilizar os check-ins.",
+  assets: "Nenhum ativo cadastrado. Inclua equipamentos para controlar retiradas e devoluções.",
+}
+
 export default function OperationsPage() {
   const params = useParams()
   const { toast } = useToast()
@@ -453,10 +460,10 @@ export default function OperationsPage() {
           <Card className="bg-slate-900 border-slate-800">
             <CardContent className="p-0">
               {barItems.length === 0 ? (
-                <div className="text-center py-12 text-slate-500 px-4">Sem itens no bar por enquanto. Adicione o primeiro para começar o controle de margem.</div>
+                <div className="text-center py-12 text-slate-500 px-4">{EMPTY_STATE_COPY.bar}</div>
               ) : (
                 <div className="overflow-x-auto">
-                <table className="w-full text-sm min-w-[760px]">
+                <table className={`w-full text-sm ${MOBILE_TABLE_MIN_WIDTH}`}>
                   <thead>
                     <tr className="border-b border-slate-800">
                       <th className="text-left py-3 px-4 text-slate-400 font-medium">Item</th>
@@ -535,7 +542,7 @@ export default function OperationsPage() {
           <Card className="bg-slate-900 border-slate-800">
             <CardContent className="p-0">
               {staffMembers.length === 0 ? (
-                <div className="text-center py-12 text-slate-500 px-4">Nenhum membro na escala ainda. Cadastre a equipe para agilizar os check-ins.</div>
+                <div className="text-center py-12 text-slate-500 px-4">{EMPTY_STATE_COPY.staff}</div>
               ) : (
                 <>
                 <div className="md:hidden space-y-3 p-3">
@@ -661,7 +668,7 @@ export default function OperationsPage() {
           <Card className="bg-slate-900 border-slate-800">
             <CardContent className="p-0">
               {assets.length === 0 ? (
-                <div className="text-center py-12 text-slate-500 px-4">Nenhum ativo cadastrado. Inclua equipamentos para controlar retiradas e devoluções.</div>
+                <div className="text-center py-12 text-slate-500 px-4">{EMPTY_STATE_COPY.assets}</div>
               ) : (
                 <>
                 <div className="md:hidden space-y-3 p-3">
