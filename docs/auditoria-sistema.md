@@ -372,17 +372,17 @@ O sistema EventFlow ERP possui uma base sólida, com ciclo de vida de evento bem
 
 #### Prioridade P1 — consistência e confiança
 
-4. **Sistema de design operacional**
+4. ~~**Sistema de design operacional**~~ ✅ **Implementado**
    - **O que melhorar:** reduzir variações de botão, badge, mensagens e cards entre módulos.
    - **Por que melhorar:** consistência aumenta velocidade de aprendizagem e confiança.
    - **Como melhorar:** catálogo de padrões com variantes oficiais (ação primária, destrutiva, neutra, status).
 
-5. **Microinterações e feedback orientado à ação**
+5. ~~**Microinterações e feedback orientado à ação**~~ ✅ **Implementado**
    - **O que melhorar:** feedbacks de sucesso/erro e mudanças de status mais claros.
    - **Por que melhorar:** melhora sensação de controle e reduz retrabalho.
    - **Como melhorar:** animações sutis (150–220ms), toasts com próximo passo e indicadores de progresso contextual.
 
-6. **UX de decisão para risco financeiro**
+6. ~~**UX de decisão para risco financeiro**~~ ✅ **Implementado**
    - **O que melhorar:** quando orçamento aproxima teto, oferecer ação concreta.
    - **Por que melhorar:** transforma alerta passivo em decisão assistida.
    - **Como melhorar:** CTA contextual (“Revisar custos provisionados”, “Abrir tesouraria”), com prioridade visual.

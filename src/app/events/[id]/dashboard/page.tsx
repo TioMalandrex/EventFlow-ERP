@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
+import Link from "next/link"
 import { useParams } from "next/navigation"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -78,6 +79,7 @@ const STATUS_OPTIONS = [
 
 const COLORS = ["#7c3aed", "#3b82f6", "#10b981", "#f59e0b"]
 const CHART_TICK_COLOR = "hsl(var(--muted-foreground))"
+const CARD_CLASS = "bg-slate-900/70 border-slate-800 transition-all duration-200 hover:border-slate-700"
 
 export default function DashboardPage() {
   const params = useParams()
@@ -136,11 +138,18 @@ export default function DashboardPage() {
         }),
       })
       if (!res.ok) throw new Error()
-      toast({ title: "Evento atualizado" })
+      toast({
+        title: "Evento atualizado",
+        description: "Próximo passo: revise os indicadores e confirme se o orçamento segue saudável.",
+      })
       setEditDialog(false)
       fetchData()
     } catch {
-      toast({ title: "Erro ao salvar evento", variant: "destructive" })
+      toast({
+        title: "Erro ao salvar evento",
+        description: "Tente novamente e, se persistir, valide os campos obrigatórios.",
+        variant: "destructive",
+      })
     }
   }
 
@@ -152,10 +161,18 @@ export default function DashboardPage() {
         body: JSON.stringify({ status: newStatus }),
       })
       if (!res.ok) throw new Error()
-      toast({ title: "Status atualizado" })
+      const selectedStatus = STATUS_OPTIONS.find(option => option.value === newStatus)
+      toast({
+        title: "Status atualizado",
+        description: `Próximo passo: alinhar operação com o status "${selectedStatus?.label ?? newStatus}".`,
+      })
       fetchData()
     } catch {
-      toast({ title: "Erro ao atualizar status", variant: "destructive" })
+      toast({
+        title: "Erro ao atualizar status",
+        description: "Nenhuma alteração foi salva. Verifique a conexão e tente novamente.",
+        variant: "destructive",
+      })
     }
   }
 
@@ -327,7 +344,7 @@ export default function DashboardPage() {
           <p className="mt-1 text-xs text-slate-300">Visão executiva de receita, custo, margem e ocupação.</p>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        <Card className="bg-slate-900 border-slate-700">
+        <Card className={CARD_CLASS}>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium text-slate-200">Receita</CardTitle>
             <TrendingUp className="w-4 h-4 text-violet-400" />
@@ -338,7 +355,7 @@ export default function DashboardPage() {
           </CardContent>
         </Card>
 
-        <Card className="bg-slate-900 border-slate-700">
+        <Card className={CARD_CLASS}>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium text-slate-200">Ocupação</CardTitle>
             <Users className="w-4 h-4 text-blue-400" />
@@ -359,7 +376,7 @@ export default function DashboardPage() {
           </CardContent>
         </Card>
 
-        <Card className="bg-slate-900 border-slate-700">
+        <Card className={CARD_CLASS}>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium text-slate-200">Custos</CardTitle>
             <DollarSign className="w-4 h-4 text-red-400" />
@@ -370,7 +387,7 @@ export default function DashboardPage() {
           </CardContent>
         </Card>
 
-        <Card className="bg-slate-900 border-slate-700">
+        <Card className={CARD_CLASS}>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium text-slate-200">Margem</CardTitle>
             <Target className="w-4 h-4 text-green-400" />
@@ -393,7 +410,7 @@ export default function DashboardPage() {
           <h2 id="secondary-kpis" className="text-sm font-semibold text-slate-200">Indicadores secundários</h2>
           <p className="mt-1 text-xs text-slate-300">Acompanhe orçamento e composição financeira para ajustes táticos.</p>
         </div>
-        <Card className="bg-slate-900/70 border-slate-800">
+        <Card className={CARD_CLASS}>
         <CardHeader>
           <CardTitle className="text-white text-sm">Utilização do Orçamento</CardTitle>
         </CardHeader>
@@ -415,9 +432,27 @@ export default function DashboardPage() {
             <span>Restante: {formatCurrency(metrics.summary.budgetRemaining)}</span>
           </div>
           {budgetUsedPct > 90 && (
-            <div className="flex items-center gap-2 text-yellow-400 text-xs">
-              <AlertTriangle className="w-3 h-3" />
-              Orçamento se aproximando do teto
+            <div className="rounded-md border border-yellow-700/60 bg-yellow-950/40 p-3 space-y-3">
+              <div className="flex items-center gap-2 text-yellow-300 text-xs">
+                <AlertTriangle className="w-3 h-3" />
+                Orçamento se aproximando do teto
+                <Badge variant="outline" className="ml-auto border-yellow-600/70 text-yellow-200">
+                  Risco financeiro
+                </Badge>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <Button asChild size="sm" className="transition-all duration-200 hover:-translate-y-0.5">
+                  <Link href={`/events/${params.id}/costs`}>Revisar custos provisionados</Link>
+                </Button>
+                <Button
+                  asChild
+                  size="sm"
+                  variant="outline"
+                  className="border-slate-700 text-slate-100 transition-all duration-200 hover:-translate-y-0.5 hover:bg-slate-800"
+                >
+                  <Link href={`/events/${params.id}/treasury`}>Abrir tesouraria</Link>
+                </Button>
+              </div>
             </div>
           )}
         </CardContent>
@@ -431,7 +466,7 @@ export default function DashboardPage() {
           <p className="mt-1 text-xs text-slate-300">Visualizações para entender tendência e origem de receita/custo.</p>
         </div>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <Card className="bg-slate-900/70 border-slate-800">
+        <Card className={CARD_CLASS}>
           <CardHeader>
             <CardTitle className="text-white text-sm">Receita vs Custos</CardTitle>
           </CardHeader>
@@ -463,7 +498,7 @@ export default function DashboardPage() {
           </CardContent>
         </Card>
 
-        <Card className="bg-slate-900/70 border-slate-800">
+        <Card className={CARD_CLASS}>
           <CardHeader>
             <CardTitle className="text-white text-sm">Divisão de Receita</CardTitle>
           </CardHeader>
@@ -497,7 +532,7 @@ export default function DashboardPage() {
 
       {/* Secondary Stats */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Card className="bg-slate-900/70 border-slate-800">
+        <Card className={CARD_CLASS}>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm text-slate-300">Taxa de Ocupação</CardTitle>
           </CardHeader>
@@ -506,7 +541,7 @@ export default function DashboardPage() {
           </CardContent>
         </Card>
 
-        <Card className="bg-slate-900/70 border-slate-800">
+        <Card className={CARD_CLASS}>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm text-slate-300">Margem do Bar</CardTitle>
           </CardHeader>
@@ -517,7 +552,7 @@ export default function DashboardPage() {
           </CardContent>
         </Card>
 
-        <Card className="bg-slate-900/70 border-slate-800">
+        <Card className={CARD_CLASS}>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm text-slate-300">Cortesias Emitidas</CardTitle>
           </CardHeader>
