@@ -79,14 +79,21 @@ export function Sidebar({ className, onNavigate, onClose }: SidebarProps) {
   const isAdmin = session?.user?.role === "ADMIN"
 
   return (
-    <aside className={cn("w-64 bg-slate-900 border-r border-slate-800 flex flex-col h-full", className)}>
+    <aside
+      className={cn(
+        "w-64 border-r border-slate-800/80 bg-[linear-gradient(180deg,#0E152A_0%,#0C1324_100%)]/95 backdrop-blur-sm flex h-full flex-col",
+        className
+      )}
+    >
       {/* Brand */}
-      <div className="p-4 border-b border-slate-800 flex items-center justify-between gap-2">
+      <div className="flex items-center justify-between gap-2 border-b border-slate-800/80 p-4">
         <Link href="/events" className="flex items-center gap-2" onClick={onNavigate}>
-          <div className="w-8 h-8 rounded-lg bg-violet-600 flex items-center justify-center">
-            <Zap className="w-4 h-4 text-white" />
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-violet-400/40 bg-[linear-gradient(160deg,#2D1F6E_0%,#5F4CE8_55%,#6D5EF8_100%)] shadow-[0_0_18px_rgba(109,94,248,0.35)]">
+            <Zap className="h-4 w-4 text-white" />
           </div>
-          <span className="font-bold text-white text-lg">EventFlow</span>
+          <span className="bg-[linear-gradient(180deg,#F8FAFF_0%,#D7DFEE_60%,#9AA9C4_100%)] bg-clip-text text-lg font-bold text-transparent">
+            Eventflow
+          </span>
         </Link>
         {onClose && (
           <button
