@@ -11,7 +11,7 @@ jest.mock('@/lib/api-auth', () => ({
 }))
 
 const mockPrisma = {
-  supplierToken: { create: jest.fn() },
+  supplierToken: { findFirst: jest.fn(), create: jest.fn(), update: jest.fn() },
 }
 jest.mock('@/lib/prisma', () => ({ prisma: mockPrisma }))
 
@@ -41,6 +41,7 @@ describe('POST /api/events/[id]/costs/[costId]/supplier-token', () => {
   it('creates a supplier token', async () => {
     mockGetUserId.mockResolvedValueOnce(AUTH_OK)
     mockGetOwnedEvent.mockResolvedValueOnce(OWNED)
+    mockPrisma.supplierToken.findFirst.mockResolvedValueOnce(null)
     mockPrisma.supplierToken.create.mockResolvedValueOnce({
       id: 'tok-1',
       eventId: 'event-1',
@@ -64,6 +65,46 @@ describe('POST /api/events/[id]/costs/[costId]/supplier-token', () => {
           eventId: 'event-1',
           costId: 'cost-1',
           vendorName: 'AudioPro LTDA',
+        }),
+      })
+    )
+  })
+
+  it('reuses existing supplier token for the same cost', async () => {
+    mockGetUserId.mockResolvedValueOnce(AUTH_OK)
+    mockGetOwnedEvent.mockResolvedValueOnce(OWNED)
+    mockPrisma.supplierToken.findFirst.mockResolvedValueOnce({
+      id: 'tok-1',
+      eventId: 'event-1',
+      costId: 'cost-1',
+      token: 'abc123',
+      vendorName: 'AudioPro LTDA',
+      vendorEmail: 'contato@audiopro.com',
+      status: 'PENDING',
+      createdAt: new Date(),
+    })
+    mockPrisma.supplierToken.update.mockResolvedValueOnce({
+      id: 'tok-1',
+      eventId: 'event-1',
+      costId: 'cost-1',
+      token: 'abc123',
+      vendorName: 'AudioPro Produções',
+      vendorEmail: 'financeiro@audiopro.com',
+      status: 'PENDING',
+      createdAt: new Date(),
+    })
+
+    const res = await POST(makeReq({ vendorName: 'AudioPro Produções', vendorEmail: 'financeiro@audiopro.com' }), rp)
+    expect(res.status).toBe(200)
+    const body = await res.json()
+    expect(body.token).toBe('abc123')
+    expect(mockPrisma.supplierToken.create).not.toHaveBeenCalled()
+    expect(mockPrisma.supplierToken.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { id: 'tok-1' },
+        data: expect.objectContaining({
+          vendorName: 'AudioPro Produções',
+          vendorEmail: 'financeiro@audiopro.com',
         }),
       })
     )

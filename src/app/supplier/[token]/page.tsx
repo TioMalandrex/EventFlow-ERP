@@ -35,11 +35,16 @@ export default function SupplierPortalPage() {
 
   useEffect(() => {
     fetch(`/api/supplier/${params.token}`)
-      .then(r => r.json())
+      .then(async (r) => ({ ok: r.ok, payload: await r.json() }))
       .then(d => {
-        setData(d)
+        if (!d.ok || !d.payload?.event) {
+          setData(null)
+          setLoading(false)
+          return
+        }
+        setData(d.payload)
         setLoading(false)
-        if (d.status === "SUBMITTED" || d.status === "APPROVED") {
+        if (d.payload.status === "SUBMITTED" || d.payload.status === "APPROVED") {
           setSubmitted(true)
         }
       })

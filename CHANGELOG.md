@@ -8,6 +8,38 @@ O formato é baseado no [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ## [Unreleased]
 
+### Added
+
+- **Aprovação de usuários no acesso (PR #7)**:
+  - Campo `approved` no modelo `User` (com migração Prisma) para controle de liberação de acesso.
+  - Fluxo de cadastro inicia contas como não aprovadas por padrão.
+  - Painel administrativo e API de administração permitem alternar aprovação de usuários.
+- **Proteção global para usuário bloqueado em sessão ativa (PR #7)**:
+  - Novo guard `src/components/layout/access-guard.ts` com contrato canônico de bloqueio.
+  - Novo fallback `src/app/global-error.tsx` para exibir tela de bloqueio sem crash client-side.
+- **Paridade de sidebar colapsada em mobile/tablet (PR #8)**:
+  - Extração da chave de persistência para `src/components/layout/sidebar-collapse.ts`.
+  - Novo teste `__tests__/ui/sidebar-collapse.test.ts` para garantir estabilidade da chave.
+
+### Changed
+
+- **Autenticação com aprovação administrativa (PR #7)**:
+  - Login com credentials agora rejeita usuários não aprovados com erro canônico (`ACCOUNT_NOT_APPROVED`).
+  - Tela de login passou a exibir mensagem dedicada para contas aguardando aprovação.
+- **AppShell com interceptação central de bloqueio (PR #7)**:
+  - Intercepta respostas `403` com payload de bloqueio e aciona lock screen determinística.
+  - Inicia `signOut` em background para encerrar sessão sem continuidade de uso.
+- **Sidebar responsiva com contrato único de colapso (PR #8)**:
+  - Estado `isCollapsed` persistido via `eventflow.sidebar.collapsed` aplicado em desktop e drawer mobile/tablet.
+  - Drawer mobile/tablet recebeu controle explícito de reduzir/expandir no cabeçalho.
+
+### Fixed
+
+- **Portal do fornecedor**:
+  - Corrigido tratamento de token inválido para evitar crash e apresentar fallback de erro consistente.
+  - Ajustada reutilização de token por custo para não perder links já emitidos.
+  - Adicionada cobertura de teste para evitar regressão no fluxo de reutilização de token.
+
 ---
 
 ## [0.2.4] - 2026-03-30
