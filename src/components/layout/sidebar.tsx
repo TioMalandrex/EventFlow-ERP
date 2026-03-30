@@ -77,13 +77,13 @@ export function Sidebar({ className, onNavigate, onClose }: SidebarProps) {
 
   useEffect(() => {
     if (!isDesktopSidebar) return
-    const storedValue = window.localStorage.getItem("Eventflow.sidebar.collapsed")
+    const storedValue = window.localStorage.getItem("eventflow.sidebar.collapsed")
     setIsCollapsed(storedValue === "true")
   }, [isDesktopSidebar])
 
   useEffect(() => {
     if (!isDesktopSidebar) return
-    window.localStorage.setItem("Eventflow.sidebar.collapsed", String(isCollapsed))
+    window.localStorage.setItem("eventflow.sidebar.collapsed", String(isCollapsed))
   }, [isCollapsed, isDesktopSidebar])
 
   const statusColor: Record<string, string> = {
@@ -184,7 +184,7 @@ export function Sidebar({ className, onNavigate, onClose }: SidebarProps) {
           <div className="mt-4 space-y-1">
             {eventNavItems.map((item) => {
               const href = preferredEventId ? `/events/${preferredEventId}/${item.href}` : "/events"
-              const isActive = preferredEventId ? pathname === href : false
+              const isActive = pathname === href
               const isDisabled = !preferredEventId
               return (
                 <Link
