@@ -16,6 +16,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) conv
 - Reforçada a consistência visual no Dashboard com padrão único para cards críticos e secundários, incluindo variantes de borda/interação.
 - Melhorado o feedback orientado à ação com toasts de sucesso/erro contendo próximo passo recomendado após editar evento e alterar status.
 - Adicionada UX de decisão para risco financeiro: quando o orçamento ultrapassa 90% de uso, o painel exibe CTA contextual para **Revisar custos provisionados** e **Abrir tesouraria**.
+- Evoluída a tela de **Operações** com foco mobile-first em campo: tabs em grade responsiva com alvos maiores, ações críticas mais acessíveis e fallback horizontal para tabelas densas.
+- Criadas visões em cards para mobile nos módulos de **Equipe** e **Ativos**, priorizando check-in/check-out e retirada/devolução com fluxo reduzido.
+- Revisada microcopy de estados vazios, cabeçalho operacional e toasts de sucesso/erro para tom mais direto, contextual e orientado à próxima ação.
 
 ---
 

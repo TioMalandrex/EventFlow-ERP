@@ -389,12 +389,12 @@ O sistema EventFlow ERP possui uma base sólida, com ciclo de vida de evento bem
 
 #### Prioridade P2 — excelência contínua
 
-7. **Responsividade avançada para operação em campo**
+7. ~~**Responsividade avançada para operação em campo**~~ ✅ **Implementado**
    - **O que melhorar:** uso em tablet/celular no dia do evento (Operations).
    - **Por que melhorar:** parte crítica do uso é móvel e sob pressão.
    - **Como melhorar:** layouts mobile-first por tarefa, botões maiores, ações de check-in/check-out com fluxo reduzido.
 
-8. **Linguagem e empatia no conteúdo**
+8. ~~**Linguagem e empatia no conteúdo**~~ ✅ **Implementado**
    - **O que melhorar:** textos de sistema mais orientados ao contexto do produtor.
    - **Por que melhorar:** clareza reduz erro e aumenta confiança.
    - **Como melhorar:** revisão de microcopy (erro, confirmação, vazio) com tom direto e orientado a resultado.
