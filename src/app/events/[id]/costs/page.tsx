@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useRef } from "react"
 import { useParams } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -44,6 +44,13 @@ interface SupplierSubmission {
   submittedAt: string | null
 }
 
+const SUPPLIER_STATUS_META: Record<SupplierSubmission["status"], { label: string; variant: "default" | "secondary" | "destructive" | "outline" }> = {
+  PENDING: { label: "PENDENTE", variant: "secondary" },
+  SUBMITTED: { label: "ENVIADO", variant: "outline" },
+  APPROVED: { label: "APROVADO", variant: "default" },
+  REJECTED: { label: "REJEITADO", variant: "destructive" },
+}
+
 const STATUS_COLUMNS = [
   { key: "FORECAST", label: "Previsto", color: "text-yellow-400" },
   { key: "PROVISIONED", label: "Provisionado", color: "text-blue-400" },
@@ -67,6 +74,7 @@ export default function CostsPage() {
   const [tokenForm, setTokenForm] = useState({ vendorName: "", vendorEmail: "" })
   const [supplierSubmission, setSupplierSubmission] = useState<SupplierSubmission | null>(null)
   const [loadingSupplierSubmission, setLoadingSupplierSubmission] = useState(false)
+  const supplierFetchRequestRef = useRef(0)
   const [form, setForm] = useState({
     description: "",
     vendor: "",
@@ -164,18 +172,24 @@ export default function CostsPage() {
   }
 
   const fetchSupplierSubmission = async (costId: string) => {
+    const requestId = supplierFetchRequestRef.current + 1
+    supplierFetchRequestRef.current = requestId
     setLoadingSupplierSubmission(true)
     try {
       const res = await fetch(`/api/events/${params.id}/costs/${costId}/supplier-token`)
+      if (supplierFetchRequestRef.current !== requestId) return
       if (!res.ok) {
         setSupplierSubmission(null)
         return
       }
       const data = await res.json()
+      if (supplierFetchRequestRef.current !== requestId) return
       setSupplierSubmission(data)
     } catch {
+      if (supplierFetchRequestRef.current !== requestId) return
       setSupplierSubmission(null)
     } finally {
+      if (supplierFetchRequestRef.current !== requestId) return
       setLoadingSupplierSubmission(false)
     }
   }
@@ -468,6 +482,7 @@ export default function CostsPage() {
           setTokenForm({ vendorName: "", vendorEmail: "" })
           setSupplierSubmission(null)
           setLoadingSupplierSubmission(false)
+          supplierFetchRequestRef.current += 1
         }
         setTokenDialog({ ...tokenDialog, open })
       }}>
@@ -520,7 +535,7 @@ export default function CostsPage() {
               )}
               <DialogFooter>
                 <Button variant="outline" onClick={() => setTokenDialog({ ...tokenDialog, open: false })}>Cancelar</Button>
-                <Button onClick={generateToken}>Gerar Link</Button>
+                {!generatedToken && <Button onClick={generateToken}>Gerar Link</Button>}
               </DialogFooter>
             </TabsContent>
             <TabsContent value="dados" className="space-y-4">
@@ -532,8 +547,8 @@ export default function CostsPage() {
                 <div className="space-y-3 rounded-md border border-slate-800 bg-slate-950/60 p-3">
                   <div className="flex items-center justify-between">
                     <p className="text-sm text-slate-300">{supplierSubmission.vendorName}</p>
-                    <Badge variant={supplierSubmission.status === "APPROVED" ? "default" : supplierSubmission.status === "SUBMITTED" ? "outline" : "secondary"}>
-                      {supplierSubmission.status === "APPROVED" ? "APROVADO" : supplierSubmission.status === "SUBMITTED" ? "ENVIADO" : supplierSubmission.status}
+                    <Badge variant={SUPPLIER_STATUS_META[supplierSubmission.status].variant}>
+                      {SUPPLIER_STATUS_META[supplierSubmission.status].label}
                     </Badge>
                   </div>
                   {supplierSubmission.vendorEmail && (
