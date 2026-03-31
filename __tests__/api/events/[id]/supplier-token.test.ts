@@ -42,7 +42,7 @@ describe('POST /api/events/[id]/costs/[costId]/supplier-token', () => {
     expect(res.status).toBe(401)
   })
 
-  it('creates a supplier token', async () => {
+  it('creates a shared supplier link token when it does not exist', async () => {
     mockGetUserId.mockResolvedValueOnce(AUTH_OK)
     mockGetOwnedEvent.mockResolvedValueOnce(OWNED)
     mockPrisma.supplierToken.findFirst.mockResolvedValueOnce(null)
@@ -51,16 +51,16 @@ describe('POST /api/events/[id]/costs/[costId]/supplier-token', () => {
       eventId: 'event-1',
       costId: 'cost-1',
       token: 'abc123',
-      vendorName: 'AudioPro LTDA',
+      vendorName: '__SHARED_SUPPLIER_LINK__',
       vendorEmail: 'contato@audiopro.com',
       status: 'PENDING',
       createdAt: new Date(),
     })
 
-    const res = await POST(makeReq({ vendorName: 'AudioPro LTDA', vendorEmail: 'contato@audiopro.com' }), rp)
+    const res = await POST(makeReq({ vendorEmail: 'contato@audiopro.com' }), rp)
     expect(res.status).toBe(200)
     const body = await res.json()
-    expect(body.vendorName).toBe('AudioPro LTDA')
+    expect(body.vendorName).toBe('__SHARED_SUPPLIER_LINK__')
     expect(body.status).toBe('PENDING')
     expect(body.token).toBeTruthy()
     expect(mockPrisma.supplierToken.create).toHaveBeenCalledWith(
@@ -68,13 +68,13 @@ describe('POST /api/events/[id]/costs/[costId]/supplier-token', () => {
         data: expect.objectContaining({
           eventId: 'event-1',
           costId: 'cost-1',
-          vendorName: 'AudioPro LTDA',
+          vendorName: '__SHARED_SUPPLIER_LINK__',
         }),
       })
     )
   })
 
-  it('creates a new supplier token even when previous ones exist (multiple suppliers)', async () => {
+  it('reuses existing shared supplier link token for the same cost', async () => {
     mockGetUserId.mockResolvedValueOnce(AUTH_OK)
     mockGetOwnedEvent.mockResolvedValueOnce(OWNED)
     mockPrisma.supplierToken.findFirst.mockResolvedValueOnce({
@@ -82,36 +82,17 @@ describe('POST /api/events/[id]/costs/[costId]/supplier-token', () => {
       eventId: 'event-1',
       costId: 'cost-1',
       token: 'abc123',
-      vendorName: 'AudioPro LTDA',
+      vendorName: '__SHARED_SUPPLIER_LINK__',
       vendorEmail: 'contato@audiopro.com',
       status: 'PENDING',
       createdAt: new Date(),
     })
-    mockPrisma.supplierToken.create.mockResolvedValueOnce({
-      id: 'tok-2',
-      eventId: 'event-1',
-      costId: 'cost-1',
-      token: 'def456',
-      vendorName: 'AudioPro Produções',
-      vendorEmail: 'financeiro@audiopro.com',
-      status: 'PENDING',
-      createdAt: new Date(),
-    })
 
-    const res = await POST(makeReq({ vendorName: 'AudioPro Produções', vendorEmail: 'financeiro@audiopro.com' }), rp)
+    const res = await POST(makeReq({ vendorEmail: 'financeiro@audiopro.com' }), rp)
     expect(res.status).toBe(200)
     const body = await res.json()
-    expect(body.token).toBe('def456')
-    expect(mockPrisma.supplierToken.create).toHaveBeenCalledWith(
-      expect.objectContaining({
-        data: expect.objectContaining({
-          eventId: 'event-1',
-          costId: 'cost-1',
-          vendorName: 'AudioPro Produções',
-          vendorEmail: 'financeiro@audiopro.com',
-        }),
-      })
-    )
+    expect(body.token).toBe('abc123')
+    expect(mockPrisma.supplierToken.create).not.toHaveBeenCalled()
     expect(mockPrisma.supplierToken.update).not.toHaveBeenCalled()
   })
 })

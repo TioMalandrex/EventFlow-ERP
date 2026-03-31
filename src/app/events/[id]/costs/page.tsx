@@ -63,6 +63,8 @@ const statusVariant: Record<string, "default" | "secondary" | "destructive" | "o
   PAID: "default",
 }
 
+const APP_BASE_URL = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'
+
 export default function CostsPage() {
   const params = useParams()
   const { toast } = useToast()
@@ -71,7 +73,7 @@ export default function CostsPage() {
   const [createDialog, setCreateDialog] = useState(false)
   const [tokenDialog, setTokenDialog] = useState<{ open: boolean; costId: string; costDesc: string }>({ open: false, costId: "", costDesc: "" })
   const [generatedToken, setGeneratedToken] = useState<string | null>(null)
-  const [tokenForm, setTokenForm] = useState({ vendorName: "", vendorEmail: "" })
+  const [tokenForm, setTokenForm] = useState({ vendorEmail: "" })
   const [supplierSubmissions, setSupplierSubmissions] = useState<SupplierSubmission[]>([])
   const [loadingSupplierSubmission, setLoadingSupplierSubmission] = useState(false)
   const supplierFetchRequestIdRef = useRef(0)
@@ -167,7 +169,6 @@ export default function CostsPage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          vendorName: tokenForm.vendorName,
           vendorEmail: tokenForm.vendorEmail,
         }),
       })
@@ -449,7 +450,7 @@ export default function CostsPage() {
                         className="text-xs h-6 px-2"
                         onClick={() => {
                           setTokenDialog({ open: true, costId: cost.id, costDesc: cost.description })
-                          setTokenForm({ vendorName: cost.vendor || "", vendorEmail: "" })
+                          setTokenForm({ vendorEmail: "" })
                           setGeneratedToken(null)
                           setEditingSupplierId(null)
                           fetchSupplierSubmissions(cost.id)
@@ -538,7 +539,7 @@ export default function CostsPage() {
       <Dialog open={tokenDialog.open} onOpenChange={(open) => {
         if (!open) {
           setGeneratedToken(null)
-          setTokenForm({ vendorName: "", vendorEmail: "" })
+          setTokenForm({ vendorEmail: "" })
           setSupplierSubmissions([])
           setLoadingSupplierSubmission(false)
           setEditingSupplierId(null)
@@ -548,7 +549,7 @@ export default function CostsPage() {
       }}>
         <DialogContent className="bg-slate-900 border-slate-800">
           <DialogHeader>
-            <DialogTitle className="text-white">Gerar Link do Fornecedor</DialogTitle>
+            <DialogTitle className="text-white">Link único de propostas</DialogTitle>
           </DialogHeader>
           <Tabs defaultValue="link" className="py-4">
             <TabsList className="grid w-full grid-cols-2 bg-slate-800/70">
@@ -558,14 +559,7 @@ export default function CostsPage() {
             <TabsContent value="link" className="space-y-4">
               <p className="text-sm text-slate-400">Custo: {tokenDialog.costDesc}</p>
               <div className="space-y-2">
-                <Label>Nome do Fornecedor</Label>
-                <Input
-                  value={tokenForm.vendorName}
-                  onChange={e => setTokenForm({ ...tokenForm, vendorName: e.target.value })}
-                />
-              </div>
-              <div className="space-y-2">
-                <Label>Email do Fornecedor (opcional)</Label>
+                <Label>Email para envio do link (opcional)</Label>
                 <Input
                   type="email"
                   value={tokenForm.vendorEmail}
@@ -574,15 +568,14 @@ export default function CostsPage() {
               </div>
               {generatedToken && (
                 <div className="space-y-4">
-                  <p className="text-sm text-slate-400">Compartilhe este link com seu fornecedor:</p>
+                  <p className="text-sm text-slate-400">Compartilhe este link com todos os fornecedores:</p>
                   <div className="p-3 bg-slate-800 rounded-md font-mono text-sm text-violet-400 break-all">
-                    {process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/supplier/{generatedToken}
+                    {APP_BASE_URL}/supplier/{generatedToken}
                   </div>
                   <Button
                     className="w-full"
                     onClick={() => {
-                      const base = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'
-                      navigator.clipboard.writeText(`${base}/supplier/${generatedToken}`)
+                      navigator.clipboard.writeText(`${APP_BASE_URL}/supplier/${generatedToken}`)
                       toast({ title: "Link copiado!" })
                     }}
                   >
@@ -592,7 +585,7 @@ export default function CostsPage() {
               )}
               <DialogFooter>
                 <Button variant="outline" onClick={() => setTokenDialog({ ...tokenDialog, open: false })}>Cancelar</Button>
-                <Button onClick={generateToken}>Gerar Link</Button>
+                <Button onClick={generateToken}>Gerar/Reutilizar Link</Button>
               </DialogFooter>
             </TabsContent>
             <TabsContent value="dados" className="space-y-4">

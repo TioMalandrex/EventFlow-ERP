@@ -4,7 +4,7 @@
  */
 
 const mockPrisma = {
-  supplierToken: { findUnique: jest.fn(), update: jest.fn() },
+  supplierToken: { findUnique: jest.fn(), create: jest.fn() },
 }
 jest.mock('@/lib/prisma', () => ({ prisma: mockPrisma }))
 
@@ -71,9 +71,17 @@ describe('GET /api/supplier/[token]', () => {
 })
 
 describe('POST /api/supplier/[token]', () => {
-  it('submits supplier data and marks token as SUBMITTED', async () => {
-    mockPrisma.supplierToken.update.mockResolvedValueOnce({
+  it('creates a supplier proposal entry from shared link token', async () => {
+    mockPrisma.supplierToken.findUnique.mockResolvedValueOnce({
+      eventId: 'event-1',
+      costId: 'cost-1',
+    })
+    mockPrisma.supplierToken.create.mockResolvedValueOnce({
       ...tokenRecord,
+      id: 'tok-2',
+      token: 'generated-proposal-token',
+      vendorName: 'Nova Empresa',
+      vendorEmail: 'nova@empresa.com',
       status: 'SUBMITTED',
       proposalUrl: 'https://drive.google.com/prop.pdf',
       nfeUrl: 'https://nfe.example.com/123',
@@ -83,6 +91,8 @@ describe('POST /api/supplier/[token]', () => {
 
     const res = await POST(
       makeReq('POST', {
+        vendorName: 'Nova Empresa',
+        vendorEmail: 'nova@empresa.com',
         proposalUrl: 'https://drive.google.com/prop.pdf',
         nfeUrl: 'https://nfe.example.com/123',
         pixKey: '99.999.999/0001-99',
@@ -93,12 +103,31 @@ describe('POST /api/supplier/[token]', () => {
     expect(res.status).toBe(200)
     const body = await res.json()
     expect(body.status).toBe('SUBMITTED')
+    expect(body.vendorName).toBe('Nova Empresa')
     expect(body.proposalUrl).toBeTruthy()
-    expect(mockPrisma.supplierToken.update).toHaveBeenCalledWith(
+    expect(mockPrisma.supplierToken.create).toHaveBeenCalledWith(
       expect.objectContaining({
-        where: { token: 'abc-token-123' },
-        data: expect.objectContaining({ status: 'SUBMITTED' }),
+        data: expect.objectContaining({
+          eventId: 'event-1',
+          costId: 'cost-1',
+          vendorName: 'Nova Empresa',
+          status: 'SUBMITTED',
+        }),
       })
     )
+  })
+
+  it('returns 400 when vendor name is missing', async () => {
+    mockPrisma.supplierToken.findUnique.mockResolvedValueOnce({
+      eventId: 'event-1',
+      costId: 'cost-1',
+    })
+    const res = await POST(
+      makeReq('POST', {
+        proposalUrl: 'https://drive.google.com/prop.pdf',
+      }),
+      rp,
+    )
+    expect(res.status).toBe(400)
   })
 })

@@ -2,6 +2,9 @@ import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { getUserId, getOwnedEvent } from '@/lib/api-auth'
 import { sendSupplierTokenEmail } from '@/lib/email'
+import { SHARED_SUPPLIER_LINK_VENDOR } from '@/lib/supplier-link'
+
+const DEFAULT_VENDOR_NAME = 'Fornecedor'
 
 export async function GET(
   _request: NextRequest,
@@ -48,28 +51,30 @@ export async function POST(
 
   try {
     const body = await request.json()
-    const vendorName =
-      typeof body.vendorName === 'string' ? body.vendorName.trim() : undefined
+    const vendorName = typeof body.vendorName === 'string' ? body.vendorName.trim() : undefined
     const vendorEmail =
       typeof body.vendorEmail === 'string' ? body.vendorEmail.trim() : undefined
 
-    if (!vendorName) {
-      return NextResponse.json({ error: 'Nome do fornecedor é obrigatório' }, { status: 400 })
-    }
-
-    const token = await prisma.supplierToken.create({
-      data: {
-        eventId: id,
-        costId,
-        vendorName,
-        vendorEmail: vendorEmail || null,
-      },
+    const sharedToken = await prisma.supplierToken.findFirst({
+      where: { eventId: id, costId, vendorName: SHARED_SUPPLIER_LINK_VENDOR },
+      orderBy: { createdAt: 'desc' },
     })
+
+    const token = sharedToken
+      ? sharedToken
+      : await prisma.supplierToken.create({
+          data: {
+            eventId: id,
+            costId,
+            vendorName: SHARED_SUPPLIER_LINK_VENDOR,
+            vendorEmail: vendorEmail || null,
+          },
+        })
 
     // Fire-and-forget: send email to supplier (Gap 5.12)
     if (vendorEmail) {
       sendSupplierTokenEmail({
-        vendorName: token.vendorName,
+        vendorName: vendorName || DEFAULT_VENDOR_NAME,
         vendorEmail,
         token: token.token,
         eventName: (owned as any).event?.name ?? '',

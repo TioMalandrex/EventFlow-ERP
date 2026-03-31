@@ -28,6 +28,8 @@ export default function SupplierPortalPage() {
   const [loading, setLoading] = useState(true)
   const [submitted, setSubmitted] = useState(false)
   const [form, setForm] = useState({
+    vendorName: "",
+    vendorEmail: "",
     proposalUrl: "",
     nfeUrl: "",
     pixKey: "",
@@ -44,9 +46,6 @@ export default function SupplierPortalPage() {
         }
         setData(d.payload)
         setLoading(false)
-        if (d.payload.status === "SUBMITTED" || d.payload.status === "APPROVED") {
-          setSubmitted(true)
-        }
       })
       .catch(() => setLoading(false))
   }, [params.token])
@@ -128,6 +127,24 @@ export default function SupplierPortalPage() {
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-4">
+                <div className="space-y-2">
+                  <Label>Nome do Fornecedor</Label>
+                  <Input
+                    placeholder="Nome da empresa"
+                    value={form.vendorName}
+                    onChange={e => setForm({ ...form, vendorName: e.target.value })}
+                    required
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label>Email do Fornecedor (opcional)</Label>
+                  <Input
+                    type="email"
+                    placeholder="contato@fornecedor.com"
+                    value={form.vendorEmail}
+                    onChange={e => setForm({ ...form, vendorEmail: e.target.value })}
+                  />
+                </div>
                 <div className="space-y-2">
                   <Label>URL da Proposta / Cotação</Label>
                   <Input
