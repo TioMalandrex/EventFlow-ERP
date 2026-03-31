@@ -130,4 +130,43 @@ describe('POST /api/supplier/[token]', () => {
     )
     expect(res.status).toBe(400)
   })
+
+  it('allows repeated submissions using the same shared link token', async () => {
+    mockPrisma.supplierToken.findUnique.mockResolvedValue({
+      eventId: 'event-1',
+      costId: 'cost-1',
+    })
+    mockPrisma.supplierToken.create
+      .mockResolvedValueOnce({
+        ...tokenRecord,
+        id: 'tok-2',
+        token: 'proposal-1',
+        vendorName: 'Empresa A',
+        status: 'SUBMITTED',
+      })
+      .mockResolvedValueOnce({
+        ...tokenRecord,
+        id: 'tok-3',
+        token: 'proposal-2',
+        vendorName: 'Empresa B',
+        status: 'SUBMITTED',
+      })
+
+    const payloadA = {
+      vendorName: 'Empresa A',
+      proposalUrl: 'https://drive.google.com/a',
+    }
+    const payloadB = {
+      vendorName: 'Empresa B',
+      proposalUrl: 'https://drive.google.com/b',
+    }
+
+    const resA = await POST(makeReq('POST', payloadA), rp)
+    const resB = await POST(makeReq('POST', payloadB), rp)
+
+    expect(resA.status).toBe(200)
+    expect(resB.status).toBe(200)
+    expect(mockPrisma.supplierToken.findUnique).toHaveBeenCalledTimes(2)
+    expect(mockPrisma.supplierToken.create).toHaveBeenCalledTimes(2)
+  })
 })

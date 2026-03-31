@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { useToast } from "@/components/ui/use-toast"
-import { Zap, CheckCircle2 } from "lucide-react"
+import { Zap } from "lucide-react"
 
 interface SupplierData {
   id: string
@@ -119,14 +119,12 @@ export default function SupplierPortalPage() {
               </p>
             </div>
 
-            {submitted ? (
-              <div className="text-center py-8">
-                <CheckCircle2 className="w-12 h-12 text-green-400 mx-auto mb-4" />
-                <h3 className="text-lg font-semibold text-white mb-2">Envio Recebido</h3>
-                <p className="text-slate-400">Seus documentos foram enviados para análise.</p>
+            {submitted && (
+              <div className="mb-4 rounded-md border border-green-500/30 bg-green-500/10 p-3">
+                <p className="text-sm text-green-300">Envio recebido. Você pode enviar outra proposta usando o mesmo link.</p>
               </div>
-            ) : (
-              <form onSubmit={handleSubmit} className="space-y-4">
+            )}
+            <form onSubmit={handleSubmit} className="space-y-4">
                 <div className="space-y-2">
                   <Label>Nome do Fornecedor</Label>
                   <Input
@@ -172,8 +170,7 @@ export default function SupplierPortalPage() {
                   />
                 </div>
                 <Button type="submit" className="w-full">Enviar Documentos</Button>
-              </form>
-            )}
+            </form>
           </CardContent>
         </Card>
       </div>
