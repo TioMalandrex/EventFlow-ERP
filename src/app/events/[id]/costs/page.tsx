@@ -72,9 +72,17 @@ export default function CostsPage() {
   const [tokenDialog, setTokenDialog] = useState<{ open: boolean; costId: string; costDesc: string }>({ open: false, costId: "", costDesc: "" })
   const [generatedToken, setGeneratedToken] = useState<string | null>(null)
   const [tokenForm, setTokenForm] = useState({ vendorName: "", vendorEmail: "" })
-  const [supplierSubmission, setSupplierSubmission] = useState<SupplierSubmission | null>(null)
+  const [supplierSubmissions, setSupplierSubmissions] = useState<SupplierSubmission[]>([])
   const [loadingSupplierSubmission, setLoadingSupplierSubmission] = useState(false)
   const supplierFetchRequestRef = useRef(0)
+  const [editingSupplierId, setEditingSupplierId] = useState<string | null>(null)
+  const [supplierEditForm, setSupplierEditForm] = useState({
+    vendorName: "",
+    vendorEmail: "",
+    proposalUrl: "",
+    nfeUrl: "",
+    pixKey: "",
+  })
   const [form, setForm] = useState({
     description: "",
     vendor: "",
@@ -165,13 +173,13 @@ export default function CostsPage() {
       })
       const data = await res.json()
       setGeneratedToken(data.token)
-      fetchSupplierSubmission(tokenDialog.costId)
+      fetchSupplierSubmissions(tokenDialog.costId)
     } catch {
       toast({ title: "Erro ao gerar token", variant: "destructive" })
     }
   }
 
-  const fetchSupplierSubmission = async (costId: string) => {
+  const fetchSupplierSubmissions = async (costId: string) => {
     const requestId = supplierFetchRequestRef.current + 1
     supplierFetchRequestRef.current = requestId
     setLoadingSupplierSubmission(true)
@@ -179,18 +187,69 @@ export default function CostsPage() {
       const res = await fetch(`/api/events/${params.id}/costs/${costId}/supplier-token`)
       if (supplierFetchRequestRef.current !== requestId) return
       if (!res.ok) {
-        setSupplierSubmission(null)
+        setSupplierSubmissions([])
         return
       }
       const data = await res.json()
       if (supplierFetchRequestRef.current !== requestId) return
-      setSupplierSubmission(data)
+      setSupplierSubmissions(Array.isArray(data) ? data : [])
     } catch {
       if (supplierFetchRequestRef.current !== requestId) return
-      setSupplierSubmission(null)
+      setSupplierSubmissions([])
     } finally {
       if (supplierFetchRequestRef.current !== requestId) return
       setLoadingSupplierSubmission(false)
+    }
+  }
+
+  const startEditSupplierSubmission = (submission: SupplierSubmission) => {
+    setEditingSupplierId(submission.id)
+    setSupplierEditForm({
+      vendorName: submission.vendorName,
+      vendorEmail: submission.vendorEmail || "",
+      proposalUrl: submission.proposalUrl || "",
+      nfeUrl: submission.nfeUrl || "",
+      pixKey: submission.pixKey || "",
+    })
+  }
+
+  const saveSupplierSubmission = async () => {
+    if (!editingSupplierId) return
+    try {
+      const res = await fetch(`/api/events/${params.id}/costs/${tokenDialog.costId}/supplier-token`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          supplierTokenId: editingSupplierId,
+          vendorName: supplierEditForm.vendorName,
+          vendorEmail: supplierEditForm.vendorEmail,
+          proposalUrl: supplierEditForm.proposalUrl,
+          nfeUrl: supplierEditForm.nfeUrl,
+          pixKey: supplierEditForm.pixKey,
+        }),
+      })
+      if (!res.ok) throw new Error()
+      toast({ title: "Proposta atualizada" })
+      setEditingSupplierId(null)
+      fetchSupplierSubmissions(tokenDialog.costId)
+    } catch {
+      toast({ title: "Erro ao atualizar proposta", variant: "destructive" })
+    }
+  }
+
+  const deleteSupplierSubmission = async (supplierTokenId: string) => {
+    try {
+      const res = await fetch(`/api/events/${params.id}/costs/${tokenDialog.costId}/supplier-token`, {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ supplierTokenId }),
+      })
+      if (!res.ok) throw new Error()
+      toast({ title: "Proposta excluída" })
+      if (editingSupplierId === supplierTokenId) setEditingSupplierId(null)
+      fetchSupplierSubmissions(tokenDialog.costId)
+    } catch {
+      toast({ title: "Erro ao excluir proposta", variant: "destructive" })
     }
   }
 
@@ -393,7 +452,8 @@ export default function CostsPage() {
                           setTokenDialog({ open: true, costId: cost.id, costDesc: cost.description })
                           setTokenForm({ vendorName: cost.vendor || "", vendorEmail: "" })
                           setGeneratedToken(null)
-                          fetchSupplierSubmission(cost.id)
+                          setEditingSupplierId(null)
+                          fetchSupplierSubmissions(cost.id)
                         }}
                       >
                         <LinkIcon className="h-2.5 w-2.5 mr-1" />
@@ -480,8 +540,9 @@ export default function CostsPage() {
         if (!open) {
           setGeneratedToken(null)
           setTokenForm({ vendorName: "", vendorEmail: "" })
-          setSupplierSubmission(null)
+          setSupplierSubmissions([])
           setLoadingSupplierSubmission(false)
+          setEditingSupplierId(null)
           supplierFetchRequestRef.current += 1
         }
         setTokenDialog({ ...tokenDialog, open })
@@ -496,26 +557,23 @@ export default function CostsPage() {
               <TabsTrigger value="dados">Dados enviados</TabsTrigger>
             </TabsList>
             <TabsContent value="link" className="space-y-4">
-              {!generatedToken ? (
-                <>
-                  <p className="text-sm text-slate-400">Custo: {tokenDialog.costDesc}</p>
-                  <div className="space-y-2">
-                    <Label>Nome do Fornecedor</Label>
-                    <Input
-                      value={tokenForm.vendorName}
-                      onChange={e => setTokenForm({ ...tokenForm, vendorName: e.target.value })}
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label>Email do Fornecedor (opcional)</Label>
-                    <Input
-                      type="email"
-                      value={tokenForm.vendorEmail}
-                      onChange={e => setTokenForm({ ...tokenForm, vendorEmail: e.target.value })}
-                    />
-                  </div>
-                </>
-              ) : (
+              <p className="text-sm text-slate-400">Custo: {tokenDialog.costDesc}</p>
+              <div className="space-y-2">
+                <Label>Nome do Fornecedor</Label>
+                <Input
+                  value={tokenForm.vendorName}
+                  onChange={e => setTokenForm({ ...tokenForm, vendorName: e.target.value })}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>Email do Fornecedor (opcional)</Label>
+                <Input
+                  type="email"
+                  value={tokenForm.vendorEmail}
+                  onChange={e => setTokenForm({ ...tokenForm, vendorEmail: e.target.value })}
+                />
+              </div>
+              {generatedToken && (
                 <div className="space-y-4">
                   <p className="text-sm text-slate-400">Compartilhe este link com seu fornecedor:</p>
                   <div className="p-3 bg-slate-800 rounded-md font-mono text-sm text-violet-400 break-all">
@@ -535,50 +593,104 @@ export default function CostsPage() {
               )}
               <DialogFooter>
                 <Button variant="outline" onClick={() => setTokenDialog({ ...tokenDialog, open: false })}>Cancelar</Button>
-                {!generatedToken && <Button onClick={generateToken}>Gerar Link</Button>}
+                <Button onClick={generateToken}>Gerar Link</Button>
               </DialogFooter>
             </TabsContent>
             <TabsContent value="dados" className="space-y-4">
               {loadingSupplierSubmission ? (
                 <p className="text-sm text-slate-400">Carregando dados do fornecedor...</p>
-              ) : !supplierSubmission ? (
+              ) : supplierSubmissions.length === 0 ? (
                 <p className="text-sm text-slate-400">Nenhum dado enviado para este custo até o momento.</p>
               ) : (
-                <div className="space-y-3 rounded-md border border-slate-800 bg-slate-950/60 p-3">
-                  <div className="flex items-center justify-between">
-                    <p className="text-sm text-slate-300">{supplierSubmission.vendorName}</p>
-                    <Badge variant={SUPPLIER_STATUS_META[supplierSubmission.status].variant}>
-                      {SUPPLIER_STATUS_META[supplierSubmission.status].label}
-                    </Badge>
-                  </div>
-                  {supplierSubmission.vendorEmail && (
-                    <p className="text-xs text-slate-500">{supplierSubmission.vendorEmail}</p>
-                  )}
-                  {supplierSubmission.submittedAt && (
-                    <p className="text-xs text-slate-500">
-                      Enviado em {new Date(supplierSubmission.submittedAt).toLocaleString("pt-BR")}
-                    </p>
-                  )}
-                  <div className="space-y-2 text-sm">
-                    <p className="text-slate-300">
-                      Proposta:{" "}
-                      {supplierSubmission.proposalUrl ? (
-                        <a className="text-violet-400 underline" href={supplierSubmission.proposalUrl} target="_blank" rel="noopener noreferrer">
-                          abrir link
-                        </a>
-                      ) : "não enviado"}
-                    </p>
-                    <p className="text-slate-300">
-                      NF-e:{" "}
-                      {supplierSubmission.nfeUrl ? (
-                        <a className="text-violet-400 underline" href={supplierSubmission.nfeUrl} target="_blank" rel="noopener noreferrer">
-                          abrir link
-                        </a>
-                      ) : "não enviado"}
-                    </p>
-                    <p className="text-slate-300">
-                      Chave PIX: {supplierSubmission.pixKey || "não enviada"}
-                    </p>
+                <div className="space-y-3">
+                  {supplierSubmissions.map(submission => (
+                    <div key={submission.id} className="space-y-3 rounded-md border border-slate-800 bg-slate-950/60 p-3">
+                      <div className="flex items-center justify-between">
+                        <p className="text-sm text-slate-300">{submission.vendorName}</p>
+                        <div className="flex items-center gap-2">
+                          <Badge variant={SUPPLIER_STATUS_META[submission.status].variant}>
+                            {SUPPLIER_STATUS_META[submission.status].label}
+                          </Badge>
+                          <Button variant="ghost" size="icon" className="h-7 w-7 text-slate-400 hover:text-white" onClick={() => startEditSupplierSubmission(submission)}>
+                            <Pencil className="h-3.5 w-3.5" />
+                          </Button>
+                          <Button variant="ghost" size="icon" className="h-7 w-7 text-slate-400 hover:text-red-400" onClick={() => deleteSupplierSubmission(submission.id)}>
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </Button>
+                        </div>
+                      </div>
+                      {editingSupplierId === submission.id ? (
+                        <div className="space-y-2">
+                          <Input
+                            placeholder="Nome do fornecedor"
+                            value={supplierEditForm.vendorName}
+                            onChange={e => setSupplierEditForm({ ...supplierEditForm, vendorName: e.target.value })}
+                          />
+                          <Input
+                            type="email"
+                            placeholder="Email do fornecedor"
+                            value={supplierEditForm.vendorEmail}
+                            onChange={e => setSupplierEditForm({ ...supplierEditForm, vendorEmail: e.target.value })}
+                          />
+                          <Input
+                            placeholder="URL da proposta"
+                            value={supplierEditForm.proposalUrl}
+                            onChange={e => setSupplierEditForm({ ...supplierEditForm, proposalUrl: e.target.value })}
+                          />
+                          <Input
+                            placeholder="URL da NF-e"
+                            value={supplierEditForm.nfeUrl}
+                            onChange={e => setSupplierEditForm({ ...supplierEditForm, nfeUrl: e.target.value })}
+                          />
+                          <Input
+                            placeholder="Chave PIX"
+                            value={supplierEditForm.pixKey}
+                            onChange={e => setSupplierEditForm({ ...supplierEditForm, pixKey: e.target.value })}
+                          />
+                          <div className="flex gap-2">
+                            <Button size="sm" variant="outline" onClick={() => setEditingSupplierId(null)}>Cancelar</Button>
+                            <Button size="sm" onClick={saveSupplierSubmission}>Salvar</Button>
+                          </div>
+                        </div>
+                      ) : (
+                        <>
+                          {submission.vendorEmail && (
+                            <p className="text-xs text-slate-500">{submission.vendorEmail}</p>
+                          )}
+                          {submission.submittedAt && (
+                            <p className="text-xs text-slate-500">
+                              Enviado em {new Date(submission.submittedAt).toLocaleString("pt-BR")}
+                            </p>
+                          )}
+                          <div className="space-y-2 text-sm">
+                            <p className="text-slate-300">
+                              Proposta:{" "}
+                              {submission.proposalUrl ? (
+                                <a className="text-violet-400 underline" href={submission.proposalUrl} target="_blank" rel="noopener noreferrer">
+                                  abrir link
+                                </a>
+                              ) : "não enviado"}
+                            </p>
+                            <p className="text-slate-300">
+                              NF-e:{" "}
+                              {submission.nfeUrl ? (
+                                <a className="text-violet-400 underline" href={submission.nfeUrl} target="_blank" rel="noopener noreferrer">
+                                  abrir link
+                                </a>
+                              ) : "não enviado"}
+                            </p>
+                            <p className="text-slate-300">
+                              Chave PIX: {submission.pixKey || "não enviada"}
+                            </p>
+                          </div>
+                        </>
+                      )}
+                    </div>
+                  ))}
+                  <div className="flex justify-end">
+                    <Button size="sm" variant="outline" onClick={() => fetchSupplierSubmissions(tokenDialog.costId)}>
+                      Atualizar lista
+                    </Button>
                   </div>
                 </div>
               )}
