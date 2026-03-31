@@ -153,13 +153,15 @@ export async function DELETE(
       return NextResponse.json({ error: 'Identificador da proposta é obrigatório' }, { status: 400 })
     }
 
-    const removed = await prisma.supplierToken.deleteMany({
+    const existing = await prisma.supplierToken.findFirst({
       where: { id: supplierTokenId, eventId: id, costId },
+      select: { id: true },
     })
-
-    if (removed.count === 0) {
+    if (!existing) {
       return NextResponse.json({ error: 'Proposta não encontrada' }, { status: 404 })
     }
+
+    await prisma.supplierToken.delete({ where: { id: supplierTokenId } })
 
     return NextResponse.json({ success: true })
   } catch {

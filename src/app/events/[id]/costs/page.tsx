@@ -74,7 +74,7 @@ export default function CostsPage() {
   const [tokenForm, setTokenForm] = useState({ vendorName: "", vendorEmail: "" })
   const [supplierSubmissions, setSupplierSubmissions] = useState<SupplierSubmission[]>([])
   const [loadingSupplierSubmission, setLoadingSupplierSubmission] = useState(false)
-  const supplierFetchRequestRef = useRef(0)
+  const supplierFetchRequestIdRef = useRef(0)
   const [editingSupplierId, setEditingSupplierId] = useState<string | null>(null)
   const [supplierEditForm, setSupplierEditForm] = useState({
     vendorName: "",
@@ -180,24 +180,23 @@ export default function CostsPage() {
   }
 
   const fetchSupplierSubmissions = async (costId: string) => {
-    const requestId = supplierFetchRequestRef.current + 1
-    supplierFetchRequestRef.current = requestId
+    const requestId = ++supplierFetchRequestIdRef.current
     setLoadingSupplierSubmission(true)
     try {
       const res = await fetch(`/api/events/${params.id}/costs/${costId}/supplier-token`)
-      if (supplierFetchRequestRef.current !== requestId) return
+      if (supplierFetchRequestIdRef.current !== requestId) return
       if (!res.ok) {
         setSupplierSubmissions([])
         return
       }
       const data = await res.json()
-      if (supplierFetchRequestRef.current !== requestId) return
+      if (supplierFetchRequestIdRef.current !== requestId) return
       setSupplierSubmissions(Array.isArray(data) ? data : [])
     } catch {
-      if (supplierFetchRequestRef.current !== requestId) return
+      if (supplierFetchRequestIdRef.current !== requestId) return
       setSupplierSubmissions([])
     } finally {
-      if (supplierFetchRequestRef.current !== requestId) return
+      if (supplierFetchRequestIdRef.current !== requestId) return
       setLoadingSupplierSubmission(false)
     }
   }
@@ -543,7 +542,7 @@ export default function CostsPage() {
           setSupplierSubmissions([])
           setLoadingSupplierSubmission(false)
           setEditingSupplierId(null)
-          supplierFetchRequestRef.current += 1
+          supplierFetchRequestIdRef.current += 1
         }
         setTokenDialog({ ...tokenDialog, open })
       }}>

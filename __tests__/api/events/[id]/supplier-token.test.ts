@@ -11,7 +11,7 @@ jest.mock('@/lib/api-auth', () => ({
 }))
 
 const mockPrisma = {
-  supplierToken: { findFirst: jest.fn(), findMany: jest.fn(), create: jest.fn(), update: jest.fn(), deleteMany: jest.fn() },
+  supplierToken: { findFirst: jest.fn(), findMany: jest.fn(), create: jest.fn(), update: jest.fn(), delete: jest.fn() },
 }
 jest.mock('@/lib/prisma', () => ({ prisma: mockPrisma }))
 
@@ -175,6 +175,47 @@ describe('GET /api/events/[id]/costs/[costId]/supplier-token', () => {
 })
 
 describe('PATCH /api/events/[id]/costs/[costId]/supplier-token', () => {
+  it('returns 400 when supplierTokenId is missing', async () => {
+    mockGetUserId.mockResolvedValueOnce(AUTH_OK)
+    mockGetOwnedEvent.mockResolvedValueOnce(OWNED)
+    const req = new NextRequest('http://localhost', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ vendorName: 'A' }),
+    })
+
+    const res = await PATCH(req, rp)
+    expect(res.status).toBe(400)
+  })
+
+  it('returns 400 when vendorName is empty', async () => {
+    mockGetUserId.mockResolvedValueOnce(AUTH_OK)
+    mockGetOwnedEvent.mockResolvedValueOnce(OWNED)
+    mockPrisma.supplierToken.findFirst.mockResolvedValueOnce({ id: 'tok-1' })
+    const req = new NextRequest('http://localhost', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ supplierTokenId: 'tok-1', vendorName: '   ' }),
+    })
+
+    const res = await PATCH(req, rp)
+    expect(res.status).toBe(400)
+  })
+
+  it('returns 404 when proposal does not exist', async () => {
+    mockGetUserId.mockResolvedValueOnce(AUTH_OK)
+    mockGetOwnedEvent.mockResolvedValueOnce(OWNED)
+    mockPrisma.supplierToken.findFirst.mockResolvedValueOnce(null)
+    const req = new NextRequest('http://localhost', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ supplierTokenId: 'tok-x', vendorName: 'A' }),
+    })
+
+    const res = await PATCH(req, rp)
+    expect(res.status).toBe(404)
+  })
+
   it('updates an existing supplier proposal', async () => {
     mockGetUserId.mockResolvedValueOnce(AUTH_OK)
     mockGetOwnedEvent.mockResolvedValueOnce(OWNED)
@@ -208,10 +249,38 @@ describe('PATCH /api/events/[id]/costs/[costId]/supplier-token', () => {
 })
 
 describe('DELETE /api/events/[id]/costs/[costId]/supplier-token', () => {
+  it('returns 400 when supplierTokenId is missing', async () => {
+    mockGetUserId.mockResolvedValueOnce(AUTH_OK)
+    mockGetOwnedEvent.mockResolvedValueOnce(OWNED)
+    const req = new NextRequest('http://localhost', {
+      method: 'DELETE',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({}),
+    })
+
+    const res = await DELETE(req, rp)
+    expect(res.status).toBe(400)
+  })
+
+  it('returns 404 when proposal does not exist', async () => {
+    mockGetUserId.mockResolvedValueOnce(AUTH_OK)
+    mockGetOwnedEvent.mockResolvedValueOnce(OWNED)
+    mockPrisma.supplierToken.findFirst.mockResolvedValueOnce(null)
+    const req = new NextRequest('http://localhost', {
+      method: 'DELETE',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ supplierTokenId: 'tok-x' }),
+    })
+
+    const res = await DELETE(req, rp)
+    expect(res.status).toBe(404)
+  })
+
   it('deletes an existing supplier proposal', async () => {
     mockGetUserId.mockResolvedValueOnce(AUTH_OK)
     mockGetOwnedEvent.mockResolvedValueOnce(OWNED)
-    mockPrisma.supplierToken.deleteMany.mockResolvedValueOnce({ count: 1 })
+    mockPrisma.supplierToken.findFirst.mockResolvedValueOnce({ id: 'tok-1' })
+    mockPrisma.supplierToken.delete.mockResolvedValueOnce({ id: 'tok-1' })
 
     const req = new NextRequest('http://localhost', {
       method: 'DELETE',
