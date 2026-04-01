@@ -1,0 +1,2 @@
+export const SHARED_SUPPLIER_LINK_VENDOR = '__SHARED_SUPPLIER_LINK__'
+export const SHARED_SUPPLIER_FRIENDLY_NAME = 'Fornecedor'
