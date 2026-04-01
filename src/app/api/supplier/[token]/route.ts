@@ -1,5 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import {
+  SHARED_SUPPLIER_FRIENDLY_NAME,
+  SHARED_SUPPLIER_LINK_VENDOR,
+} from '@/lib/supplier-link'
 
 export async function GET(
   request: NextRequest,
@@ -12,8 +16,13 @@ export async function GET(
       include: { event: true },
     })
     if (!token) return NextResponse.json({ error: 'Token inválido' }, { status: 404 })
+    const displayVendorName =
+      token.vendorName === SHARED_SUPPLIER_LINK_VENDOR
+        ? SHARED_SUPPLIER_FRIENDLY_NAME
+        : token.vendorName
     return NextResponse.json({
       ...token,
+      vendorName: displayVendorName,
       event: {
         ...token.event,
         budgetCeiling: token.event.budgetCeiling.toNumber(),

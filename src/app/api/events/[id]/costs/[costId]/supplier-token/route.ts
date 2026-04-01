@@ -2,9 +2,10 @@ import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { getUserId, getOwnedEvent } from '@/lib/api-auth'
 import { sendSupplierTokenEmail } from '@/lib/email'
-import { SHARED_SUPPLIER_LINK_VENDOR } from '@/lib/supplier-link'
-
-const DEFAULT_VENDOR_NAME = 'Fornecedor'
+import {
+  SHARED_SUPPLIER_FRIENDLY_NAME,
+  SHARED_SUPPLIER_LINK_VENDOR,
+} from '@/lib/supplier-link'
 
 export async function GET(
   _request: NextRequest,
@@ -18,7 +19,11 @@ export async function GET(
 
   try {
     const tokens = await prisma.supplierToken.findMany({
-      where: { eventId: id, costId },
+      where: {
+        eventId: id,
+        costId,
+        vendorName: { not: SHARED_SUPPLIER_LINK_VENDOR },
+      },
       orderBy: { createdAt: 'desc' },
       select: {
         id: true,
@@ -74,7 +79,7 @@ export async function POST(
     // Fire-and-forget: send email to supplier (Gap 5.12)
     if (vendorEmail) {
       sendSupplierTokenEmail({
-        vendorName: vendorName || DEFAULT_VENDOR_NAME,
+        vendorName: vendorName || SHARED_SUPPLIER_FRIENDLY_NAME,
         vendorEmail,
         token: token.token,
         eventName: (owned as any).event?.name ?? '',

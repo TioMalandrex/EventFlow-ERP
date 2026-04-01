@@ -17,6 +17,7 @@ jest.mock('@/lib/prisma', () => ({ prisma: mockPrisma }))
 
 import { DELETE, GET, PATCH, POST } from '@/app/api/events/[id]/costs/[costId]/supplier-token/route'
 import { NextRequest } from 'next/server'
+import { SHARED_SUPPLIER_LINK_VENDOR } from '@/lib/supplier-link'
 
 const AUTH_OK = { userId: 'user-1' }
 const AUTH_FAIL = { response: new Response('', { status: 401 }) }
@@ -152,6 +153,24 @@ describe('GET /api/events/[id]/costs/[costId]/supplier-token', () => {
     expect(body[0].status).toBe('SUBMITTED')
     expect(body[0].proposalUrl).toBe('https://drive.google.com/prop.pdf')
     expect(body[1].vendorName).toBe('Luz&Som')
+  })
+
+  it('does not include shared-link placeholder entry in submissions list', async () => {
+    mockGetUserId.mockResolvedValueOnce(AUTH_OK)
+    mockGetOwnedEvent.mockResolvedValueOnce(OWNED)
+    mockPrisma.supplierToken.findMany.mockResolvedValueOnce([])
+
+    const res = await GET(new NextRequest('http://localhost'), rp)
+    expect(res.status).toBe(200)
+    expect(mockPrisma.supplierToken.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({
+          eventId: 'event-1',
+          costId: 'cost-1',
+          vendorName: { not: SHARED_SUPPLIER_LINK_VENDOR },
+        }),
+      }),
+    )
   })
 })
 

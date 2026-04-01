@@ -11,6 +11,7 @@ jest.mock('@/lib/prisma', () => ({ prisma: mockPrisma }))
 import { GET, POST } from '@/app/api/supplier/[token]/route'
 import { NextRequest } from 'next/server'
 import { d } from '../../helpers/mocks'
+import { SHARED_SUPPLIER_LINK_VENDOR } from '@/lib/supplier-link'
 
 const rp = { params: Promise.resolve({ token: 'abc-token-123' }) }
 
@@ -67,6 +68,17 @@ describe('GET /api/supplier/[token]', () => {
     expect(body.vendorName).toBe('AudioPro')
     expect(typeof body.event.budgetCeiling).toBe('number')
     expect(body.event.budgetCeiling).toBe(50000)
+  })
+
+  it('maps shared-link placeholder vendor name to user-friendly label', async () => {
+    mockPrisma.supplierToken.findUnique.mockResolvedValueOnce({
+      ...tokenRecord,
+      vendorName: SHARED_SUPPLIER_LINK_VENDOR,
+    })
+    const res = await GET(makeReq('GET'), rp)
+    expect(res.status).toBe(200)
+    const body = await res.json()
+    expect(body.vendorName).toBe('Fornecedor')
   })
 })
 
